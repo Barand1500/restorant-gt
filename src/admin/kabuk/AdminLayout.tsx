@@ -71,6 +71,7 @@ function AdminPanelGovde() {
   const sonKapatilanModulRef = useRef<string | null>(null);
   /** Üst sekme tıklaması sonrası URL senkronunu bekletir (eski URL ile yanlış sekmeye dönmeyi önler) */
   const beklenenSekmeIdRef = useRef<string | null>(null);
+  const sonUrlRef = useRef<string | null>(null);
   const sekmelerRef = useRef(sekmeler);
   const aktifSekmeIdRef = useRef(aktifSekmeId);
   sekmelerRef.current = sekmeler;
@@ -143,10 +144,18 @@ function AdminPanelGovde() {
   }, [aksiyonCalistir, focusModulId]);
 
   function modulAcHandler(modul: AdminModul) {
-    sekmeAc(modul);
+    const hedefSekmeId = sekmeAc(modul);
+    beklenenSekmeIdRef.current = hedefSekmeId;
+    setFocusModulId(modul.id);
+
     const hedef = modul.yol.replace(/\/+$/, '') || '/gt-admin';
     const mevcut = location.pathname.replace(/\/+$/, '') || '/gt-admin';
-    if (mevcut !== hedef) navigate(hedef);
+    if (mevcut !== hedef) {
+      navigate(hedef);
+      return;
+    }
+
+    beklenenSekmeIdRef.current = null;
   }
 
   function modulSecHandler(modulId: string) {
@@ -192,17 +201,14 @@ function AdminPanelGovde() {
     const modul = sekme ? modulBul(sekme.modulId) : undefined;
     if (!modul) return;
 
-    beklenenSekmeIdRef.current = sekmeId;
+    setFocusModulId(modul.id);
     setAktifSekmeId(sekmeId);
 
     const hedef = modul.yol.replace(/\/+$/, '') || '/gt-admin';
     const mevcut = location.pathname.replace(/\/+$/, '') || '/gt-admin';
     if (mevcut !== hedef) {
       navigate(hedef);
-      return;
     }
-
-    beklenenSekmeIdRef.current = null;
   }
 
   async function modulKaydetHandlerBekle(modulId: string) {
@@ -306,8 +312,12 @@ function AdminPanelGovde() {
     const modul = modulYolundanBul(location.pathname);
     if (!modul) return;
 
+    const urlDegisti = sonUrlRef.current !== location.pathname;
+    sonUrlRef.current = location.pathname;
+
     if (beklenenSekmeIdRef.current) {
-      const beklenenSekme = sekmeler.find((s) => s.id === beklenenSekmeIdRef.current);
+      const beklenenId = beklenenSekmeIdRef.current;
+      const beklenenSekme = sekmeler.find((s) => s.id === beklenenId);
       if (!beklenenSekme) {
         beklenenSekmeIdRef.current = null;
       } else if (beklenenSekme.modulId === modul.id) {
@@ -322,6 +332,9 @@ function AdminPanelGovde() {
       if (sonKapatilanModulRef.current === modul.id) return;
       sonKapatilanModulRef.current = null;
     }
+
+    // Sekme listesi güncellenince (navigate öncesi) eski URL'ye göre aktif sekmeyi geri alma
+    if (!urlDegisti) return;
 
     const aktifModulId = sekmeler.find((s) => s.id === aktifSekmeId)?.modulId;
     if (aktifModulId === modul.id) return;

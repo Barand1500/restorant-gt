@@ -40,28 +40,34 @@ export function useAdminSekmeler() {
 
   const { sekmeler, aktifSekmeId } = durum;
 
-  const sekmeAc = useCallback((modul: AdminModul) => {
+  const sekmeAc = useCallback((modul: AdminModul): string => {
     const ayarlar = sekmeAyarlariOku();
+    let hedefSekmeId = '';
+
     setDurum((onceki) => {
       if (ayarlar.varsayilanAcilis !== 'yeni-sekme') {
         const mevcut = onceki.sekmeler.find((s) => s.modulId === modul.id);
         if (mevcut) {
+          hedefSekmeId = mevcut.id;
           return {
             aktifSekmeId: mevcut.id,
             sekmeler: onceki.sekmeler,
           };
         }
       }
+      hedefSekmeId = `${modul.id}-${Date.now()}`;
       const yeni: AdminSekme = {
-        id: `${modul.id}-${Date.now()}`,
+        id: hedefSekmeId,
         modulId: modul.id,
         baslik: modul.baslik,
       };
       return {
-        aktifSekmeId: yeni.id,
+        aktifSekmeId: hedefSekmeId,
         sekmeler: [yeni, ...onceki.sekmeler],
       };
     });
+
+    return hedefSekmeId;
   }, []);
 
   const sekmeKapat = useCallback((sekmeId: string) => {
