@@ -5,7 +5,7 @@ import { UYARI_KAYDEDILMEDI } from '@/admin/baslat-menusu/tanimlar/genel/veri';
 import { UrunGorunumSegici, UrunListeArama, UrunListeTablosu } from '@/admin/baslat-menusu/urunler-tanimlari/bilesenler/UrunListeTablosu';
 import { UrunKayitFormu } from '@/admin/baslat-menusu/urunler-tanimlari/bilesenler/UrunKayitFormu';
 import { UrunListesiPanel } from '@/admin/baslat-menusu/urunler-tanimlari/bilesenler/UrunListesiPanel';
-import { UrunSecenekPanel, UrunSecimPanel } from '@/admin/baslat-menusu/urunler-tanimlari/bilesenler/UrunSecimPanelleri';
+import { UrunTanimYapilandirma } from '@/admin/baslat-menusu/urunler-tanimlari/bilesenler/UrunTanimYapilandirma';
 import {
   bosUrunTanimi,
   urunTanimiKopyala,
@@ -222,44 +222,23 @@ export function UrunlerTanimlariSayfasi() {
             />
           </AdminPanelKarti>
         ) : (
-          <div className="ap-urun-split">
+          <div className="ap-urun-split ap-urun-tanim-duzen">
             <UrunListesiPanel urunler={kayit.urunler} seciliId={seciliId} onSec={urunSec} />
 
             <div className="ap-urun-tanim-icerik min-w-0">
               {!taslak ? (
-                <AdminPanelKarti baslik="Ürün Kartı" altBaslik="Yeni ürün ekleyerek başlayın">
-                  <p className="ap-muted text-sm">
-                    Henüz ürün tanımı yok. Alt çubuktan <strong>Yeni</strong> ile ilk ürünü oluşturun.
+                <div className="ap-urun-tanim-bos">
+                  <p className="ap-heading text-sm font-medium">Henüz ürün yok</p>
+                  <p className="ap-muted mt-1 text-sm">
+                    Alt çubuktan <strong>Yeni</strong> ile ilk ürünü oluşturun.
                   </p>
-                </AdminPanelKarti>
+                </div>
               ) : (
                 <>
-                  <AdminPanelKarti
-                    baslik={taslak.ad || 'Yeni Ürün'}
-                    altBaslik={
-                      kirli
-                        ? 'Kaydedilmemiş değişiklikler var'
-                        : `${taslak.stokKodu || '—'} · ${taslak.urunGrubu}`
-                    }
-                  >
-                    <UrunKayitFormu urun={taslak} onDegistir={setTaslak} />
-                  </AdminPanelKarti>
-
-                  <div className="ap-urun-tanim-secim-alani">
-                    <UrunSecimPanel
-                      baslik="1. Seviye Seçim"
-                      aciklama="Menü veya combo ürünlerde birinci seçim katmanı"
-                      satirlar={taslak.seviye1}
-                      onDegistir={(seviye1) => setTaslak({ ...taslak, seviye1 })}
-                    />
-                    <UrunSecimPanel
-                      baslik="2. Seviye Seçim"
-                      aciklama="İkinci seçim katmanı (porsiyon, lavaş vb.)"
-                      satirlar={taslak.seviye2}
-                      onDegistir={(seviye2) => setTaslak({ ...taslak, seviye2 })}
-                    />
-                    <UrunSecenekPanel urun={taslak} onDegistir={setTaslak} />
+                  <div className="ap-urun-tanim-kart-wrap">
+                    <UrunKayitFormu urun={taslak} onDegistir={setTaslak} kirli={kirli} />
                   </div>
+                  <UrunTanimYapilandirma urun={taslak} onDegistir={setTaslak} />
                 </>
               )}
             </div>
