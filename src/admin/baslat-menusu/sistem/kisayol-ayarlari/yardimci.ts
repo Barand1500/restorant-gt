@@ -2,7 +2,7 @@ export type KisayolIslemId =
   | 'rehber'
   | 'kaydet'
   | 'ekle'
-  | 'onizle'
+  | 'guncelle'
   | 'sil'
   | 'oncekiKayit'
   | 'sonrakiKayit';
@@ -18,7 +18,7 @@ export const KISAYOL_ISLEMLERI: KisayolTanimi[] = [
   { id: 'rehber', etiket: 'Rehber', aciklama: 'Nasıl kullanılır modalını açar', varsayilan: 'F1' },
   { id: 'kaydet', etiket: 'Kaydet', aciklama: 'Aktif modülde kaydet', varsayilan: 'Ctrl+S' },
   { id: 'ekle', etiket: 'Yeni Ekle', aciklama: 'Aktif modülde yeni kayıt', varsayilan: 'Ctrl+N' },
-  { id: 'onizle', etiket: 'Önizle', aciklama: 'Aktif modülde önizleme', varsayilan: 'Ctrl+P' },
+  { id: 'guncelle', etiket: 'Güncelle', aciklama: 'Aktif modülde güncelle / yazdır / önizle', varsayilan: 'Ctrl+P' },
   { id: 'sil', etiket: 'Sil', aciklama: 'Aktif modülde silme', varsayilan: 'Delete' },
   {
     id: 'oncekiKayit',
@@ -49,7 +49,12 @@ export function kisayolAyarlariOku(): KisayolHaritasi {
   try {
     const ham = localStorage.getItem(STORAGE_KEY);
     if (!ham) return varsayilanKisayollar();
-    return { ...varsayilanKisayollar(), ...JSON.parse(ham) };
+    const kayitli = JSON.parse(ham) as Partial<KisayolHaritasi> & { onizle?: string };
+    if (kayitli.onizle && !kayitli.guncelle) {
+      kayitli.guncelle = kayitli.onizle;
+      delete kayitli.onizle;
+    }
+    return { ...varsayilanKisayollar(), ...kayitli };
   } catch {
     return varsayilanKisayollar();
   }

@@ -1,12 +1,19 @@
 import type { AdminSekme } from '@/admin/ortak/tipler/admin';
 
-export type SekmeSagTikIslem = 'kapat' | 'digerleriniKapat' | 'saginiKapat' | 'tumunuKapat';
+export type SekmeSagTikIslem =
+  | 'kapat'
+  | 'digerleriniKapat'
+  | 'solundakileriKapat'
+  | 'saginiKapat'
+  | 'tumunuKapat'
+  | 'sonKapananlariGeriGetir';
 
 export function kapatilacakSekmeIdleri(
   sekmeler: AdminSekme[],
   hedefId: string,
   islem: SekmeSagTikIslem
 ): string[] {
+  if (islem === 'sonKapananlariGeriGetir') return [];
   if (sekmeler.length <= 1 && islem !== 'kapat') return [];
 
   const idx = sekmeler.findIndex((s) => s.id === hedefId);
@@ -17,6 +24,8 @@ export function kapatilacakSekmeIdleri(
       return sekmeler.length <= 1 ? [] : [hedefId];
     case 'digerleriniKapat':
       return sekmeler.filter((s) => s.id !== hedefId).map((s) => s.id);
+    case 'solundakileriKapat':
+      return sekmeler.slice(0, idx).map((s) => s.id);
     case 'saginiKapat':
       return sekmeler.slice(idx + 1).map((s) => s.id);
     case 'tumunuKapat':
@@ -34,6 +43,8 @@ export function sekmeKapatSonrasiAktifId(
 ): string {
   const kapatilacak = new Set(kapatilacakSekmeIdleri(sekmeler, hedefId, islem));
   const kalan = sekmeler.filter((s) => !kapatilacak.has(s.id));
+
+  if (islem === 'sonKapananlariGeriGetir') return mevcutAktifId;
 
   if (islem === 'kapat') {
     if (mevcutAktifId !== hedefId) return mevcutAktifId;

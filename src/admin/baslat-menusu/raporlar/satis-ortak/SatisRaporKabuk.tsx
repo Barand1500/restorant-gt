@@ -131,8 +131,8 @@ export function SatisRaporKabuk({ mod, baslik, aciklama, panelBaslik }: SatisRap
   );
 
   useModulAksiyonlari(
-    { kaydet: excel, onizle: yazdir },
-    { kaydet: gorunenSatirlar.length > 0, onizle: true },
+    { kaydet: excel, guncelle: yazdir },
+    { kaydet: gorunenSatirlar.length > 0, guncelle: true },
     kirli
   );
 

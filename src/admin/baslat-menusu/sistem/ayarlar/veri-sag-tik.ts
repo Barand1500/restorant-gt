@@ -21,7 +21,7 @@ export const SAG_TIK_OGE_TANIMLARI: SagTikOgeTanim[] = [
   { id: 'dashboard', etiket: 'Dashboard', aciklama: 'Ana panele dön', ikon: '📊', ayarlanabilir: true },
   { id: 'ayirici2', etiket: 'Ayırıcı', aciklama: 'Gezinme ve işlemler arası çizgi', ikon: '—', ayarlanabilir: true, ayirici: true },
   { id: 'kaydet', etiket: 'Kaydet', aciklama: 'Aktif modülde kaydet', ikon: '💾', ayarlanabilir: true },
-  { id: 'onizle', etiket: 'Önizle', aciklama: 'Site veya modül önizlemesi', ikon: '👁️', ayarlanabilir: true },
+  { id: 'guncelle', etiket: 'Güncelle', aciklama: 'Aktif modülde güncelle / yazdır / önizle', ikon: '🔄', ayarlanabilir: true },
   { id: 'siteAc', etiket: 'Siteyi Aç', aciklama: 'Canlı siteyi yeni sekmede açar', ikon: '🌐', ayarlanabilir: true },
   { id: 'tema', etiket: 'Tema Değiştir', aciklama: 'Gece / gündüz modu', ikon: '🌓', ayarlanabilir: true },
   { id: 'sistemKesif', etiket: 'Sistemi Keşfet', aciklama: 'İnteraktif panel turu', ikon: '✨', ayarlanabilir: true },

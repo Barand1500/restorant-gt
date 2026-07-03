@@ -97,10 +97,10 @@ export function UrunEslestirSayfasi() {
   }, [kayit, basariBildir]);
 
   useModulAksiyonlari(
-    { kaydet, onizle: panelAc },
+    { kaydet, guncelle: panelAc },
     {
       kaydet: kirli || Object.keys(kayit.harita).length >= 0,
-      onizle: Boolean(seciliId),
+      guncelle: Boolean(seciliId),
     },
     kirli
   );

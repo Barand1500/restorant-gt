@@ -11,6 +11,7 @@ import type { SekmeSagTikIslem } from '@/admin/kabuk/sekme-cubugu/sekmeSagTikYar
 interface AdminHeaderProps {
   sekmeler: AdminSekme[];
   aktifSekmeId: string;
+  kapananGecmisSayisi?: number;
   onSekmeSec: (id: string) => void;
   onSekmeKapat: (id: string) => void;
   onSekmeTasi: (kaynakId: string, hedefId: string, mod: 'once' | 'sonra') => void;
@@ -23,6 +24,7 @@ interface AdminHeaderProps {
 export function AdminHeader({
   sekmeler,
   aktifSekmeId,
+  kapananGecmisSayisi = 0,
   onSekmeSec,
   onSekmeKapat,
   onSekmeTasi,
@@ -67,6 +69,7 @@ export function AdminHeader({
         <UstSekmeCubugu
           sekmeler={sekmeler}
           aktifSekmeId={aktifSekmeId}
+          kapananGecmisSayisi={kapananGecmisSayisi}
           onSekmeSec={onSekmeSec}
           onSekmeKapat={onSekmeKapat}
           onSekmeTasi={onSekmeTasi}

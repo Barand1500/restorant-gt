@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback, type DragEvent, type MouseEvent } from 'react';
 import type { AdminModul, AdminSekme } from '@/admin/ortak/tipler/admin';
 import { modulBul } from '@/admin/veri/adminMenuYapisi';
 import {
@@ -6,12 +6,16 @@ import {
   type SekmePanelAyarlari,
 } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
 import { SekmeCubuguArama } from './SekmeCubuguArama';
+import { SekmeHoverOnizleme } from './SekmeHoverOnizleme';
+import { sekmeOnizlemeAl } from './sekmeOnizlemeOnbellek';
+import { sekmeOnizlemeGuncelle } from './sekmeOnizlemeYakala';
 import { SekmeSagTikMenu, type SekmeSagTikMenuDurum } from './SekmeSagTikMenu';
 import type { SekmeSagTikIslem } from './sekmeSagTikYardimci';
 
 interface UstSekmeCubuguProps {
   sekmeler: AdminSekme[];
   aktifSekmeId: string;
+  kapananGecmisSayisi?: number;
   onSekmeSec: (id: string) => void;
   onSekmeKapat: (id: string) => void;
   onSekmeTasi: (kaynakId: string, hedefId: string, mod: 'once' | 'sonra') => void;
@@ -79,6 +83,8 @@ function SekmeButonu({
   onPointerMove,
   onPointerUp,
   onSagTik,
+  onHoverBasla,
+  onHoverBitir,
 }: {
   sekme: AdminSekme;
   aktif: boolean;
@@ -99,6 +105,8 @@ function SekmeButonu({
   onPointerMove: (e: MouseEvent) => void;
   onPointerUp: () => void;
   onSagTik: (e: MouseEvent, sekmeId: string) => void;
+  onHoverBasla?: (sekme: AdminSekme, el: HTMLElement) => void;
+  onHoverBitir?: () => void;
 }) {
   const tasinan = surukleniyor === sekme.id;
   const hedef = dropHedef === sekme.id;
@@ -106,6 +114,7 @@ function SekmeButonu({
   const ikon = modul?.ikon ?? '📄';
   const isimGoster = gorunumModu === 'isim' || gorunumModu === 'ikon-isim';
   const ikonGoster = gorunumModu === 'ikon' || gorunumModu === 'ikon-isim';
+  const tabRef = useRef<HTMLDivElement>(null);
 
   function sekmeSecTikla(e: MouseEvent) {
     if (e.button !== 0) return;
@@ -115,6 +124,7 @@ function SekmeButonu({
 
   return (
     <div
+      ref={tabRef}
       draggable
       onDragStart={(e) => {
         if ((e.target as HTMLElement).closest('.ap-sekme-tab-sec')) {
@@ -137,7 +147,15 @@ function SekmeButonu({
         e.stopPropagation();
         onSagTik(e, sekme.id);
       }}
-      title={hoverOnizleme ? sekme.baslik : undefined}
+      onMouseEnter={() => {
+        if (!hoverOnizleme || !tabRef.current) return;
+        onHoverBasla?.(sekme, tabRef.current);
+      }}
+      onMouseLeave={() => {
+        if (!hoverOnizleme) return;
+        onHoverBitir?.();
+      }}
+      title={hoverOnizleme ? undefined : sekme.baslik}
       className={`ap-sekme-tab group relative flex max-w-[200px] shrink-0 cursor-grab items-center rounded-t-md border border-b-0 active:cursor-grabbing ${
         gruplu ? 'rounded-none first:rounded-tl-md last:rounded-tr-md' : ''
       } ${
@@ -185,6 +203,7 @@ function SekmeButonu({
 export function UstSekmeCubugu({
   sekmeler,
   aktifSekmeId,
+  kapananGecmisSayisi = 0,
   onSekmeSec,
   onSekmeKapat,
   onSekmeTasi,
@@ -203,6 +222,76 @@ export function UstSekmeCubugu({
   const [solOk, setSolOk] = useState(false);
   const [sagOk, setSagOk] = useState(false);
   const surukleBaslangic = useRef<{ x: number; y: number; id: string } | null>(null);
+  const onizlemeAcTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onizlemeKapatTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [onizlemeSekme, setOnizlemeSekme] = useState<AdminSekme | null>(null);
+  const [onizlemeRect, setOnizlemeRect] = useState<DOMRect | null>(null);
+  const [onizlemeGorsel, setOnizlemeGorsel] = useState<string | null>(null);
+  const [onizlemeGorselYukleniyor, setOnizlemeGorselYukleniyor] = useState(false);
+  const onizlemeSekmeRef = useRef<string | null>(null);
+
+  const onizlemeIptal = useCallback(() => {
+    if (onizlemeAcTimer.current) clearTimeout(onizlemeAcTimer.current);
+    if (onizlemeKapatTimer.current) clearTimeout(onizlemeKapatTimer.current);
+    onizlemeAcTimer.current = null;
+    onizlemeKapatTimer.current = null;
+  }, []);
+
+  const sekmeHoverBasla = useCallback(
+    (sekme: AdminSekme, el: HTMLElement) => {
+      if (!ayarlar.hoverOnizleme || surukleniyor) return;
+      onizlemeIptal();
+      onizlemeSekmeRef.current = sekme.id;
+      const onbellekGorsel = sekmeOnizlemeAl(sekme.id);
+      onizlemeAcTimer.current = setTimeout(() => {
+        setOnizlemeSekme(sekme);
+        setOnizlemeRect(el.getBoundingClientRect());
+        setOnizlemeGorsel(onbellekGorsel);
+        setOnizlemeGorselYukleniyor(!onbellekGorsel);
+        void sekmeOnizlemeGuncelle(sekme.id).then((url) => {
+          if (onizlemeSekmeRef.current !== sekme.id) return;
+          if (url) setOnizlemeGorsel(url);
+          setOnizlemeGorselYukleniyor(false);
+        });
+      }, 420);
+    },
+    [ayarlar.hoverOnizleme, surukleniyor, onizlemeIptal]
+  );
+
+  const sekmeHoverBitir = useCallback(() => {
+    if (onizlemeAcTimer.current) clearTimeout(onizlemeAcTimer.current);
+    onizlemeSekmeRef.current = null;
+    onizlemeKapatTimer.current = setTimeout(() => {
+      setOnizlemeSekme(null);
+      setOnizlemeRect(null);
+      setOnizlemeGorsel(null);
+      setOnizlemeGorselYukleniyor(false);
+    }, 180);
+  }, []);
+
+  useEffect(() => () => onizlemeIptal(), [onizlemeIptal]);
+
+  useEffect(() => {
+    if (surukleniyor) {
+      onizlemeIptal();
+      onizlemeSekmeRef.current = null;
+      setOnizlemeSekme(null);
+      setOnizlemeRect(null);
+      setOnizlemeGorsel(null);
+      setOnizlemeGorselYukleniyor(false);
+    }
+  }, [surukleniyor, onizlemeIptal]);
+
+  useEffect(() => {
+    if (!ayarlar.hoverOnizleme) {
+      onizlemeIptal();
+      onizlemeSekmeRef.current = null;
+      setOnizlemeSekme(null);
+      setOnizlemeRect(null);
+      setOnizlemeGorsel(null);
+      setOnizlemeGorselYukleniyor(false);
+    }
+  }, [ayarlar.hoverOnizleme, onizlemeIptal]);
 
   useEffect(() => {
     if (disAyarlari) setAyarlar(disAyarlari);
@@ -328,6 +417,8 @@ export function UstSekmeCubugu({
     onPointerMove,
     onPointerUp,
     onSagTik: sekmeSagTik,
+    onHoverBasla: sekmeHoverBasla,
+    onHoverBitir: sekmeHoverBitir,
   };
 
   return (
@@ -385,9 +476,20 @@ export function UstSekmeCubugu({
       <SekmeSagTikMenu
         menu={sagTikMenu}
         sekmeler={sekmeler}
+        kapananGecmisSayisi={kapananGecmisSayisi}
         onKapat={() => setSagTikMenu(null)}
         onIslem={sekmeSagTikIslem}
       />
+
+      {ayarlar.hoverOnizleme && (
+        <SekmeHoverOnizleme
+          sekme={onizlemeSekme}
+          anchorRect={onizlemeRect}
+          aktif={onizlemeSekme?.id === aktifSekmeId}
+          gorselUrl={onizlemeGorsel}
+          gorselYukleniyor={onizlemeGorselYukleniyor}
+        />
+      )}
     </div>
   );
 }

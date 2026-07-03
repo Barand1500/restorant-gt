@@ -11,6 +11,7 @@ export interface SekmeSagTikMenuDurum {
 interface SekmeSagTikMenuProps {
   menu: SekmeSagTikMenuDurum | null;
   sekmeler: AdminSekme[];
+  kapananGecmisSayisi: number;
   onKapat: () => void;
   onIslem: (sekmeId: string, islem: SekmeSagTikIslem) => void;
 }
@@ -43,6 +44,16 @@ function SekmeSagTikIkon({ tip }: { tip: SekmeSagTikIslem }) {
           <path d="M12.75 6.75 14.25 8.25M14.25 6.75 12.75 8.25" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" opacity="0.45" />
         </svg>
       );
+    case 'solundakileriKapat':
+      return (
+        <svg {...ortak}>
+          <rect x="1.5" y="5" width="3.5" height="6.5" rx="0.75" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+          <rect x="5.5" y="5.75" width="2.5" height="5.5" rx="0.65" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.35" />
+          <rect x="8.5" y="3.5" width="5" height="8" rx="0.9" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.15" />
+          <path d="M2.75 7 4.25 8.5M4.25 7 2.75 8.5" stroke="currentColor" strokeWidth="0.95" strokeLinecap="round" opacity="0.55" />
+          <path d="M6.25 12.5 8 10.75M8 12.5 6.25 10.75" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+        </svg>
+      );
     case 'saginiKapat':
       return (
         <svg {...ortak}>
@@ -62,15 +73,24 @@ function SekmeSagTikIkon({ tip }: { tip: SekmeSagTikIslem }) {
           <path d="M3.5 6.25 4.75 7.5M4.75 6.25 3.5 7.5M7.5 5.25 8.75 6.5M8.75 5.25 7.5 6.5M11.25 6.75 12.5 8M12.5 6.75 11.25 8" stroke="currentColor" strokeWidth="0.95" strokeLinecap="round" />
         </svg>
       );
+    case 'sonKapananlariGeriGetir':
+      return (
+        <svg {...ortak}>
+          <path d="M3.5 8H11.5" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
+          <path d="M5.5 5.5 3.5 8 5.5 10.5" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <rect x="8.5" y="4.5" width="4.5" height="7" rx="0.9" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.1" />
+        </svg>
+      );
     default:
       return null;
   }
 }
 
-export function SekmeSagTikMenu({ menu, sekmeler, onKapat, onIslem }: SekmeSagTikMenuProps) {
+export function SekmeSagTikMenu({ menu, sekmeler, kapananGecmisSayisi, onKapat, onIslem }: SekmeSagTikMenuProps) {
   const kokRef = useRef<HTMLDivElement>(null);
   const hedefIdx = menu ? sekmeler.findIndex((s) => s.id === menu.sekmeId) : -1;
   const tekSekme = sekmeler.length <= 1;
+  const soldaSekmeYok = hedefIdx <= 0;
   const sagdaSekmeYok = hedefIdx < 0 || hedefIdx >= sekmeler.length - 1;
 
   const kapat = useCallback(() => onKapat(), [onKapat]);
@@ -97,8 +117,15 @@ export function SekmeSagTikMenu({ menu, sekmeler, onKapat, onIslem }: SekmeSagTi
   const ogeler: MenuOgesi[] = [
     { id: 'kapat', etiket: 'Sekmeyi Kapat', devreDisi: tekSekme },
     { id: 'digerleriniKapat', etiket: 'Diğerlerini Kapat', devreDisi: tekSekme, ayiriciOnce: true },
+    { id: 'solundakileriKapat', etiket: 'Solundakileri Kapat', devreDisi: soldaSekmeYok },
     { id: 'saginiKapat', etiket: 'Sağındakileri Kapat', devreDisi: sagdaSekmeYok },
     { id: 'tumunuKapat', etiket: 'Tümünü Kapat', devreDisi: tekSekme, ayiriciOnce: true },
+    {
+      id: 'sonKapananlariGeriGetir',
+      etiket: 'Son kapanan 3 sekmeyi geri getir',
+      devreDisi: kapananGecmisSayisi === 0,
+      ayiriciOnce: true,
+    },
   ];
 
   const vw = window.innerWidth;

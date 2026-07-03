@@ -20,6 +20,8 @@ import { SagTikPanelProvider } from '@/baglamlar/SagTikPanelContext';
 import { AdminSagTikMenu } from '@/admin/kabuk/sag-tik/AdminSagTikMenu';
 import { PanelDilKabuk } from '@/admin/kabuk/PanelDilKabuk';
 import { sekmeAyarlariOku, splitSekmeleriHesapla } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
+import { sekmeOnizlemeSil } from '@/admin/kabuk/sekme-cubugu/sekmeOnizlemeOnbellek';
+import { sekmeOnizlemeGuncelle } from '@/admin/kabuk/sekme-cubugu/sekmeOnizlemeYakala';
 import { kisayolAyarlariOku, klavyeOlayiEslesir } from '@/admin/baslat-menusu/sistem/kisayol-ayarlari/yardimci';
 import {
   kapatilacakSekmeIdleri,
@@ -50,6 +52,8 @@ function AdminPanelGovde() {
     sekmeTasi,
     sekmeBirlestir,
     kaydedilmediIsaretle,
+    kapananGecmisSayisi,
+    sonKapananlariGeriGetir,
   } = useAdminSekmeler();
 
   const { tema, temaDegistir } = useAdminTema();
@@ -90,6 +94,14 @@ function AdminPanelGovde() {
   );
 
   useEffect(() => {
+    if (!sekmeAyarlari.hoverOnizleme) return;
+    const zamanlayici = window.setTimeout(() => {
+      void sekmeOnizlemeGuncelle(aktifSekmeId);
+    }, 1400);
+    return () => window.clearTimeout(zamanlayici);
+  }, [aktifSekmeId, location.pathname, sekmeAyarlari.hoverOnizleme]);
+
+  useEffect(() => {
     if (aktifModul?.id) setFocusModulId(aktifModul.id);
   }, [aktifModul?.id, setFocusModulId]);
 
@@ -118,9 +130,9 @@ function AdminPanelGovde() {
         void aksiyonCalistir('ekle');
         return;
       }
-      if (klavyeOlayiEslesir(e, harita.onizle)) {
+      if (klavyeOlayiEslesir(e, harita.guncelle)) {
         e.preventDefault();
-        void aksiyonCalistir('onizle');
+        void aksiyonCalistir('guncelle');
         return;
       }
       if (klavyeOlayiEslesir(e, harita.sil)) {
@@ -172,6 +184,11 @@ function AdminPanelGovde() {
     const kapatilan = sekmeler.find((s) => s.id === sekmeId);
     if (!kapatilan) return;
 
+    if (sekmeAyarlari.hoverOnizleme && aktifSekmeId === sekmeId) {
+      void sekmeOnizlemeGuncelle(sekmeId);
+    }
+    sekmeOnizlemeSil(sekmeId);
+
     const kapatildiAktif = aktifSekmeId === sekmeId;
     const mevcutPathModul = modulYolundanBul(location.pathname);
     const urlKapaliModulleEslesiyor = mevcutPathModul?.id === kapatilan.modulId;
@@ -200,6 +217,10 @@ function AdminPanelGovde() {
     const sekme = sekmeler.find((s) => s.id === sekmeId);
     const modul = sekme ? modulBul(sekme.modulId) : undefined;
     if (!modul) return;
+
+    if (sekmeAyarlari.hoverOnizleme && aktifSekmeId !== sekmeId) {
+      void sekmeOnizlemeGuncelle(aktifSekmeId);
+    }
 
     setFocusModulId(modul.id);
     setAktifSekmeId(sekmeId);
@@ -294,6 +315,18 @@ function AdminPanelGovde() {
   }
 
   function sekmeSagTikIslemHandler(hedefId: string, islem: SekmeSagTikIslem) {
+    if (islem === 'sonKapananlariGeriGetir') {
+      const hedef = sonKapananlariGeriGetir();
+      if (!hedef) return;
+      const modul = modulBul(hedef.modulId);
+      if (!modul) return;
+      beklenenSekmeIdRef.current = hedef.id;
+      setFocusModulId(modul.id);
+      const yol = modul.yol.replace(/\/+$/, '') || '/gt-admin';
+      navigate(yol);
+      return;
+    }
+
     const liste = sekmelerRef.current;
     const kapatilacak = kapatilacakSekmeIdleri(liste, hedefId, islem);
     if (islem === 'kapat' && liste.length <= 1) return;
@@ -412,6 +445,7 @@ function AdminPanelGovde() {
           className="ap-modul-panel min-h-0 flex-1 overflow-y-auto p-6"
           data-ap-kesif="modul-icerik"
           data-ap-kesif-modul={sekme.modulId}
+          data-ap-sekme-id={sekme.id}
           data-ap-kesif-aktif={sekmeAktif ? 'true' : undefined}
           onMouseDown={() => setFocusModulId(sekme.modulId)}
           onFocusCapture={() => setFocusModulId(sekme.modulId)}
@@ -430,6 +464,7 @@ function AdminPanelGovde() {
       <AdminHeader
         sekmeler={sekmeler}
         aktifSekmeId={aktifSekmeId}
+        kapananGecmisSayisi={kapananGecmisSayisi}
         onSekmeSec={sekmeSecHandler}
         onSekmeKapat={sekmeKapatHandler}
         onSekmeTasi={sekmeTasi}
@@ -492,7 +527,7 @@ function AdminPanelGovde() {
       <AdminSagTikMenuKabuk
         onModulAc={modulSecHandler}
         onKaydet={() => void aksiyonCalistir('kaydet')}
-        onOnizle={() => void aksiyonCalistir('onizle')}
+        onGuncelle={() => void aksiyonCalistir('guncelle')}
         onTemaDegistir={temaDegistir}
       />
 
@@ -518,12 +553,12 @@ function AdminPanelGovde() {
 function AdminSagTikMenuKabuk({
   onModulAc,
   onKaydet,
-  onOnizle,
+  onGuncelle,
   onTemaDegistir,
 }: {
   onModulAc: (modulId: string) => void;
   onKaydet: () => void;
-  onOnizle: () => void;
+  onGuncelle: () => void;
   onTemaDegistir: () => void;
 }) {
   const kesif = useSistemKesifOptional();
@@ -531,11 +566,11 @@ function AdminSagTikMenuKabuk({
     () => ({
       onModulAc,
       onKaydet,
-      onOnizle,
+      onGuncelle,
       onTemaDegistir,
       onSistemKesif: () => kesif?.modalAc(),
     }),
-    [onModulAc, onKaydet, onOnizle, onTemaDegistir, kesif]
+    [onModulAc, onKaydet, onGuncelle, onTemaDegistir, kesif]
   );
   return <AdminSagTikMenu aksiyonlar={aksiyonlar} />;
 }

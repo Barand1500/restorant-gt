@@ -164,14 +164,20 @@ export function TanimlarMasaGruplariSekme({ onKirliDegisti }: { onKirliDegisti?:
     basariBildir('Masa grubu silindi.');
   }, [seciliId, kayit, hataBildir, basariBildir]);
 
+  const yeniEkle = useCallback(() => {
+    if (gorunum !== 'liste') {
+      listeGorunumuneDon();
+    }
+    setSeciliId(YENI_SATIR_ID);
+    hucreBaslat(null, 'grup');
+  }, [gorunum, listeGorunumuneDon, hucreBaslat]);
+
   useModulAksiyonlari(
-    gorunum === 'liste' ? { kaydet, sil: grupSil } : { kaydet },
+    gorunum === 'liste' ? { kaydet, ekle: yeniEkle, sil: grupSil } : { kaydet },
     {
       kaydet: kirli,
-      ekle: false,
+      ekle: gorunum === 'liste',
       sil: gorunum === 'liste' && seciliId != null && seciliId !== YENI_SATIR_ID,
-      onizle: false,
-      yayinla: false,
     },
     kirli
   );
@@ -185,6 +191,7 @@ export function TanimlarMasaGruplariSekme({ onKirliDegisti }: { onKirliDegisti?:
           <div className="ap-tanimlar-yan-gecis-panel">
             <p className="ap-muted mb-3 text-xs">
               Satır seçmek için tıklayın; Grup, Prefix ve Masa Sayısı alanlarını çift tıklayarak düzenleyin.
+              Alt çubuktan <strong className="ap-heading">Yeni Ekle</strong> ile yeni masa grubu satırı açabilirsiniz.
             </p>
 
             <TanimlarMasaGrubuExcelTablo

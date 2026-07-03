@@ -240,7 +240,7 @@ export function VeriYedeklemeSayfasi() {
 
           <div>
             <label className="ap-muted mb-2 block text-sm">Yedekleme formatı</label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {YEDEKLEME_FORMATLARI.map((sec) => (
                 <button
                   key={sec.deger}
@@ -296,7 +296,7 @@ export function VeriYedeklemeSayfasi() {
           <div>
             <h2 className="ap-heading text-lg font-semibold">Veri Geri Yükleme</h2>
             <p className="ap-muted mt-1 text-sm">
-              Daha önce indirilen yedek dosyasını (.json, .sql, .zip, .rar) yükleyerek siteyi geri yükleyin.
+              Daha önce indirilen yedek dosyasını (.json, .sql, .zip) yükleyerek siteyi geri yükleyin.
             </p>
           </div>
 
@@ -314,7 +314,7 @@ export function VeriYedeklemeSayfasi() {
             <label className="ap-muted mb-1 block text-sm">Yedek dosyası</label>
             <input
               type="file"
-              accept=".json,.sql,.zip,.rar,application/json,application/zip,application/x-rar-compressed,text/plain"
+              accept=".json,.sql,.zip,application/json,application/zip,text/plain"
               onChange={(e) => setSeciliDosya(e.target.files?.[0] ?? null)}
               className="ap-input w-full rounded border px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-blue-600 file:px-3 file:py-1 file:text-xs file:text-white"
             />

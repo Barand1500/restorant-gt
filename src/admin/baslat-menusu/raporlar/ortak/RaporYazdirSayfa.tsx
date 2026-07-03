@@ -78,8 +78,8 @@ export function RaporYazdirSayfa({
   const onizlemeKapat = useCallback(() => setOnizlemeAcik(false), []);
 
   useModulAksiyonlari(
-    { kaydet: yazdir, onizle: onizlemeAc },
-    { kaydet: true, onizle: true }
+    { kaydet: yazdir, guncelle: onizlemeAc },
+    { kaydet: true, guncelle: true }
   );
 
   return (

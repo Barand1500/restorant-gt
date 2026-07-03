@@ -82,7 +82,7 @@ export function PsEskiTahsilatTaramaKabuk() {
     basariBildir('Şube / departman filtresi uygulandı.');
   }, [modalFiltre, basariBildir]);
 
-  useModulAksiyonlari({ onizle: yazdir }, { onizle: true });
+  useModulAksiyonlari({ guncelle: yazdir }, { guncelle: true });
 
   const donemMetni = useMemo(() => {
     const bas = new Date(`${filtre.baslangic}T12:00:00`);

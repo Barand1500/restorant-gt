@@ -98,8 +98,8 @@ export function PsSatisToplamlariKabuk() {
   );
 
   useModulAksiyonlari(
-    { kaydet: excel, onizle: yazdir },
-    { kaydet: satirlar.length > 0, onizle: true },
+    { kaydet: excel, guncelle: yazdir },
+    { kaydet: satirlar.length > 0, guncelle: true },
     kirli
   );
 

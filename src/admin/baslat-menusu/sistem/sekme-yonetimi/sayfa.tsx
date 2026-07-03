@@ -202,7 +202,7 @@ export function SekmeYonetimiSayfasi() {
 
             <ToggleSatir
               etiket="Üzerine gelince önizleme"
-              aciklama="Sekme üzerine gelindiğinde modül adı ipucu gösterilir"
+              aciklama="Sekme üzerine gelindiğinde Windows tarzı içerik önizlemesi (ekran görüntüsü) gösterilir"
               acik={ayarlar.hoverOnizleme}
               onDegistir={(hoverOnizleme) => setAyarlar((a) => ({ ...a, hoverOnizleme }))}
             />
@@ -225,6 +225,98 @@ export function SekmeYonetimiSayfasi() {
               acik={ayarlar.sekmeAramaAktif}
               onDegistir={(sekmeAramaAktif) => setAyarlar((a) => ({ ...a, sekmeAramaAktif }))}
             />
+
+            <div>
+              <p className="ap-heading mb-2 text-sm font-medium">Başlat menüsü tasarımı</p>
+              <p className="ap-muted mb-2 text-xs">
+                Mevcut klasik görünüm korunur; istediğiniz zaman modern görünüme geçebilirsiniz.
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(
+                  [
+                    { id: 'klasik', ad: 'Klasik', aciklama: 'Mevcut sol panel tasarımı' },
+                    { id: 'modern', ad: 'Modern', aciklama: 'Yenilenmiş kart ve arama düzeni' },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setAyarlar((a) => ({ ...a, baslatMenuTasarim: t.id }))}
+                    className={`ap-baslat-tasarim-secim rounded-lg border p-3 text-left transition ${
+                      ayarlar.baslatMenuTasarim === t.id
+                        ? 'border-blue-500 bg-blue-600/15 ring-1 ring-blue-500/40'
+                        : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                    }`}
+                  >
+                    <div
+                      className={`ap-baslat-tasarim-onizleme ap-baslat-tasarim-onizleme-${t.id} mb-2`}
+                      aria-hidden
+                    />
+                    <p className="ap-heading text-sm font-medium">{t.ad}</p>
+                    <p className="ap-muted text-xs">{t.aciklama}</p>
+                  </button>
+                ))}
+              </div>
+
+              {ayarlar.baslatMenuTasarim === 'modern' && (
+                <div className="mt-4 space-y-4 rounded-lg border border-dashed border-[var(--ap-border)] bg-[var(--ap-hover)]/20 p-3">
+                  <div>
+                    <p className="ap-heading mb-1 text-sm font-medium">Kategori görünümü</p>
+                    <p className="ap-muted mb-2 text-xs">Sol sütundaki kategoriler nasıl görünsün?</p>
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          { id: 'kare', ad: 'Kare kutular' },
+                          { id: 'dikdortgen', ad: 'Uzun dikdörtgen' },
+                        ] as const
+                      ).map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setAyarlar((a) => ({ ...a, baslatMenuKategoriGorunum: m.id }))}
+                          className={`rounded-lg border px-3 py-1.5 text-sm ${
+                            ayarlar.baslatMenuKategoriGorunum === m.id
+                              ? 'border-blue-500 bg-blue-600/20 text-blue-400'
+                              : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                          }`}
+                        >
+                          {m.ad}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="ap-heading mb-1 text-sm font-medium">Modül kutusu boyutu</p>
+                    <p className="ap-muted mb-2 text-xs">
+                      Kategori içindeki sayfa kutularının boyutu. Büyük seçilirse Windows tarzı tam ekran açılır.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          { id: 'kucuk', ad: 'Küçük' },
+                          { id: 'orta', ad: 'Orta' },
+                          { id: 'buyuk', ad: 'Büyük (tam ekran)' },
+                        ] as const
+                      ).map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setAyarlar((a) => ({ ...a, baslatMenuKutuBoyutu: m.id }))}
+                          className={`rounded-lg border px-3 py-1.5 text-sm ${
+                            ayarlar.baslatMenuKutuBoyutu === m.id
+                              ? 'border-blue-500 bg-blue-600/20 text-blue-400'
+                              : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                          }`}
+                        >
+                          {m.ad}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {ayarlar.sekmeAramaAktif && (
               <div>
@@ -300,7 +392,16 @@ export function SekmeYonetimiSayfasi() {
             Boyut: <strong>{ayarlar.sekmeYukseklik}</strong> · Görünüm:{' '}
             <strong>{ayarlar.sekmeGorunumModu}</strong> · Önizleme:{' '}
             <strong>{ayarlar.hoverOnizleme ? 'Açık' : 'Kapalı'}</strong> · Split:{' '}
-            <strong>{ayarlar.yanYanaAcilabilir ? 'Açık' : 'Kapalı'}</strong>
+            <strong>{ayarlar.yanYanaAcilabilir ? 'Açık' : 'Kapalı'}</strong> · Başlat menüsü:{' '}
+            <strong>{ayarlar.baslatMenuTasarim === 'modern' ? 'Modern' : 'Klasik'}</strong>
+            {ayarlar.baslatMenuTasarim === 'modern' && (
+              <>
+                {' '}
+                · Kategori:{' '}
+                <strong>{ayarlar.baslatMenuKategoriGorunum === 'dikdortgen' ? 'Dikdörtgen' : 'Kare'}</strong> ·
+                Kutu: <strong>{ayarlar.baslatMenuKutuBoyutu}</strong>
+              </>
+            )}
           </p>
         </AdminPanelKarti>
       </div>

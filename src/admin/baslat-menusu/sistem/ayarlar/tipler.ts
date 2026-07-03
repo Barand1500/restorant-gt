@@ -1,8 +1,7 @@
 import type { SagTikPanelAyarlari } from '@/admin/ortak/tipler/sagTikPaneli';
 import { VARSAYILAN_SAG_TIK_PANEL } from '@/admin/ortak/tipler/sagTikPaneli';
 import { sagTikPanelNormalize } from '@/admin/baslat-menusu/sistem/ayarlar/yardimci-sag-tik';
-import type { YedeklemeFormati } from '@/types/yedekleme';
-import { VARSAYILAN_YEDEKLEME_FORMATI } from '@/types/yedekleme';
+import { VARSAYILAN_YEDEKLEME_FORMATI, yedeklemeFormatiNormalize, type YedeklemeFormati } from '@/types/yedekleme';
 
 export type Sayfa404MenuTipi = 'ust' | 'footer' | 'her-ikisi' | 'yok';
 
@@ -147,7 +146,7 @@ export function sistemdenForm(
     sayfa404: { ...varsayilanSayfa404, ...sistem.sayfa404 },
     otomatikYedekleme: sistem.otomatikYedekleme ?? false,
     otomatikYedeklemeGun: sistem.otomatikYedeklemeGun ?? 7,
-    yedeklemeFormati: sistem.yedeklemeFormati ?? VARSAYILAN_YEDEKLEME_FORMATI,
+    yedeklemeFormati: yedeklemeFormatiNormalize(sistem.yedeklemeFormati),
     guvenlikBasliklari: sistem.guvenlikBasliklari ?? true,
     robotsEngelle: sistem.robotsEngelle ?? false,
     sagTikPaneli: sagTikPanelNormalize(sistem.sagTikPaneli),

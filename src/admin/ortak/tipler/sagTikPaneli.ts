@@ -10,7 +10,7 @@ export type SagTikOgeId =
   | 'dashboard'
   | 'ayirici2'
   | 'kaydet'
-  | 'onizle'
+  | 'guncelle'
   | 'siteAc'
   | 'sistemKesif'
   | 'tema';
@@ -43,7 +43,7 @@ export const VARSAYILAN_SAG_TIK_PANEL: SagTikPanelAyarlari = {
     { id: 'dashboard', aktif: true },
     { id: 'ayirici2', aktif: true },
     { id: 'kaydet', aktif: true },
-    { id: 'onizle', aktif: true },
+    { id: 'guncelle', aktif: true },
     { id: 'siteAc', aktif: true },
     { id: 'tema', aktif: true },
     { id: 'sistemKesif', aktif: false },

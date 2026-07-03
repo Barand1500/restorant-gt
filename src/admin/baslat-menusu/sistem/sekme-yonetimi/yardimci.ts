@@ -3,6 +3,9 @@ export type VarsayilanAcilis = 'tek-sekme' | 'yeni-sekme';
 export type SekmeGorunumModu = 'isim' | 'ikon' | 'ikon-isim';
 
 export type SekmeAramaGorunum = 'ikon' | 'input';
+export type BaslatMenuTasarim = 'klasik' | 'modern';
+export type BaslatMenuKategoriGorunum = 'kare' | 'dikdortgen';
+export type BaslatMenuKutuBoyutu = 'kucuk' | 'orta' | 'buyuk';
 
 export interface SekmePanelAyarlari {
   sekmeYukseklik: SekmeYukseklik;
@@ -13,6 +16,9 @@ export interface SekmePanelAyarlari {
   sekmeGorunumModu: SekmeGorunumModu;
   sekmeAramaAktif: boolean;
   sekmeAramaGorunum: SekmeAramaGorunum;
+  baslatMenuTasarim: BaslatMenuTasarim;
+  baslatMenuKategoriGorunum: BaslatMenuKategoriGorunum;
+  baslatMenuKutuBoyutu: BaslatMenuKutuBoyutu;
 }
 
 export const VARSAYILAN_SEKME_AYARLARI: SekmePanelAyarlari = {
@@ -24,6 +30,9 @@ export const VARSAYILAN_SEKME_AYARLARI: SekmePanelAyarlari = {
   sekmeGorunumModu: 'ikon-isim',
   sekmeAramaAktif: false,
   sekmeAramaGorunum: 'ikon',
+  baslatMenuTasarim: 'klasik',
+  baslatMenuKategoriGorunum: 'kare',
+  baslatMenuKutuBoyutu: 'orta',
 };
 
 const STORAGE_KEY = 'ap-sekme-panel-ayarlari';

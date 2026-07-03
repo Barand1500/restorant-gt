@@ -15,7 +15,7 @@ import {
 export interface AdminSagTikAksiyonlar {
   onModulAc: (modulId: string) => void;
   onKaydet: () => void;
-  onOnizle: () => void;
+  onGuncelle: () => void;
   onTemaDegistir: () => void;
   onSistemKesif: () => void;
 }
@@ -105,8 +105,8 @@ export function AdminSagTikMenu({ aksiyonlar }: { aksiyonlar: AdminSagTikAksiyon
       case 'kaydet':
         aksiyonlar.onKaydet();
         break;
-      case 'onizle':
-        aksiyonlar.onOnizle();
+      case 'guncelle':
+        aksiyonlar.onGuncelle();
         break;
       case 'siteAc':
         window.open('/', '_blank');

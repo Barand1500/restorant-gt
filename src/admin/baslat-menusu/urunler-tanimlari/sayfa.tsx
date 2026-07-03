@@ -171,17 +171,17 @@ export function UrunlerTanimlariSayfasi() {
       kaydet,
       ekle: yeniBaslat,
       sil,
+      guncelle: () => gorunumDegistir(gorunum === 'form' ? 'liste' : 'form'),
       oncekiKayit,
       sonrakiKayit,
-      onizle: () => gorunumDegistir(gorunum === 'form' ? 'liste' : 'form'),
     },
     {
       kaydet: Boolean(taslak),
       ekle: true,
       sil: Boolean(seciliId && kayit.urunler.some((u) => u.id === seciliId)),
+      guncelle: true,
       oncekiKayit: seciliIndex > 0,
       sonrakiKayit: seciliIndex >= 0 && seciliIndex < kayit.urunler.length - 1,
-      onizle: true,
     },
     kirli
   );

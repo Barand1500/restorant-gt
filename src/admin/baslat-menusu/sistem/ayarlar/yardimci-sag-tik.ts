@@ -16,7 +16,9 @@ export function sagTikPanelNormalize(kaynak?: Partial<SagTikPanelAyarlari> | nul
 
   if (Array.isArray(kaynak.ogeler)) {
     for (const o of kaynak.ogeler) {
-      if (o && GECERLI_IDLER.has(o.id)) gelenMap.set(o.id, Boolean(o.aktif));
+      if (!o?.id) continue;
+      const id = ((o.id as string) === 'onizle' ? 'guncelle' : o.id) as SagTikOgeId;
+      if (GECERLI_IDLER.has(id)) gelenMap.set(id, Boolean(o.aktif));
     }
   }
 

@@ -73,8 +73,8 @@ export function AktifMasalarSayfasi() {
   }, [gorunum.otomatikGuncelleme]);
 
   useModulAksiyonlari(
-    { guncelle, onizle: yazdir },
-    { guncelle: true, onizle: satirlar.length > 0 }
+    { guncelle, kaydet: yazdir },
+    { guncelle: true, kaydet: satirlar.length > 0 }
   );
 
   return (
