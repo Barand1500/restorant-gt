@@ -11,6 +11,7 @@ import { AdminHeader } from './AdminHeader';
 import { AltAksiyonCubugu } from './aksiyon-cubugu/AltAksiyonCubugu';
 import { modulBul, modulYolundanBul } from '@/admin/veri/adminMenuYapisi';
 import { AdminModulIcerik } from './AdminModulIcerik';
+import { varsayilanLogMesaji } from '@/admin/ortak/logMesajiYardimci';
 import { adminLogApi } from '@/admin/ortak/api/adminSistemApi';
 import { adminBildirimleriYenile } from '@/araclar/adminBildirimOlaylari';
 import { GirisSayfasi } from '@/admin/giris/sayfa';
@@ -57,7 +58,7 @@ function AdminPanelGovde() {
   } = useAdminSekmeler();
 
   const { tema, temaDegistir } = useAdminTema();
-  const { focusModulId, setFocusModulId, aksiyonCalistir, aksiyonCalistirModul, modulAksiyonVarMi } =
+  const { focusModulId, setFocusModulId, aksiyonCalistir, aksiyonCalistirModul, modulAksiyonVarMi, logMesajiAl } =
     useAdminAksiyon();
   const location = useLocation();
   const navigate = useNavigate();
@@ -398,12 +399,15 @@ function AdminPanelGovde() {
     const aksiyon = aksiyonlar.find((a) => a.id === aksiyonId);
     if (!aksiyon) return;
 
-    await logKaydet(
-      `${aksiyon.etiket}${modul ? ` - ${modul.baslik}` : ''}`,
-      modul?.id,
-      aksiyonId
-    );
-    await aksiyonCalistir(aksiyonId);
+    const basarili = await aksiyonCalistirModul(focusModulId, aksiyonId);
+    if (!basarili) return;
+
+    const ozelMesaj = logMesajiAl();
+    const mesaj =
+      ozelMesaj ??
+      varsayilanLogMesaji(modul?.baslik ?? 'Panel', aksiyonId, aksiyon.etiket);
+
+    await logKaydet(mesaj, modul?.id, aksiyonId);
   }
 
   const sekmeAyir = useCallback(

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
+import { useModulAksiyonlari, useAdminLogMesaji } from '@/kancalar/useModulAksiyonlari';
+import { logMesaj } from '@/admin/ortak/logMesajiYardimci';
 import { AdminModulKabuk, AdminPanelKarti, BildirimKutusu } from '@/admin/ortak/AdminBilesenleri';
 import {
   KISAYOL_ISLEMLERI,
@@ -13,6 +14,7 @@ import {
 } from '@/admin/baslat-menusu/sistem/kisayol-ayarlari/yardimci';
 
 export function KisayolAyarlariSayfasi() {
+  const logMesajiAyarla = useAdminLogMesaji();
   const [harita, setHarita] = useState<KisayolHaritasi>(() => kisayolAyarlariOku());
   const [sonKayitli, setSonKayitli] = useState<KisayolHaritasi>(() => kisayolAyarlariOku());
   const [dinlenen, setDinlenen] = useState<KisayolIslemId | null>(null);
@@ -32,9 +34,11 @@ export function KisayolAyarlariSayfasi() {
     }
     kisayolAyarlariKaydet(harita);
     setSonKayitli({ ...harita });
+    const ozet = KISAYOL_ISLEMLERI.map((i) => `${i.etiket}: ${harita[i.id]}`).join(', ');
+    logMesajiAyarla(logMesaj.kaydetti('Kısayol Ayarları', `klavye kısayollarını (${ozet})`));
     window.dispatchEvent(new CustomEvent('ap-kisayol-ayarlari-guncellendi'));
     setBasari('Kısayol ayarları kaydedildi.');
-  }, [harita]);
+  }, [harita, logMesajiAyarla]);
 
   useModulAksiyonlari({ kaydet }, { kaydet: kirli }, kirli);
 

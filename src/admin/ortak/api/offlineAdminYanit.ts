@@ -1,4 +1,5 @@
 import type { SistemAyarlariForm } from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
+import { offlineKullanici } from '@/admin/ortak/api/authApi';
 import { tanimlarSeedKayitlari } from '@/admin/baslat-menusu/tanimlar/tanimlarModulleri';
 import { raporlarSeedKayitlari } from '@/admin/baslat-menusu/raporlar/raporlarModulleri';
 import { paketServisiRaporlariSeedKayitlari } from '@/admin/baslat-menusu/paket-servisi-raporlari/paketServisiRaporlariModulleri';
@@ -13,6 +14,8 @@ const OFFLINE_SUBE_ANAHTAR = 'restorant-offline-subeler';
 const OFFLINE_PAKET_ANAHTAR = 'restorant-offline-paketler';
 const OFFLINE_LISANS_ANAHTAR = 'restorant-offline-lisanslar';
 const OFFLINE_KULLANICI_ANAHTAR = 'restorant-offline-kullanicilar';
+const OFFLINE_LOG_ANAHTAR = 'restorant-offline-loglar';
+const OFFLINE_LOG_LIMIT = 500;
 
 interface OfflineModul {
   id: number;
@@ -258,6 +261,9 @@ export function offlineAdminYanit(path: string, method: string, body?: BodyInit 
     if (p.includes('/lisanslar')) {
       return offlineLisansYaz(body, m, p);
     }
+    if (p.includes('/loglar')) {
+      return offlineLogYaz(body, m, p);
+    }
     return { mesaj: 'Kayıt (offline mod)' };
   }
 
@@ -276,7 +282,7 @@ export function offlineAdminYanit(path: string, method: string, body?: BodyInit 
   if (p.includes('/roller')) {
     return { roller: OFFLINE_ROLLER, yetkiler: [...OFFLINE_YETKILER] };
   }
-  if (p.includes('/loglar')) return { loglar: [], toplam: 0 };
+  if (p.includes('/loglar')) return offlineLogListe();
   if (p.includes('/yedek/varsayilan-dosya-adi')) return { dosyaAdi: 'restorant-yedek.json' };
   if (p.includes('/yedek/gecmis')) return { kayitlar: [], sonKayit: null };
   if (p.includes('/sistem-ayarlari')) return offlineSistemAyarlari();
@@ -1210,4 +1216,64 @@ function offlineKullaniciYaz(body: BodyInit | null | undefined, method: string, 
 
 function offlineMasterKullaniciListe() {
   return { kullanicilar: offlineKullaniciOku() };
+}
+
+interface OfflineLogKayit {
+  id: string;
+  kullaniciId: string | null;
+  mesaj: string;
+  ipAdresi: string | null;
+  kayitTarihi: string;
+  kullaniciAd: string | null;
+  kullaniciEmail: string | null;
+}
+
+function offlineLogOku(): OfflineLogKayit[] {
+  try {
+    const ham = localStorage.getItem(OFFLINE_LOG_ANAHTAR);
+    if (ham) return JSON.parse(ham) as OfflineLogKayit[];
+  } catch {
+    /* bozuk kayıt */
+  }
+  return [];
+}
+
+function offlineLogKaydetStorage(liste: OfflineLogKayit[]) {
+  localStorage.setItem(OFFLINE_LOG_ANAHTAR, JSON.stringify(liste.slice(0, OFFLINE_LOG_LIMIT)));
+}
+
+function offlineLogListe() {
+  const loglar = offlineLogOku();
+  return { loglar, toplam: loglar.length };
+}
+
+function offlineLogYaz(body: BodyInit | null | undefined, method: string, path: string) {
+  if (method === 'DELETE' && path.includes('/temizle')) {
+    const gun = 90;
+    const esik = Date.now() - gun * 86_400_000;
+    const kalan = offlineLogOku().filter((l) => new Date(l.kayitTarihi).getTime() >= esik);
+    offlineLogKaydetStorage(kalan);
+    return { mesaj: 'Eski loglar temizlendi' };
+  }
+
+  if (method === 'POST' && typeof body === 'string') {
+    const girdi = JSON.parse(body) as { mesaj?: string };
+    const metin = girdi.mesaj?.trim();
+    if (!metin) return { mesaj: 'Mesaj gerekli' };
+
+    const kullanici = offlineKullanici();
+    const kayit: OfflineLogKayit = {
+      id: `offline-log-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      kullaniciId: String(kullanici.id),
+      mesaj: metin,
+      ipAdresi: '127.0.0.1',
+      kayitTarihi: new Date().toISOString(),
+      kullaniciAd: kullanici.ad,
+      kullaniciEmail: kullanici.email,
+    };
+    offlineLogKaydetStorage([kayit, ...offlineLogOku()]);
+    return { mesaj: 'Kaydedildi' };
+  }
+
+  return { mesaj: 'Kayıt (offline mod)' };
 }

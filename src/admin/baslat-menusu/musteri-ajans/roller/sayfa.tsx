@@ -5,7 +5,8 @@ import { RolEkleModal } from '@/admin/baslat-menusu/musteri-ajans/roller/bilesen
 import { RolSilModal } from '@/admin/baslat-menusu/musteri-ajans/roller/bilesenler/RolSilModal';
 import { useAuth } from '@/baglamlar/AuthContext';
 import { useKaydedilmemisBildirim } from '@/baglamlar/AdminUyariBildirimContext';
-import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
+import { useModulAksiyonlari, useAdminLogMesaji } from '@/kancalar/useModulAksiyonlari';
+import { logMesaj } from '@/admin/ortak/logMesajiYardimci';
 import {
   adminRolleriGetir,
   adminRolleriKaydet,
@@ -29,6 +30,7 @@ function rollerEsitMi(a: RolTanimi[], b: RolTanimi[]): boolean {
 }
 
 export function RollerSayfasi() {
+  const logMesajiAyarla = useAdminLogMesaji();
   const { kullanici } = useAuth();
   const [taslakRoller, setTaslakRoller] = useState<RolTanimi[]>([]);
   const [kayitliRoller, setKayitliRoller] = useState<RolTanimi[]>([]);
@@ -140,6 +142,9 @@ export function RollerSayfasi() {
     try {
       const veri = await adminRolleriKaydet(rollerTemizle(taslakRoller));
       const temiz = rollerTemizle(veri.roller);
+      logMesajiAyarla(
+        logMesaj.kaydetti('Roller ve Yetkiler', `${temiz.length} rol ve yetki matrisini`)
+      );
       setTaslakRoller(temiz);
       setKayitliRoller(temiz);
       kayitliRef.current = temiz;
@@ -148,7 +153,7 @@ export function RollerSayfasi() {
     } finally {
       setKaydediliyor(false);
     }
-  }, [taslakRoller]);
+  }, [taslakRoller, logMesajiAyarla]);
 
   const ekleAc = useCallback(() => setEkleModalAcik(true), []);
 

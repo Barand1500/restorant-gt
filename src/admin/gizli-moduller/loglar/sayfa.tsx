@@ -13,6 +13,7 @@ import {
   logMesajiAyikla,
   logSaatFormat,
   logTamTarihFormat,
+  logOzetCumle,
   loglariGrupla,
   type LogIslemTuru,
 } from './logYardimci';
@@ -253,17 +254,7 @@ function LogKayitSatiri({ log }: { log: AdminLogKayit }) {
           </div>
         </div>
 
-        <p className="ap-log-ozet-cumle">
-          <span className={`ap-log-islem-rozet ${logIslemSinif(tur)}`}>{ozet.islem || logIslemEtiket(tur)}</span>
-          {ozet.modulBaslik ? (
-            <>
-              {' '}
-              işlemini <strong className="ap-log-modul-ad">{ozet.modulBaslik}</strong> modülünde yaptı
-            </>
-          ) : (
-            <> işlemi gerçekleştirdi</>
-          )}
-        </p>
+        <p className="ap-log-ozet-cumle">{logOzetCumle(ozet, tur)}</p>
 
         <div className="ap-log-meta">
           <span className={`ap-log-etiket ${logIslemSinif(tur)}`}>{logIslemEtiket(tur)}</span>

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { KullaniciDuzenleFormu, KullaniciListesi, type AtanabilirRol } from '@/admin/baslat-menusu/musteri-ajans/kullanicilar/bilesenler/KullaniciBilesenleri';
 import { useAuth } from '@/baglamlar/AuthContext';
-import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
+import { useModulAksiyonlari, useAdminLogMesaji } from '@/kancalar/useModulAksiyonlari';
+import { logMesaj } from '@/admin/ortak/logMesajiYardimci';
 import { useYetkiler } from '@/kancalar/useYetkiler';
 import { adminRolleriGetir } from '@/admin/baslat-menusu/musteri-ajans/roller/api';
 import {
@@ -33,6 +34,7 @@ function kullanicidanForm(k: AdminKullanici): KullaniciFormDegeri {
 }
 
 export function KullanicilarSayfasi() {
+  const logMesajiAyarla = useAdminLogMesaji();
   const { kullanici: oturum } = useAuth();
   const { kullaniciYonetimiVar } = useYetkiler();
   const [kullanicilar, setKullanicilar] = useState<AdminKullanici[]>([]);
@@ -85,13 +87,16 @@ export function KullanicilarSayfasi() {
       setHata('Ad ve e-posta zorunludur');
       return;
     }
+    const hedef = `«${form.ad.trim()}» (${form.email.trim()}) kullanıcısını`;
     setKaydediliyor(true);
     setHata('');
     try {
       if (seciliId) {
         await adminKullaniciGuncelle(seciliId, form, sifreDegisti);
+        logMesajiAyarla(logMesaj.guncelledi('Kullanıcılar', hedef));
       } else {
         await adminKullaniciOlustur(form);
+        logMesajiAyarla(logMesaj.ekledi('Kullanıcılar', hedef));
       }
       yeniBaslat();
       await yukle();
@@ -100,13 +105,19 @@ export function KullanicilarSayfasi() {
     } finally {
       setKaydediliyor(false);
     }
-  }, [form, seciliId, sifreDegisti, yeniBaslat]);
+  }, [form, seciliId, sifreDegisti, yeniBaslat, logMesajiAyarla]);
 
   const sil = useCallback(async () => {
     if (!seciliId || !confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?')) return;
+    const silinen = kullanicilar.find((k) => k.id === seciliId);
     setKaydediliyor(true);
     try {
       await adminKullaniciSil(seciliId);
+      if (silinen) {
+        logMesajiAyarla(
+          logMesaj.sildi('Kullanıcılar', `«${silinen.ad}» (${silinen.email}) kullanıcısını`)
+        );
+      }
       yeniBaslat();
       await yukle();
     } catch (err) {
@@ -114,7 +125,7 @@ export function KullanicilarSayfasi() {
     } finally {
       setKaydediliyor(false);
     }
-  }, [seciliId, yeniBaslat]);
+  }, [seciliId, yeniBaslat, kullanicilar, logMesajiAyarla]);
 
   const seciliKullanici = useMemo(
     () => (seciliId ? kullanicilar.find((k) => k.id === seciliId) ?? null : null),

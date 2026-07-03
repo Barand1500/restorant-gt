@@ -72,6 +72,32 @@ export function sekmeAyarlariKaydet(ayarlar: SekmePanelAyarlari) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(ayarlar));
 }
 
+export function sekmeAyarlariLogOzeti(ayarlar: SekmePanelAyarlari): string {
+  const gorunum: Record<SekmeGorunumModu, string> = {
+    'ikon-isim': 'İkon + İsim',
+    isim: 'Sadece İsim',
+    ikon: 'Sadece İkon',
+  };
+  const boyut: Record<SekmeYukseklik, string> = {
+    kucuk: 'Küçük',
+    orta: 'Orta',
+    buyuk: 'Büyük',
+  };
+  const acilis =
+    ayarlar.varsayilanAcilis === 'yeni-sekme'
+      ? 'her seferinde yeni sekme aç'
+      : 'aynı modülde mevcut sekmeyi kullan';
+  const parcalar = [
+    `görünüm: ${gorunum[ayarlar.sekmeGorunumModu]}`,
+    `boyut: ${boyut[ayarlar.sekmeYukseklik]}`,
+    `varsayılan açılış: ${acilis}`,
+    ayarlar.yanYanaAcilabilir ? 'yan yana sekme açık' : 'yan yana sekme kapalı',
+    ayarlar.surukleAyirPencere ? 'sürükleyerek ayırma açık' : 'sürükleyerek ayırma kapalı',
+    ayarlar.sekmeAramaAktif ? 'sekme araması açık' : 'sekme araması kapalı',
+  ];
+  return `Sekme Yönetimi sayfasında sekme paneli ayarlarını kaydetti (${parcalar.join(', ')})`;
+}
+
 export function sekmeYukseklikCss(ayar: SekmeYukseklik) {
   switch (ayar) {
     case 'kucuk':

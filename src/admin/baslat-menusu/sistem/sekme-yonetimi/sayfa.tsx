@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
+import { useModulAksiyonlari, useAdminLogMesaji } from '@/kancalar/useModulAksiyonlari';
 import { AdminModulKabuk, AdminPanelKarti } from '@/admin/ortak/AdminBilesenleri';
 import { UstSekmeCubugu } from '@/admin/kabuk/sekme-cubugu/UstSekmeCubugu';
 import type { AdminSekme } from '@/admin/ortak/tipler/admin';
 import {
   VARSAYILAN_SEKME_AYARLARI,
   sekmeAyarlariKaydet,
+  sekmeAyarlariLogOzeti,
   sekmeAyarlariOku,
   type SekmePanelAyarlari,
 } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
@@ -97,6 +98,7 @@ function ornekSekmeBirlestir(liste: AdminSekme[], kaynakId: string, hedefId: str
 }
 
 export function SekmeYonetimiSayfasi() {
+  const logMesajiAyarla = useAdminLogMesaji();
   const [ayarlar, setAyarlar] = useState<SekmePanelAyarlari>(() => sekmeAyarlariOku());
   const [sonKayitli, setSonKayitli] = useState<SekmePanelAyarlari>(() => sekmeAyarlariOku());
   const [ornekSekmeler, setOrnekSekmeler] = useState<AdminSekme[]>(ORNEK_SEKMELER_BASLANGIC);
@@ -107,8 +109,9 @@ export function SekmeYonetimiSayfasi() {
   const kaydet = useCallback(() => {
     sekmeAyarlariKaydet(ayarlar);
     setSonKayitli({ ...ayarlar });
+    logMesajiAyarla(sekmeAyarlariLogOzeti(ayarlar));
     window.dispatchEvent(new CustomEvent('ap-sekme-ayarlari-guncellendi'));
-  }, [ayarlar]);
+  }, [ayarlar, logMesajiAyarla]);
 
   useModulAksiyonlari({ kaydet }, { kaydet: kirli }, kirli);
 

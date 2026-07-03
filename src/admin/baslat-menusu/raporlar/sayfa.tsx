@@ -5,7 +5,8 @@ import { RaporYazdirPanel } from '@/admin/baslat-menusu/raporlar/bilesenler/Rapo
 import type { RaporGorunum, RaporKayit } from '@/admin/baslat-menusu/raporlar/tipler';
 import { raporKaydiKaydet, raporKaydiOku, raporKayitEsit, saatAraligiHesapla } from '@/admin/baslat-menusu/raporlar/yardimci';
 import { useAdminSayfaBildirimi } from '@/kancalar/useAdminSayfaBildirimi';
-import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
+import { useModulAksiyonlari, useAdminLogMesaji } from '@/kancalar/useModulAksiyonlari';
+import { logMesaj } from '@/admin/ortak/logMesajiYardimci';
 
 interface RaporSablonSayfaProps {
   modulId: string;
@@ -18,6 +19,7 @@ function kayitKopyala(k: RaporKayit): RaporKayit {
 }
 
 export function RaporSablonSayfa({ modulId, baslik, aciklama }: RaporSablonSayfaProps) {
+  const logMesajiAyarla = useAdminLogMesaji();
   const { basariBildir, hataBildir } = useAdminSayfaBildirimi();
   const [sonKayit, setSonKayit] = useState<RaporKayit>(() => raporKaydiOku(modulId));
   const [taslak, setTaslak] = useState<RaporKayit>(() => kayitKopyala(raporKaydiOku(modulId)));
@@ -34,14 +36,26 @@ export function RaporSablonSayfa({ modulId, baslik, aciklama }: RaporSablonSayfa
         hataBildir('Geçerli bir tarih ve saat aralığı seçin.', 'Tarih');
         return;
       }
+      logMesajiAyarla(
+        logMesaj.yapti(
+          baslik,
+          `${taslak.baslangicTarih} ${taslak.baslangicSaat} – ${taslak.bitisTarih} ${taslak.bitisSaat} tarih aralığını seçip yazdırma adımına geçti`
+        )
+      );
       setGorunum('yazdir');
       return;
     }
 
     raporKaydiKaydet(modulId, taslak);
     setSonKayit(kayitKopyala(taslak));
+    logMesajiAyarla(
+      logMesaj.kaydetti(
+        baslik,
+        `${taslak.baslangicTarih} ${taslak.baslangicSaat} – ${taslak.bitisTarih} ${taslak.bitisSaat} tarih aralığı ve yazdırma ayarlarını`
+      )
+    );
     basariBildir(`${baslik} rapor ayarları kaydedildi.`, 'Kaydedildi');
-  }, [gorunum, taslak, modulId, baslik, basariBildir, hataBildir]);
+  }, [gorunum, taslak, modulId, baslik, basariBildir, hataBildir, logMesajiAyarla]);
 
   useModulAksiyonlari(
     { kaydet },

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
+import { useModulAksiyonlari, useAdminLogMesaji } from '@/kancalar/useModulAksiyonlari';
+import { logMesaj } from '@/admin/ortak/logMesajiYardimci';
 import { useAdminAksiyon } from '@/baglamlar/AdminAksiyonContext';
 import { useAdminSayfaBildirimi } from '@/kancalar/useAdminSayfaBildirimi';
 import { usePanelDil } from '@/baglamlar/PanelDilContext';
@@ -29,6 +30,7 @@ import { sagTikAyarlariYayinla } from '@/admin/baslat-menusu/sistem/ayarlar/yard
 import { siteVerisiGuncellendiYayinla } from '@/araclar/siteVerisiOlaylari';
 
 export function SistemAyarlariSayfasi() {
+  const logMesajiAyarla = useAdminLogMesaji();
   const { dilAyarla, cevirileriAyarla } = usePanelDil();
   const { basariBildir, hataBildir } = useAdminSayfaBildirimi();
   const { aksiyonGeriBildirimiGoster } = useAdminAksiyon();
@@ -45,6 +47,9 @@ export function SistemAyarlariSayfasi() {
   const kirli = useMemo(() => JSON.stringify(form) !== JSON.stringify(sonKayitliForm), [form, sonKayitliForm]);
 
   const kaydet = useCallback(async () => {
+    logMesajiAyarla(
+      logMesaj.kaydetti('Sistem Ayarları', `«${SEKME_BASLIK[sekme]}» sekmesindeki ayarları`)
+    );
     setKaydediliyor(true);
     try {
       const veri = await sistemAyarlariGuncelle(form);
@@ -64,7 +69,7 @@ export function SistemAyarlariSayfasi() {
     } finally {
       setKaydediliyor(false);
     }
-  }, [form, dilAyarla, cevirileriAyarla, basariBildir, hataBildir]);
+  }, [form, dilAyarla, cevirileriAyarla, basariBildir, hataBildir, sekme, logMesajiAyarla]);
 
   const siteAktifToggle = useCallback(
     async (aktif: boolean) => {

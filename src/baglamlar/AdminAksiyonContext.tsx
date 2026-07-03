@@ -76,12 +76,16 @@ interface AdminAksiyonContextType {
   aksiyonCalistir: (id: string) => Promise<void>;
   aksiyonCalistirModul: (modulId: string, id: string) => Promise<boolean>;
   modulAksiyonVarMi: (modulId: string, id: AksiyonId) => boolean;
+  /** Modül işlemi sonrası loga yazılacak özel açıklama (aksiyon handler içinde çağrılır) */
+  logMesajiAyarla: (mesaj: string) => void;
+  logMesajiAl: () => string | null;
 }
 
 const AdminAksiyonContext = createContext<AdminAksiyonContextType | null>(null);
 
 export function AdminAksiyonProvider({ children }: { children: ReactNode }) {
   const kayitlarRef = useRef<Map<string, ModulAksiyonKaydi>>(new Map());
+  const logMesajiRef = useRef<string | null>(null);
   const [focusModulId, setFocusModulId] = useState('dashboard');
   const [rehberModulId, setRehberModulId] = useState<string | null>(null);
   const [aksiyonDurumlari, setAksiyonDurumlariState] = useState<AksiyonDurumlari>({});
@@ -114,6 +118,16 @@ export function AdminAksiyonProvider({ children }: { children: ReactNode }) {
     },
     []
   );
+
+  const logMesajiAyarla = useCallback((mesaj: string) => {
+    logMesajiRef.current = mesaj.trim() || null;
+  }, []);
+
+  const logMesajiAl = useCallback(() => {
+    const mesaj = logMesajiRef.current;
+    logMesajiRef.current = null;
+    return mesaj;
+  }, []);
 
   const registerHandlers = useCallback((modulId: string, handlers: AksiyonHandlerlar) => {
     const mevcut = kayitlarRef.current.get(modulId) ?? { handlers: {}, durumlar: {} };
@@ -205,6 +219,8 @@ export function AdminAksiyonProvider({ children }: { children: ReactNode }) {
         aksiyonCalistir,
         aksiyonCalistirModul,
         modulAksiyonVarMi,
+        logMesajiAyarla,
+        logMesajiAl,
       }}
     >
       {children}

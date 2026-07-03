@@ -76,6 +76,44 @@ export function logIslemSinif(tur: LogIslemTuru): string {
   return `ap-log-islem-${tur}`;
 }
 
+const KISA_ISLEM_KELIMELERI = new Set([
+  'kaydet',
+  'kaydetti',
+  'ekle',
+  'yeni ekle',
+  'yeni ekledi',
+  'sil',
+  'sildi',
+  'güncelle',
+  'guncelle',
+  'güncelledi',
+  'önizle',
+  'onizle',
+  'yazdır',
+  'yayınla',
+  'yayinla',
+]);
+
+/** Eski kısa format mı, yoksa yeni detaylı cümle mi */
+function logEskiKisaFormat(ozet: LogMesajOzet): boolean {
+  if (!ozet.islem || !ozet.modulBaslik) return false;
+  const islem = ozet.islem.trim();
+  if (islem.includes(' sayfasında ') || islem.includes(' sayfasındaki ')) return false;
+  if (islem.length > 48) return false;
+  const eylem = islem.includes(' - ') ? islem.split(' - ')[0].trim().toLowerCase() : islem.toLowerCase();
+  return KISA_ISLEM_KELIMELERI.has(eylem) || eylem === ozet.aksiyonId;
+}
+
+/** Kart üstündeki ana açıklama cümlesi */
+export function logOzetCumle(ozet: LogMesajOzet, tur: LogIslemTuru): string {
+  if (!ozet.islem) return logIslemEtiket(tur);
+  if (logEskiKisaFormat(ozet)) {
+    const eylem = ozet.islem.includes(' - ') ? ozet.islem.split(' - ')[0].trim() : ozet.islem;
+    return `${eylem} işlemini ${ozet.modulBaslik} modülünde yaptı`;
+  }
+  return ozet.islem;
+}
+
 function ayniGun(a: Date, b: Date) {
   return (
     a.getFullYear() === b.getFullYear() &&

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminLogApi, type AdminLogKayit } from '@/admin/ortak/api/adminSistemApi';
 import { AltPanel, AltPanelBos, AltPanelOge, AltPanelYukleniyor } from '@/admin/ortak/AltPanel';
-
+import {
+  logIslemTuruBul,
+  logMesajiAyikla,
+  logOzetCumle,
+} from '@/admin/gizli-moduller/loglar/logYardimci';
 interface LogPaneliProps {
   acik: boolean;
   onKapat: () => void;
@@ -48,14 +52,18 @@ export function LogPaneli({ acik, onKapat, onModulAc }: LogPaneliProps) {
     >
       {yukleniyor && <AltPanelYukleniyor />}
       {!yukleniyor && loglar.length === 0 && <AltPanelBos mesaj="Henüz log kaydı yok." />}
-      {loglar.map((log) => (
+      {loglar.map((log) => {
+        const ozet = logMesajiAyikla(log.mesaj);
+        const tur = logIslemTuruBul(ozet);
+        return (
         <AltPanelOge
           key={log.id}
-          baslik={log.mesaj}
+          baslik={logOzetCumle(ozet, tur)}
           alt={`${log.kullaniciEmail ?? 'sistem'} · ${log.ipAdresi ?? '—'}`}
           zaman={log.kayitTarihi}
         />
-      ))}
+      );
+      })}
     </AltPanel>
   );
 }

@@ -7,6 +7,12 @@ import {
 import { useAktifModulId } from '@/baglamlar/ModulKabukContext';
 import { useSekmeKirli } from '@/kancalar/useSekmeKirli';
 
+/** Modül aksiyon handler'ları içinde logMesajiAyarla('...') çağırmak için */
+export function useAdminLogMesaji() {
+  const { logMesajiAyarla } = useAdminAksiyon();
+  return logMesajiAyarla;
+}
+
 export function useModulAksiyonlari(
   handlers: AksiyonHandlerlar,
   durumlar?: AksiyonDurumlari,
