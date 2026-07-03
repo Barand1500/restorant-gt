@@ -1310,6 +1310,16 @@ html:has(.admin-panel[data-tema='acik']) body {
   color: var(--ap-accent);
 }
 
+.ap-sekme-pasif {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ap-sekme-pasif:hover {
+  background-color: transparent;
+  color: var(--ap-text-muted);
+}
+
 .ap-etiket {
   display: inline-flex;
   align-items: center;

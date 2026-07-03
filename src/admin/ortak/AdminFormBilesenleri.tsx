@@ -35,7 +35,7 @@ export function AdminSekmeler<T extends string>({
   aktif,
   onDegistir,
 }: {
-  sekmeler: { id: T; etiket: string; ikon?: string }[];
+  sekmeler: { id: T; etiket: string; ikon?: string; pasif?: boolean; pasifAciklama?: string }[];
   aktif: T;
   onDegistir: (id: T) => void;
 }) {
@@ -45,8 +45,12 @@ export function AdminSekmeler<T extends string>({
         <button
           key={s.id}
           type="button"
-          onClick={() => onDegistir(s.id)}
-          className={`ap-sekme ${aktif === s.id ? 'ap-sekme-aktif' : ''}`}
+          disabled={s.pasif}
+          title={s.pasif ? s.pasifAciklama : undefined}
+          onClick={() => {
+            if (!s.pasif) onDegistir(s.id);
+          }}
+          className={`ap-sekme ${aktif === s.id ? 'ap-sekme-aktif' : ''} ${s.pasif ? 'ap-sekme-pasif' : ''}`}
         >
           {s.ikon && <span>{s.ikon}</span>}
           {s.etiket}
