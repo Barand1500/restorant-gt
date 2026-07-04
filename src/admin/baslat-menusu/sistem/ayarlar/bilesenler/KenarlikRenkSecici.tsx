@@ -115,25 +115,19 @@ export function KenarlikRenkSecici({ kenarlikRenk, kenarlikNeon, onChange }: Ken
         />
       </div>
 
-      <div className="flex items-center gap-2">
+      <label className="flex cursor-pointer items-center gap-2">
         <button
           type="button"
           role="switch"
           aria-checked={kenarlikNeon}
           aria-label="Neon efekt"
           onClick={() => uygula({ neon: !kenarlikNeon })}
-          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
-            kenarlikNeon ? 'bg-[var(--ap-accent)]' : 'bg-[var(--ap-border)]'
-          }`}
+          className={`ap-toggle ap-kenarlik-neon-toggle${kenarlikNeon ? ' ap-toggle-on' : ''}`}
         >
-          <span
-            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
-              kenarlikNeon ? 'translate-x-[18px]' : 'translate-x-0.5'
-            }`}
-          />
+          <span className="ap-toggle-thumb" />
         </button>
         <span className="text-xs text-[var(--ap-text-muted)]">Neon</span>
-      </div>
+      </label>
     </div>
   );
 }

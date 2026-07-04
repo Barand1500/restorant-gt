@@ -6252,6 +6252,10 @@ html:has(.admin-panel[data-tema='acik']) body {
   text-decoration: underline;
 }
 
+.ap-kenarlik-neon-toggle.ap-toggle-on {
+  background: var(--ap-accent);
+}
+
 /* Özel renk seçici — modern yuvarlak panel */
 .ap-ozel-renk-panel {
   position: absolute;
