@@ -108,6 +108,7 @@ export async function sistemAyarlariYanitOlustur(surum: string) {
       bakimTahminiSure: String(bakim.tahminiSure ?? ''),
       bakimIpBeyazListe: Array.isArray(bakim.ipBeyazListe) ? bakim.ipBeyazListe : [],
       logSaklamaGun: Number(ayarlar.logSaklamaGun ?? 90),
+      kenarlikRenk: ayarlar.kenarlikRenk === 'turuncu' ? 'turuncu' : 'mavi',
       panelDili: String(ayarlar.panelDili ?? 'tr'),
       panelCeviriler: ayarlar.panelCeviriler ?? {},
       sayfa404: {

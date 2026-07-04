@@ -21,6 +21,11 @@ import { SagTikPanelProvider } from '@/baglamlar/SagTikPanelContext';
 import { AdminSagTikMenu } from '@/admin/kabuk/sag-tik/AdminSagTikMenu';
 import { PanelDilKabuk } from '@/admin/kabuk/PanelDilKabuk';
 import { sekmeAyarlariOku, sekmeTabCssDegiskenleri, splitSekmeleriHesapla } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
+import {
+  kenarlikRenkCssDegiskeni,
+  kenarlikRenkOku,
+  type KenarlikRenk,
+} from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
 import { sekmeOnizlemeSil } from '@/admin/kabuk/sekme-cubugu/sekmeOnizlemeOnbellek';
 import { sekmeOnizlemeGuncelle } from '@/admin/kabuk/sekme-cubugu/sekmeOnizlemeYakala';
 import { kisayolAyarlariOku, klavyeOlayiEslesir } from '@/admin/baslat-menusu/sistem/kisayol-ayarlari/yardimci';
@@ -64,6 +69,7 @@ function AdminPanelGovde() {
   const navigate = useNavigate();
   const aksiyonlar = useAksiyonCubugu(focusModulId);
   const [sekmeAyarlari, setSekmeAyarlari] = useState(sekmeAyarlariOku);
+  const [kenarlikRenk, setKenarlikRenk] = useState<KenarlikRenk>(() => kenarlikRenkOku());
   const [baslatMenuAcik, setBaslatMenuAcik] = useState(false);
   const [ayriPencereler, setAyriPencereler] = useState<AyriPencere[]>([]);
   const [rehberAcik, setRehberAcik] = useState(false);
@@ -88,6 +94,20 @@ function AdminPanelGovde() {
     window.addEventListener('ap-sekme-ayarlari-guncellendi', handler);
     return () => window.removeEventListener('ap-sekme-ayarlari-guncellendi', handler);
   }, []);
+
+  useEffect(() => {
+    const handler = () => setKenarlikRenk(kenarlikRenkOku());
+    window.addEventListener('ap-kenarlik-renk-guncellendi', handler);
+    return () => window.removeEventListener('ap-kenarlik-renk-guncellendi', handler);
+  }, []);
+
+  const panelStil = useMemo(
+    () => ({
+      ...sekmeTabCssDegiskenleri(sekmeAyarlari),
+      ...kenarlikRenkCssDegiskeni(kenarlikRenk, tema),
+    }),
+    [sekmeAyarlari, kenarlikRenk, tema]
+  );
 
   const aktifSekme = sekmeler.find((s) => s.id === aktifSekmeId);
   const splitSekmeler = useMemo(
@@ -468,7 +488,7 @@ function AdminPanelGovde() {
     <div
       className={`admin-panel flex h-screen min-h-0 w-full flex-col overflow-hidden ${sekmeAyarlari.sekmeYerlesim === 'kare' ? 'admin-panel--sekme-kare' : ''}`}
       data-tema={tema}
-      style={sekmeTabCssDegiskenleri(sekmeAyarlari)}
+      style={panelStil}
     >
       <AdminHeader
         sekmeler={sekmeler}

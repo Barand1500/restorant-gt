@@ -24,6 +24,7 @@ import {
 } from '@/admin/ortak/AdminBilesenleri';
 import { adminSayfalariGetir, type AdminSayfa } from '@/admin/ortak/api/sayfaApi';
 import { sistemAyarlariGetir, sistemAyarlariGuncelle } from '@/admin/baslat-menusu/sistem/ayarlar/api';
+import { kenarlikRenkYayinla } from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
 import { bosSistemForm, sistemdenForm, type SistemAyarlariForm, type SistemSekmeId } from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
 import { SagTikPaneliYonetimSekme } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SagTikPaneliYonetimSekme';
 import { sagTikAyarlariYayinla } from '@/admin/baslat-menusu/sistem/ayarlar/yardimci-sag-tik';
@@ -60,6 +61,7 @@ export function SistemAyarlariSayfasi() {
       const yeniForm = sistemdenForm(veri.site, veri.sistem);
       setForm(yeniForm);
       setSonKayitliForm(yeniForm);
+      kenarlikRenkYayinla(yeniForm.kenarlikRenk);
       dilAyarla(yeniForm.panelDili);
       cevirileriAyarla(yeniForm.panelCeviriler);
       siteVerisiGuncellendiYayinla();
@@ -144,6 +146,7 @@ export function SistemAyarlariSayfasi() {
         const yuklenen = sistemdenForm(veri.site, veri.sistem);
         setForm(yuklenen);
         setSonKayitliForm(yuklenen);
+        kenarlikRenkYayinla(yuklenen.kenarlikRenk);
         dilAyarla(yuklenen.panelDili);
         cevirileriAyarla(yuklenen.panelCeviriler);
       } catch (err) {

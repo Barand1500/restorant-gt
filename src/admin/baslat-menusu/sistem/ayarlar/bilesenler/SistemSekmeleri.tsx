@@ -5,6 +5,7 @@ import { BakimEkrani } from './BakimEkrani';
 import { AdminPanelKarti } from '@/admin/ortak/AdminBilesenleri';
 import { DurumAnahtari } from './SistemSekmeCubugu';
 import type { SistemAyarlariForm } from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
+import { KENARLIK_RENK_SECENEKLERI, kenarlikRenkYayinla, type KenarlikRenk } from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
 import { PANEL_DILLERI } from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
 import { panelJsonIceAktar, PANEL_VARSAYILAN_DILLER } from '@/dil/panelSozluk';
 
@@ -247,6 +248,38 @@ export function SistemGenelSekme({
           value={form.logSaklamaGun}
           onChange={(e) => onChange({ ...form, logSaklamaGun: Number(e.target.value) || 90 })}
         />
+      </FormAlani>
+      <FormAlani
+        etiket="Border rengi seçiniz"
+        aciklama="Sekme, menü ve aksiyon çubuğu kenarlık vurgu rengi (tasarım aynı kalır, yalnızca renk değişir)"
+      >
+        <div className="flex flex-wrap gap-2">
+          {KENARLIK_RENK_SECENEKLERI.map((secenek) => {
+            const secili = form.kenarlikRenk === secenek.id;
+            return (
+              <button
+                key={secenek.id}
+                type="button"
+                onClick={() => {
+                  onChange({ ...form, kenarlikRenk: secenek.id as KenarlikRenk });
+                  kenarlikRenkYayinla(secenek.id);
+                }}
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
+                  secili
+                    ? 'border-[var(--ap-accent)] bg-[color-mix(in_srgb,var(--ap-accent)_12%,var(--ap-surface))] ring-1 ring-[color-mix(in_srgb,var(--ap-accent)_35%,transparent)]'
+                    : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                }`}
+              >
+                <span
+                  className="inline-block h-4 w-4 shrink-0 rounded-full border border-black/10"
+                  style={{ backgroundColor: secenek.renk }}
+                  aria-hidden
+                />
+                <span className="font-medium">{secenek.ad}</span>
+              </button>
+            );
+          })}
+        </div>
       </FormAlani>
     </div>
   );
