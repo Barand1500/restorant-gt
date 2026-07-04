@@ -645,13 +645,32 @@ html:has(.admin-panel[data-tema='acik']) body {
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: ap-kenarlik-ciz 0.5s ease-out forwards;
+  animation: ap-kenarlik-ciz 0.65s ease-out forwards;
+}
+
+.ap-kenarlik-anim-yol--sabit {
+  stroke-dashoffset: 0;
+  animation: none;
 }
 
 @keyframes ap-kenarlik-ciz {
   to {
     stroke-dashoffset: 0;
   }
+}
+
+.ap-sekme-tab--kenarlik-aktif {
+  z-index: 2;
+  border-color: transparent !important;
+  overflow: visible;
+}
+
+.ap-sekme-scroll:has(.ap-sekme-tab--kenarlik-aktif) {
+  overflow-y: visible;
+}
+
+.admin-panel .ap-header:has(.ap-sekme-tab--kenarlik-aktif) {
+  overflow: visible;
 }
 
 /* Başlat menüsü — butondan panele akan kenarlık */
@@ -675,6 +694,11 @@ html:has(.admin-panel[data-tema='acik']) body {
   animation: ap-baslat-kenarlik-ciz 0.95s ease-out forwards;
 }
 
+.ap-baslat-kenarlik-yol--sabit {
+  stroke-dashoffset: 0;
+  animation: none;
+}
+
 @keyframes ap-baslat-kenarlik-ciz {
   to {
     stroke-dashoffset: 0;
@@ -689,6 +713,7 @@ html:has(.admin-panel[data-tema='acik']) body {
 .ap-header--sekme-kare {
   min-height: var(--ap-header-yukseklik, calc(var(--ap-sekme-kare-boyut, 4.25rem) + 0.25rem));
   height: auto;
+  overflow: visible;
 }
 
 .ap-baslat-menu-btn--kare {
@@ -724,8 +749,29 @@ html:has(.admin-panel[data-tema='acik']) body {
   color: var(--ap-heading);
 }
 
-.ap-baslat-menu-btn--kare.ap-baslat-menu-btn--kenarlik-aktif {
+.ap-baslat-menu-btn--kare.ap-baslat-menu-btn--kenarlik-aktif,
+.ap-baslat-menu-btn--dikdortgen.ap-baslat-menu-btn--kenarlik-aktif {
   border-color: transparent;
+}
+
+.ap-baslat-menu-btn--dikdortgen {
+  height: 100%;
+  color: var(--ap-text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.ap-baslat-menu-btn--dikdortgen:hover {
+  background: var(--ap-hover);
+  color: var(--ap-heading);
+}
+
+.ap-baslat-menu-btn--dikdortgen-aktif {
+  border: 1px solid var(--ap-border);
+  border-bottom: none;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: color-mix(in srgb, var(--ap-accent) 10%, var(--ap-surface));
+  color: var(--ap-heading);
 }
 
 .ap-header--sekme-kare .ap-header-sag {
@@ -6288,6 +6334,15 @@ html:has(.admin-panel[data-tema='acik']) body {
   z-index: 50;
   max-height: calc(100vh - var(--ap-header-yukseklik, 3rem));
   border-radius: 0 0.75rem 0.75rem 0;
+}
+
+.ap-baslat-menu-dock--bagli,
+.ap-baslat-menu-dock--kare {
+  border-radius: 0 0.75rem 0.75rem 0.75rem;
+}
+
+.ap-baslat-menu-dock--bagli.ap-baslat-menu-dock--dikdortgen {
+  border-radius: 0 0.75rem 0.75rem 0.75rem;
 }
 
 /* Baslat menusu — modern tasarim */

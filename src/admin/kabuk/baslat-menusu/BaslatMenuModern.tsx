@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useMemo, useState } from 'react';
+import { forwardRef, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { sekmeAyarlariOku } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
 import { usePanelDil } from '@/baglamlar/PanelDilContext';
 import type { AdminModul } from '@/admin/ortak/tipler/admin';
@@ -9,10 +9,12 @@ interface BaslatMenuModernProps {
   onModulSec: (modul: AdminModul) => void;
   onKapat: () => void;
   kenarlikAnim?: boolean;
+  dockStil?: CSSProperties;
+  dockYerlesim?: 'kare' | 'dikdortgen';
 }
 
 export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps>(function BaslatMenuModern(
-  { onModulSec, onKapat, kenarlikAnim = false },
+  { onModulSec, onKapat, kenarlikAnim = false, dockStil, dockYerlesim = 'dikdortgen' },
   ref
 ) {
   const { t } = usePanelDil();
@@ -64,6 +66,7 @@ export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps
   return (
     <div
       ref={ref}
+      style={dockStil}
       className={[
         'ap-baslat-menu-dock ap-baslat-menu-modern flex flex-col overflow-hidden border border-[var(--ap-border)] border-l-0 shadow-2xl',
         tamEkran
@@ -71,7 +74,9 @@ export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps
           : 'w-[min(720px,96vw)]',
         `ap-baslat-modern-kutu-${modernAyar.kutuBoyutu}`,
         `ap-baslat-modern-kategori-${modernAyar.kategoriGorunum}`,
-        kenarlikAnim ? 'ap-baslat-menu-dock--kenarlik-anim' : '',
+        kenarlikAnim
+          ? `ap-baslat-menu-dock--kenarlik-anim ap-baslat-menu-dock--bagli ap-baslat-menu-dock--${dockYerlesim}`
+          : '',
       ].join(' ')}
     >
       <div className="ap-baslat-modern-ust">

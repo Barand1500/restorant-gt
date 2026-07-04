@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type CSSProperties } from 'react';
 import { usePanelDil } from '@/baglamlar/PanelDilContext';
 import type { AdminModul } from '@/admin/ortak/tipler/admin';
 import { BaslatMenuArama } from './BaslatMenuArama';
@@ -8,10 +8,12 @@ interface BaslatMenuKlasikProps {
   onModulSec: (modul: AdminModul) => void;
   onKapat: () => void;
   kenarlikAnim?: boolean;
+  dockStil?: CSSProperties;
+  dockYerlesim?: 'kare' | 'dikdortgen';
 }
 
 export const BaslatMenuKlasik = forwardRef<HTMLDivElement, BaslatMenuKlasikProps>(function BaslatMenuKlasik(
-  { onModulSec, onKapat, kenarlikAnim = false },
+  { onModulSec, onKapat, kenarlikAnim = false, dockStil, dockYerlesim = 'dikdortgen' },
   ref
 ) {
   const { t } = usePanelDil();
@@ -26,7 +28,8 @@ export const BaslatMenuKlasik = forwardRef<HTMLDivElement, BaslatMenuKlasikProps
   return (
     <div
       ref={ref}
-      className={`ap-baslat-menu-dock ap-baslat-menu-klasik flex w-[min(440px,92vw)] flex-col overflow-hidden border border-[var(--ap-border)] border-l-0 bg-[var(--ap-surface)] shadow-2xl${kenarlikAnim ? ' ap-baslat-menu-dock--kenarlik-anim' : ''}`}
+      style={dockStil}
+      className={`ap-baslat-menu-dock ap-baslat-menu-klasik flex w-[min(440px,92vw)] flex-col overflow-hidden border border-[var(--ap-border)] border-l-0 bg-[var(--ap-surface)] shadow-2xl${kenarlikAnim ? ` ap-baslat-menu-dock--kenarlik-anim ap-baslat-menu-dock--bagli ap-baslat-menu-dock--${dockYerlesim}` : ''}`}
     >
       <div className="border-b border-[var(--ap-border)] bg-[var(--ap-header-bg)] px-3 py-2">
         <p className="ap-heading text-xs font-bold">{t('header.baslatMenu', 'Başlat Menüsü')}</p>

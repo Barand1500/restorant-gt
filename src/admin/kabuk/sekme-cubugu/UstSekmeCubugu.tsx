@@ -81,6 +81,7 @@ function SekmeButonu({
   gorunumModu,
   kareMod,
   baslatMenuAcik,
+  kenarlikAnimKey,
   onSekmeSec,
   onSekmeKapat,
   sekmelerUzunluk,
@@ -105,6 +106,7 @@ function SekmeButonu({
   gorunumModu: SekmePanelAyarlari['sekmeGorunumModu'];
   kareMod: boolean;
   baslatMenuAcik: boolean;
+  kenarlikAnimKey: number;
   onSekmeSec: (id: string) => void;
   onSekmeKapat: (id: string) => void;
   sekmelerUzunluk: number;
@@ -172,15 +174,17 @@ function SekmeButonu({
         kareMod
           ? `ap-sekme-kare-tab flex shrink-0 flex-col items-center justify-center rounded-lg border ${
               sekmeVurgulu
-                ? 'ap-sekme-kare-tab-aktif border-[var(--ap-border)] bg-[color-mix(in_srgb,var(--ap-accent)_10%,var(--ap-surface))] text-[var(--ap-heading)]'
+                ? 'ap-sekme-kare-tab-aktif ap-sekme-tab--kenarlik-aktif border-[var(--ap-border)] bg-[color-mix(in_srgb,var(--ap-accent)_10%,var(--ap-surface))] text-[var(--ap-heading)]'
                 : 'border-[var(--ap-border)] bg-[var(--ap-tab-idle)] text-[var(--ap-text-muted)] hover:bg-[var(--ap-hover)]'
             }`
           : `flex max-w-[200px] items-center rounded-t-md border border-b-0 ${
               gruplu ? 'rounded-none first:rounded-tl-md last:rounded-tr-md' : ''
             } ${
-              aktif
-                ? 'border-[var(--ap-border)] bg-[var(--ap-tab-active)] text-[var(--ap-heading)] shadow-sm'
-                : 'border-transparent bg-[var(--ap-tab-idle)] text-[var(--ap-text-muted)] hover:bg-[var(--ap-hover)]'
+              sekmeVurgulu
+                ? 'ap-sekme-tab--kenarlik-aktif border-[var(--ap-border)] bg-[var(--ap-tab-active)] text-[var(--ap-heading)] shadow-sm'
+                : aktif
+                  ? 'border-[var(--ap-border)] bg-[var(--ap-tab-active)] text-[var(--ap-heading)] shadow-sm'
+                  : 'border-transparent bg-[var(--ap-tab-idle)] text-[var(--ap-text-muted)] hover:bg-[var(--ap-hover)]'
             }`
       } ${tasinan ? 'opacity-50' : ''} ${
         hedef && dropMod === 'grup' ? 'ap-sekme-drop-grup' : ''
@@ -193,7 +197,13 @@ function SekmeButonu({
           : { minHeight: 'var(--ap-tab-height, 2rem)', fontSize: 'var(--ap-tab-font-size, 0.75rem)' }
       }
     >
-      {kareMod && sekmeVurgulu && <AnimasyonluKenarlik animasyonAnahtar={sekme.id} />}
+      {sekmeVurgulu && (
+        <AnimasyonluKenarlik
+          animasyonAnahtar={`${sekme.id}-${kenarlikAnimKey}`}
+          kapsayiciRef={tabRef}
+          ustYaricap={kareMod ? 8 : 6}
+        />
+      )}
       <button
         type="button"
         draggable={false}
@@ -275,6 +285,7 @@ export function UstSekmeCubugu({
   const [onizlemeRect, setOnizlemeRect] = useState<DOMRect | null>(null);
   const [onizlemeGorsel, setOnizlemeGorsel] = useState<string | null>(null);
   const [onizlemeGorselYukleniyor, setOnizlemeGorselYukleniyor] = useState(false);
+  const [kenarlikAnimKey, setKenarlikAnimKey] = useState(0);
   const onizlemeSekmeRef = useRef<string | null>(null);
 
   const onizlemeIptal = useCallback(() => {
@@ -466,6 +477,14 @@ export function UstSekmeCubugu({
     onSekmeSagTikIslem?.(sekmeId, islem);
   }
 
+  const sekmeSecAnim = useCallback(
+    (id: string) => {
+      onSekmeSec(id);
+      setKenarlikAnimKey((n) => n + 1);
+    },
+    [onSekmeSec]
+  );
+
   const ortakSekmeProps = {
     surukleniyor,
     dropHedef,
@@ -474,7 +493,8 @@ export function UstSekmeCubugu({
     gorunumModu: ayarlar.sekmeGorunumModu,
     kareMod,
     baslatMenuAcik,
-    onSekmeSec,
+    kenarlikAnimKey,
+    onSekmeSec: sekmeSecAnim,
     onSekmeKapat,
     sekmelerUzunluk: sekmeler.length,
     onDragStart,
