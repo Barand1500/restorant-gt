@@ -12,6 +12,7 @@ import {
   type KisayolHaritasi,
   type KisayolIslemId,
 } from '@/admin/baslat-menusu/sistem/kisayol-ayarlari/yardimci';
+import { kisayolAyarlariKaliciKaydet } from '@/admin/ortak/api/kullaniciAyarlariApi';
 
 export function KisayolAyarlariSayfasi() {
   const logMesajiAyarla = useAdminLogMesaji();
@@ -23,7 +24,7 @@ export function KisayolAyarlariSayfasi() {
 
   const kirli = useMemo(() => JSON.stringify(harita) !== JSON.stringify(sonKayitli), [harita, sonKayitli]);
 
-  const kaydet = useCallback(() => {
+  const kaydet = useCallback(async () => {
     setHata('');
     for (const islem of KISAYOL_ISLEMLERI) {
       const cakisma = kisayolCakismaBul(harita, islem.id, harita[islem.id]);
@@ -32,7 +33,7 @@ export function KisayolAyarlariSayfasi() {
         return;
       }
     }
-    kisayolAyarlariKaydet(harita);
+    await kisayolAyarlariKaliciKaydet(harita);
     setSonKayitli({ ...harita });
     const ozet = KISAYOL_ISLEMLERI.map((i) => `${i.etiket}: ${harita[i.id]}`).join(', ');
     logMesajiAyarla(logMesaj.kaydetti('Kısayol Ayarları', `klavye kısayollarını (${ozet})`));
@@ -59,7 +60,7 @@ export function KisayolAyarlariSayfasi() {
       }
       setHarita((h) => {
         const yeni = { ...h, [islem]: komb };
-        kisayolAyarlariKaydet(yeni);
+        kisayolAyarlariKaydet(yeni, true);
         setSonKayitli({ ...yeni });
         window.dispatchEvent(new CustomEvent('ap-kisayol-ayarlari-guncellendi'));
         return yeni;

@@ -15,6 +15,7 @@ import loglarRouter from './routes/loglar.js';
 import modullerRouter from './routes/moduller.js';
 import rollerRouter from './routes/roller.js';
 import sistemAyarlariRouter from './routes/sistem-ayarlari.js';
+import kullaniciAyarlariRouter from './routes/kullanici-ayarlari.js';
 import yedekRouter from './routes/yedek.js';
 import legacyStubsRouter from './routes/legacy-stubs.js';
 
@@ -52,6 +53,7 @@ export function appOlustur() {
   admin.use('/lisanslar', masterDbGerekli, lisanslarRouter);
   admin.use('/roller', rollerRouter);
   admin.use('/sistem-ayarlari', sistemAyarlariRouter);
+  admin.use('/kullanici-ayarlari', kullaniciAyarlariRouter);
   admin.use('/loglar', loglarRouter);
   admin.use('/yedek', yedekRouter);
   admin.use('/bildirimler', bildirimlerRouter);

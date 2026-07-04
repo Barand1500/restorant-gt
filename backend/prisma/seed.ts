@@ -209,7 +209,7 @@ async function main() {
         rehber: 'F1',
         kaydet: 'Ctrl+S',
         ekle: 'Ctrl+N',
-        onizle: 'Ctrl+P',
+        guncelle: 'Ctrl+P',
         sil: 'Delete',
         oncekiKayit: 'Alt+ArrowLeft',
         sonrakiKayit: 'Alt+ArrowRight',

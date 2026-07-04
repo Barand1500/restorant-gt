@@ -37,6 +37,25 @@ export const VARSAYILAN_SEKME_AYARLARI: SekmePanelAyarlari = {
 
 const STORAGE_KEY = 'ap-sekme-panel-ayarlari';
 
+let aktifKullaniciId: string | null = null;
+
+export function sekmeAyarlariKullaniciAyarla(kullaniciId: string | number) {
+  aktifKullaniciId = String(kullaniciId);
+  eskiAnahtardanTasi();
+}
+
+function depolamaAnahtari() {
+  return aktifKullaniciId ? `${STORAGE_KEY}_${aktifKullaniciId}` : STORAGE_KEY;
+}
+
+function eskiAnahtardanTasi() {
+  if (!aktifKullaniciId) return;
+  const yeni = depolamaAnahtari();
+  if (localStorage.getItem(yeni)) return;
+  const eski = localStorage.getItem(STORAGE_KEY);
+  if (eski) localStorage.setItem(yeni, eski);
+}
+
 /** Birleştirilmiş sekmeler için Chrome tarzı yan yana split (en fazla 2 panel). */
 export function splitSekmeleriHesapla<T extends { id: string; grupId?: string }>(
   sekmeler: T[],
@@ -58,7 +77,8 @@ export function splitSekmeleriHesapla<T extends { id: string; grupId?: string }>
 
 export function sekmeAyarlariOku(): SekmePanelAyarlari {
   try {
-    const ham = localStorage.getItem(STORAGE_KEY);
+    eskiAnahtardanTasi();
+    const ham = localStorage.getItem(depolamaAnahtari());
     if (!ham) return { ...VARSAYILAN_SEKME_AYARLARI };
     const parsed = JSON.parse(ham) as Partial<SekmePanelAyarlari> & { grupDavranisi?: string };
     const { grupDavranisi: _eski, ...gerisi } = parsed;
@@ -68,8 +88,13 @@ export function sekmeAyarlariOku(): SekmePanelAyarlari {
   }
 }
 
-export function sekmeAyarlariKaydet(ayarlar: SekmePanelAyarlari) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(ayarlar));
+export function sekmeAyarlariKaydet(ayarlar: SekmePanelAyarlari, sunucuya = false) {
+  localStorage.setItem(depolamaAnahtari(), JSON.stringify(ayarlar));
+  if (sunucuya) {
+    void import('@/admin/ortak/api/kullaniciAyarlariApi')
+      .then(({ sekmeAyarlariKaydetApi }) => sekmeAyarlariKaydetApi(ayarlar))
+      .catch(() => {});
+  }
 }
 
 export function sekmeAyarlariLogOzeti(ayarlar: SekmePanelAyarlari): string {

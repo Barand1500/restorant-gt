@@ -36,6 +36,34 @@ export const KISAYOL_ISLEMLERI: KisayolTanimi[] = [
 
 const STORAGE_KEY = 'ap-kisayol-ayarlari';
 
+let aktifKullaniciId: string | null = null;
+
+export function kisayolAyarlariKullaniciAyarla(kullaniciId: string | number) {
+  aktifKullaniciId = String(kullaniciId);
+  eskiAnahtardanTasi();
+}
+
+function depolamaAnahtari() {
+  return aktifKullaniciId ? `${STORAGE_KEY}_${aktifKullaniciId}` : STORAGE_KEY;
+}
+
+function eskiAnahtardanTasi() {
+  if (!aktifKullaniciId) return;
+  const yeni = depolamaAnahtari();
+  if (localStorage.getItem(yeni)) return;
+  const eski = localStorage.getItem(STORAGE_KEY);
+  if (eski) localStorage.setItem(yeni, eski);
+}
+
+function kisayolHamCoz(ham: string): Partial<KisayolHaritasi> {
+  const kayitli = JSON.parse(ham) as Partial<KisayolHaritasi> & { onizle?: string };
+  if (kayitli.onizle && !kayitli.guncelle) {
+    kayitli.guncelle = kayitli.onizle;
+    delete kayitli.onizle;
+  }
+  return kayitli;
+}
+
 export type KisayolHaritasi = Record<KisayolIslemId, string>;
 
 export function varsayilanKisayollar(): KisayolHaritasi {
@@ -47,21 +75,22 @@ export function varsayilanKisayollar(): KisayolHaritasi {
 
 export function kisayolAyarlariOku(): KisayolHaritasi {
   try {
-    const ham = localStorage.getItem(STORAGE_KEY);
+    eskiAnahtardanTasi();
+    const ham = localStorage.getItem(depolamaAnahtari());
     if (!ham) return varsayilanKisayollar();
-    const kayitli = JSON.parse(ham) as Partial<KisayolHaritasi> & { onizle?: string };
-    if (kayitli.onizle && !kayitli.guncelle) {
-      kayitli.guncelle = kayitli.onizle;
-      delete kayitli.onizle;
-    }
-    return { ...varsayilanKisayollar(), ...kayitli };
+    return { ...varsayilanKisayollar(), ...kisayolHamCoz(ham) };
   } catch {
     return varsayilanKisayollar();
   }
 }
 
-export function kisayolAyarlariKaydet(harita: KisayolHaritasi) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(harita));
+export function kisayolAyarlariKaydet(harita: KisayolHaritasi, sunucuya = false) {
+  localStorage.setItem(depolamaAnahtari(), JSON.stringify(harita));
+  if (sunucuya) {
+    void import('@/admin/ortak/api/kullaniciAyarlariApi')
+      .then(({ kisayolAyarlariKaydetApi }) => kisayolAyarlariKaydetApi(harita))
+      .catch(() => {});
+  }
 }
 
 export function tusKombinasyonuYakala(e: KeyboardEvent): string {

@@ -11,6 +11,7 @@ import {
   tokenSil,
   type ProfilGuncelleForm,
 } from '@/admin/ortak/api/authApi';
+import { kullaniciPanelAyarlariYukle } from '@/admin/ortak/api/kullaniciAyarlariApi';
 import { BACKEND_YOK } from '@/yapilandirma/uygulama';
 
 interface AuthContextDeger {
@@ -31,7 +32,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (BACKEND_YOK) {
       if (!tokenAl()) tokenKaydet('offline-token');
-      setKullanici(offlineKullanici());
+      const offline = offlineKullanici();
+      setKullanici(offline);
+      void kullaniciPanelAyarlariYukle(offline.id);
       setYukleniyor(false);
       return;
     }
@@ -48,7 +51,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     benGetir()
-      .then(setKullanici)
+      .then((k) => {
+        setKullanici(k);
+        return kullaniciPanelAyarlariYukle(k.id);
+      })
       .catch(() => tokenSil())
       .finally(() => setYukleniyor(false));
   }, []);
@@ -57,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const sonuc = await girisYap(email, sifre);
     tokenKaydet(sonuc.token);
     setKullanici(sonuc.kullanici);
+    await kullaniciPanelAyarlariYukle(sonuc.kullanici.id);
   }
 
   function cikis() {

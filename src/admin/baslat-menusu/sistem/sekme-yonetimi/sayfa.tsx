@@ -5,11 +5,11 @@ import { UstSekmeCubugu } from '@/admin/kabuk/sekme-cubugu/UstSekmeCubugu';
 import type { AdminSekme } from '@/admin/ortak/tipler/admin';
 import {
   VARSAYILAN_SEKME_AYARLARI,
-  sekmeAyarlariKaydet,
   sekmeAyarlariLogOzeti,
   sekmeAyarlariOku,
   type SekmePanelAyarlari,
 } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
+import { sekmeAyarlariKaliciKaydet } from '@/admin/ortak/api/kullaniciAyarlariApi';
 
 const ORNEK_SEKMELER_BASLANGIC: AdminSekme[] = [
   { id: 'o1', modulId: 'dashboard', baslik: 'Dashboard' },
@@ -124,9 +124,10 @@ export function SekmeYonetimiSayfasi() {
 
   const kirli = useMemo(() => JSON.stringify(ayarlar) !== JSON.stringify(sonKayitli), [ayarlar, sonKayitli]);
 
-  const kaydet = useCallback(() => {
+  const kaydet = useCallback(async () => {
     const kaydedilecek = { ...ayarlar, hoverOnizleme: false };
-    sekmeAyarlariKaydet(kaydedilecek);
+    await sekmeAyarlariKaliciKaydet(kaydedilecek);
+    setAyarlar(kaydedilecek);
     setSonKayitli(kaydedilecek);
     logMesajiAyarla(sekmeAyarlariLogOzeti(kaydedilecek));
     window.dispatchEvent(new CustomEvent('ap-sekme-ayarlari-guncellendi'));

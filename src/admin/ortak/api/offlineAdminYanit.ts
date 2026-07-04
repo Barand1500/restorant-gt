@@ -7,6 +7,8 @@ import { rezervasyonRaporlariSeedKayitlari } from '@/admin/baslat-menusu/rezerva
 import { uygulamaAyarlarSeedKayitlari } from '@/admin/baslat-menusu/uygulama-ayarlari/uygulamaAyarlarModulleri';
 
 const OFFLINE_SISTEM_ANAHTAR = 'restorant-offline-sistem-ayarlari';
+const OFFLINE_SEKME_ANAHTAR = 'restorant-offline-sekme-ayarlari';
+const OFFLINE_KISAYOL_ANAHTAR = 'restorant-offline-kisayol-ayarlari';
 const OFFLINE_MODUL_ANAHTAR = 'restorant-offline-moduller';
 const OFFLINE_BAYI_ANAHTAR = 'restorant-offline-bayiler';
 const OFFLINE_FIRMA_ANAHTAR = 'restorant-offline-firmalar';
@@ -264,6 +266,9 @@ export function offlineAdminYanit(path: string, method: string, body?: BodyInit 
     if (p.includes('/loglar')) {
       return offlineLogYaz(body, m, p);
     }
+    if (p.includes('/kullanici-ayarlari')) {
+      return offlineKullaniciAyarlariYaz(p, m, body);
+    }
     return { mesaj: 'Kayıt (offline mod)' };
   }
 
@@ -286,6 +291,8 @@ export function offlineAdminYanit(path: string, method: string, body?: BodyInit 
   if (p.includes('/yedek/varsayilan-dosya-adi')) return { dosyaAdi: 'restorant-yedek.json' };
   if (p.includes('/yedek/gecmis')) return { kayitlar: [], sonKayit: null };
   if (p.includes('/sistem-ayarlari')) return offlineSistemAyarlari();
+  if (p.includes('/kullanici-ayarlari/sekme')) return { ayarlar: offlineSekmeOku() };
+  if (p.includes('/kullanici-ayarlari/kisayol')) return { harita: offlineKisayolOku() };
   if (p.includes('/bildirim')) return { bildirimler: [], okunmamisSayi: 0 };
   if (p.includes('/eklentiler')) return { eklentiler: [] };
 
@@ -304,6 +311,72 @@ function offlineSistemOku(): Partial<SistemAyarlariForm> {
 
 function offlineSistemKaydet(form: SistemAyarlariForm) {
   localStorage.setItem(OFFLINE_SISTEM_ANAHTAR, JSON.stringify(form));
+}
+
+function offlineKullaniciDepoAnahtari(temel: string) {
+  return `${temel}_${offlineKullanici().id}`;
+}
+
+function offlineSekmeOku(): Record<string, unknown> {
+  try {
+    const ham = localStorage.getItem(offlineKullaniciDepoAnahtari(OFFLINE_SEKME_ANAHTAR));
+    if (ham) return JSON.parse(ham) as Record<string, unknown>;
+  } catch {
+    /* bozuk kayıt */
+  }
+  return {};
+}
+
+function offlineSekmeKaydet(ayarlar: Record<string, unknown>) {
+  localStorage.setItem(offlineKullaniciDepoAnahtari(OFFLINE_SEKME_ANAHTAR), JSON.stringify(ayarlar));
+}
+
+function offlineKisayolOku(): Record<string, unknown> {
+  try {
+    const ham = localStorage.getItem(offlineKullaniciDepoAnahtari(OFFLINE_KISAYOL_ANAHTAR));
+    if (ham) return JSON.parse(ham) as Record<string, unknown>;
+  } catch {
+    /* bozuk kayıt */
+  }
+  return {};
+}
+
+function offlineKisayolKaydet(harita: Record<string, unknown>) {
+  localStorage.setItem(offlineKullaniciDepoAnahtari(OFFLINE_KISAYOL_ANAHTAR), JSON.stringify(harita));
+}
+
+function offlineKullaniciAyarlariYaz(path: string, method: string, body?: BodyInit | null) {
+  if (path.includes('/sekme')) {
+    if (method === 'PUT' && typeof body === 'string') {
+      try {
+        const { ayarlar } = JSON.parse(body) as { ayarlar?: Record<string, unknown> };
+        if (ayarlar && typeof ayarlar === 'object') {
+          offlineSekmeKaydet(ayarlar);
+          return { ayarlar };
+        }
+      } catch {
+        /* geçersiz gövde */
+      }
+    }
+    return { ayarlar: offlineSekmeOku() };
+  }
+
+  if (path.includes('/kisayol')) {
+    if (method === 'PUT' && typeof body === 'string') {
+      try {
+        const { harita } = JSON.parse(body) as { harita?: Record<string, unknown> };
+        if (harita && typeof harita === 'object') {
+          offlineKisayolKaydet(harita);
+          return { harita };
+        }
+      } catch {
+        /* geçersiz gövde */
+      }
+    }
+    return { harita: offlineKisayolOku() };
+  }
+
+  return { mesaj: 'Kayıt (offline mod)' };
 }
 
 function offlineSistemAyarlari(form?: Partial<SistemAyarlariForm>) {
