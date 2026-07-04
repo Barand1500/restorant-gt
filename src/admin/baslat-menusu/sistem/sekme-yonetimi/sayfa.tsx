@@ -138,7 +138,13 @@ export function SekmeYonetimiSayfasi() {
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() => setAyarlar((a) => ({ ...a, sekmeYerlesim: m.id }))}
+                    onClick={() =>
+                      setAyarlar((a) => ({
+                        ...a,
+                        sekmeYerlesim: m.id,
+                        ...(m.id === 'kare' ? { sekmeAramaGorunum: 'ikon' as const } : {}),
+                      }))
+                    }
                     className={`rounded-lg border px-3 py-1.5 text-left text-sm ${
                       ayarlar.sekmeYerlesim === m.id
                         ? 'border-blue-500 bg-blue-600/20 text-blue-400'
@@ -309,7 +315,7 @@ export function SekmeYonetimiSayfasi() {
               )}
             </div>
 
-            {ayarlar.sekmeAramaAktif && (
+            {ayarlar.sekmeAramaAktif && ayarlar.sekmeYerlesim === 'dikdortgen' && (
               <div>
                 <p className="ap-heading mb-2 text-sm font-medium">Arama görünümü</p>
                 <div className="flex flex-wrap gap-2">

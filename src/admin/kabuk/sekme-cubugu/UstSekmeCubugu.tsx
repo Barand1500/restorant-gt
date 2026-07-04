@@ -511,7 +511,11 @@ export function UstSekmeCubugu({
 
   const aramaCubugu =
     ayarlar.sekmeAramaAktif && onModulSec ? (
-      <SekmeCubuguArama gorunum={ayarlar.sekmeAramaGorunum} onModulSec={onModulSec} kareMod={kareMod} />
+      <SekmeCubuguArama
+        gorunum={kareMod ? 'ikon' : ayarlar.sekmeAramaGorunum}
+        onModulSec={onModulSec}
+        kareMod={kareMod}
+      />
     ) : null;
 
   return (

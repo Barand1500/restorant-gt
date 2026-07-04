@@ -6,23 +6,28 @@ interface BaslatMenuKenarlikAnimasyonProps {
 }
 
 function kenarlikYoluOlustur(btn: DOMRect, menu: DOMRect) {
+  const p = 1;
   const r = Math.min(10, btn.width * 0.14, btn.height * 0.14);
   const menuR = Math.min(12, menu.width * 0.02);
-  const solX = btn.left;
-  const birlesikY = menu.top;
+  const solX = btn.left + p;
+  const sagBtnX = btn.right - p;
+  const ustBtnY = btn.top + p;
+  const birlesikY = menu.top + p;
+  const menuSagX = menu.right - p;
+  const menuAltY = menu.bottom - p;
 
   return [
-    `M ${solX} ${menu.bottom}`,
-    `L ${solX} ${btn.top + r}`,
-    `Q ${solX} ${btn.top} ${solX + r} ${btn.top}`,
-    `L ${btn.right - r} ${btn.top}`,
-    `Q ${btn.right} ${btn.top} ${btn.right} ${btn.top + r}`,
-    `L ${btn.right} ${birlesikY}`,
-    `L ${menu.right - menuR} ${birlesikY}`,
-    `Q ${menu.right} ${birlesikY} ${menu.right} ${birlesikY + menuR}`,
-    `L ${menu.right} ${menu.bottom - menuR}`,
-    `Q ${menu.right} ${menu.bottom} ${menu.right - menuR} ${menu.bottom}`,
-    `L ${solX} ${menu.bottom}`,
+    `M ${solX} ${menuAltY}`,
+    `L ${solX} ${ustBtnY + r}`,
+    `Q ${solX} ${ustBtnY} ${solX + r} ${ustBtnY}`,
+    `L ${sagBtnX - r} ${ustBtnY}`,
+    `Q ${sagBtnX} ${ustBtnY} ${sagBtnX} ${ustBtnY + r}`,
+    `L ${sagBtnX} ${birlesikY}`,
+    `L ${menuSagX - menuR} ${birlesikY}`,
+    `Q ${menuSagX} ${birlesikY} ${menuSagX} ${birlesikY + menuR}`,
+    `L ${menuSagX} ${menuAltY - menuR}`,
+    `Q ${menuSagX} ${menuAltY} ${menuSagX - menuR} ${menuAltY}`,
+    `L ${solX} ${menuAltY}`,
   ].join(' ');
 }
 
