@@ -61,13 +61,13 @@ export function BaslatMenu({ acik, onKapat, onModulSec, baslatButonRef, kareMod 
   return (
     <>
       <div className="ap-baslat-overlay fixed inset-0 z-40 bg-black/25" onClick={onKapat} />
-      {dockAktif && baslatButonRef && (
-        <BaslatMenuKenarlikAnimasyon butonRef={baslatButonRef} menuRef={menuRef} />
-      )}
       {tasarim === 'modern' ? (
         <BaslatMenuModern {...menuProps} />
       ) : (
         <BaslatMenuKlasik {...menuProps} />
+      )}
+      {dockAktif && baslatButonRef && (
+        <BaslatMenuKenarlikAnimasyon butonRef={baslatButonRef} menuRef={menuRef} />
       )}
     </>
   );
