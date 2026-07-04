@@ -74,11 +74,11 @@ export function AltAksiyonCubugu({
         <button
           type="button"
           onClick={onRehberAc}
-          className="ap-rehber-cubuk-btn"
+          className="ap-tray-ikon ap-rehber-cubuk-btn"
           title={`${rehber.baslik} — Rehber (${rehberKisayolu})`}
           aria-label="Sayfa rehberini aç"
         >
-          ?
+          <span className="ap-rehber-cubuk-soru" aria-hidden>?</span>
         </button>
         <GorevCubuguTray
           logAcik={acikPanel === 'log'}
@@ -88,13 +88,15 @@ export function AltAksiyonCubugu({
         />
         <button
           type="button"
-          className={`ap-tray-bildirim-btn relative ${acikPanel === 'bildirim' ? 'ap-tray-ikon-aktif' : ''}`}
+          className={`ap-tray-ikon ap-tray-bildirim-btn relative ${acikPanel === 'bildirim' ? 'ap-tray-ikon-aktif' : ''}`}
           title="Bildirimler"
           aria-label="Bildirimler"
           onClick={() => panelAc('bildirim')}
           data-ap-kesif="bildirim-tray"
         >
-          🔔
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .53-.21 1.04-.59 1.4L4 17h5m6 0a3 3 0 11-6 0" />
+          </svg>
           {okunmamisSayi > 0 && (
             <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
               {okunmamisSayi > 9 ? '9+' : okunmamisSayi}

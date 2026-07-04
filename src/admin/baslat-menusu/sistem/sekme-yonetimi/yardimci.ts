@@ -23,7 +23,7 @@ export interface SekmePanelAyarlari {
 
 export const VARSAYILAN_SEKME_AYARLARI: SekmePanelAyarlari = {
   sekmeYukseklik: 'orta',
-  hoverOnizleme: true,
+  hoverOnizleme: false,
   varsayilanAcilis: 'yeni-sekme',
   yanYanaAcilabilir: true,
   surukleAyirPencere: true,
@@ -62,7 +62,7 @@ export function sekmeAyarlariOku(): SekmePanelAyarlari {
     if (!ham) return { ...VARSAYILAN_SEKME_AYARLARI };
     const parsed = JSON.parse(ham) as Partial<SekmePanelAyarlari> & { grupDavranisi?: string };
     const { grupDavranisi: _eski, ...gerisi } = parsed;
-    return { ...VARSAYILAN_SEKME_AYARLARI, ...gerisi };
+    return { ...VARSAYILAN_SEKME_AYARLARI, ...gerisi, hoverOnizleme: false };
   } catch {
     return { ...VARSAYILAN_SEKME_AYARLARI };
   }

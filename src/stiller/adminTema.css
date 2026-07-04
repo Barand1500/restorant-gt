@@ -598,6 +598,57 @@ html:has(.admin-panel[data-tema='acik']) body {
   position: relative;
 }
 
+.ap-sekme-tab-kapat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-right: 0.35rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ap-text-muted);
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.12s, color 0.12s;
+}
+
+.ap-sekme-tab-kapat:hover {
+  opacity: 1;
+  color: var(--ap-heading);
+  background: transparent;
+}
+
+.ap-sekme-tab:hover .ap-sekme-tab-kapat {
+  opacity: 0.75;
+}
+
+.ap-sekme-tab:hover .ap-sekme-tab-kapat:hover {
+  opacity: 1;
+}
+
+.ap-tema-degistir-btn {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  border: none;
+  background: transparent;
+  color: var(--ap-text-muted);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.ap-tema-degistir-btn:hover {
+  background: var(--ap-hover);
+  color: var(--ap-heading);
+}
+
 /* Sekme hover onizleme — Windows tarzi */
 .ap-sekme-hover-onizleme {
   position: fixed;
@@ -2724,24 +2775,14 @@ html:has(.admin-panel[data-tema='acik']) body {
 }
 
 .ap-rehber-cubuk-btn {
-  display: inline-flex;
-  height: 2rem;
-  width: 2rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, #22c55e 40%, var(--ap-border));
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: white;
-  box-shadow: 0 2px 8px rgb(34 197 94 / 0.3);
-  transition: transform 0.15s;
   flex-shrink: 0;
 }
 
-.ap-rehber-cubuk-btn:hover {
-  transform: scale(1.05);
+.ap-rehber-cubuk-soru {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  color: inherit;
 }
 
 .ap-rehber-float-legacy {
@@ -6469,20 +6510,7 @@ html:has(.admin-panel[data-tema='acik']) body {
 }
 
 .ap-tray-bildirim-btn {
-  display: flex;
-  height: 2rem;
-  width: 2rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.375rem;
-  font-size: 1rem;
-  color: var(--ap-text-muted);
   flex-shrink: 0;
-}
-
-.ap-tray-bildirim-btn:hover {
-  background: var(--ap-hover);
-  color: var(--ap-heading);
 }
 
 .ap-tray-panel {

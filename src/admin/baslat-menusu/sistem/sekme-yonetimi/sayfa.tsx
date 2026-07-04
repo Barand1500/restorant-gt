@@ -22,24 +22,42 @@ function ToggleSatir({
   aciklama,
   acik,
   onDegistir,
+  pasif,
+  yakinda,
 }: {
   etiket: string;
   aciklama?: string;
   acik: boolean;
   onDegistir: (v: boolean) => void;
+  pasif?: boolean;
+  yakinda?: boolean;
 }) {
   return (
-    <label className="flex items-center justify-between gap-3 rounded-lg border border-[var(--ap-border)] p-3">
+    <label
+      className={`flex items-center justify-between gap-3 rounded-lg border border-[var(--ap-border)] p-3 ${
+        pasif ? 'opacity-60' : ''
+      }`}
+    >
       <div>
-        <p className="ap-heading text-sm font-medium">{etiket}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="ap-heading text-sm font-medium">{etiket}</p>
+          {yakinda && (
+            <span className="rounded-full border border-[var(--ap-border)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--ap-text-muted)]">
+              Yakında
+            </span>
+          )}
+        </div>
         {aciklama && <p className="ap-muted text-xs">{aciklama}</p>}
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={acik}
-        onClick={() => onDegistir(!acik)}
-        className={`ap-toggle ${acik ? 'ap-toggle-on' : ''}`}
+        disabled={pasif}
+        onClick={() => {
+          if (!pasif) onDegistir(!acik);
+        }}
+        className={`ap-toggle ${acik ? 'ap-toggle-on' : ''} ${pasif ? 'cursor-not-allowed opacity-50' : ''}`}
       >
         <span className="ap-toggle-thumb" />
       </button>
@@ -107,9 +125,10 @@ export function SekmeYonetimiSayfasi() {
   const kirli = useMemo(() => JSON.stringify(ayarlar) !== JSON.stringify(sonKayitli), [ayarlar, sonKayitli]);
 
   const kaydet = useCallback(() => {
-    sekmeAyarlariKaydet(ayarlar);
-    setSonKayitli({ ...ayarlar });
-    logMesajiAyarla(sekmeAyarlariLogOzeti(ayarlar));
+    const kaydedilecek = { ...ayarlar, hoverOnizleme: false };
+    sekmeAyarlariKaydet(kaydedilecek);
+    setSonKayitli(kaydedilecek);
+    logMesajiAyarla(sekmeAyarlariLogOzeti(kaydedilecek));
     window.dispatchEvent(new CustomEvent('ap-sekme-ayarlari-guncellendi'));
   }, [ayarlar, logMesajiAyarla]);
 
@@ -205,9 +224,11 @@ export function SekmeYonetimiSayfasi() {
 
             <ToggleSatir
               etiket="Üzerine gelince önizleme"
-              aciklama="Sekme üzerine gelindiğinde Windows tarzı içerik önizlemesi (ekran görüntüsü) gösterilir"
-              acik={ayarlar.hoverOnizleme}
-              onDegistir={(hoverOnizleme) => setAyarlar((a) => ({ ...a, hoverOnizleme }))}
+              aciklama="Sekme üzerine gelindiğinde içerik önizlemesi gösterilir"
+              acik={false}
+              pasif
+              yakinda
+              onDegistir={() => {}}
             />
             <ToggleSatir
               etiket="Yan yana split (Chrome)"
@@ -394,7 +415,7 @@ export function SekmeYonetimiSayfasi() {
           <p className="ap-muted mt-3 text-xs">
             Boyut: <strong>{ayarlar.sekmeYukseklik}</strong> · Görünüm:{' '}
             <strong>{ayarlar.sekmeGorunumModu}</strong> · Önizleme:{' '}
-            <strong>{ayarlar.hoverOnizleme ? 'Açık' : 'Kapalı'}</strong> · Split:{' '}
+            <strong>Yakında</strong> · Split:{' '}
             <strong>{ayarlar.yanYanaAcilabilir ? 'Açık' : 'Kapalı'}</strong> · Başlat menüsü:{' '}
             <strong>{ayarlar.baslatMenuTasarim === 'modern' ? 'Modern' : 'Klasik'}</strong>
             {ayarlar.baslatMenuTasarim === 'modern' && (
