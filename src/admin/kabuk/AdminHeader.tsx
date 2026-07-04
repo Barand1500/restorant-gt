@@ -7,7 +7,8 @@ import { BaslatMenu } from './baslat-menusu/BaslatMenu';
 import { UstSekmeCubugu } from './sekme-cubugu/UstSekmeCubugu';
 import type { AdminModul, AdminSekme } from '@/admin/ortak/tipler/admin';
 import type { SekmeSagTikIslem } from '@/admin/kabuk/sekme-cubugu/sekmeSagTikYardimci';
-import type { SekmeYerlesim } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
+import type { SekmePanelAyarlari, SekmeYerlesim } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
+import { sekmeTabCssDegiskenleri } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
 
 interface AdminHeaderProps {
   sekmeler: AdminSekme[];
@@ -21,6 +22,7 @@ interface AdminHeaderProps {
   onSekmeAyir?: (sekmeId: string) => void;
   onSekmeSagTikIslem?: (sekmeId: string, islem: SekmeSagTikIslem) => void;
   sekmeYerlesim?: SekmeYerlesim;
+  sekmeAyarlari?: SekmePanelAyarlari;
   baslatMenuAcik?: boolean;
   onBaslatMenuAcikDegistir?: (acik: boolean) => void;
 }
@@ -37,6 +39,7 @@ export function AdminHeader({
   onSekmeAyir,
   onSekmeSagTikIslem,
   sekmeYerlesim = 'dikdortgen',
+  sekmeAyarlari,
   baslatMenuAcik: disBaslatMenuAcik,
   onBaslatMenuAcikDegistir,
 }: AdminHeaderProps) {
@@ -48,7 +51,8 @@ export function AdminHeader({
 
   const menuAcik = disBaslatMenuAcik ?? menuAcikIc;
   const menuAcikDegistir = onBaslatMenuAcikDegistir ?? setMenuAcikIc;
-  const ustCubuktaSekme = sekmeYerlesim !== 'kare';
+  const kareMod = sekmeYerlesim === 'kare';
+  const headerStil = kareMod && sekmeAyarlari ? sekmeTabCssDegiskenleri(sekmeAyarlari) : undefined;
 
   useEffect(() => {
     kesif?.baslatMenuKaydet(
@@ -70,11 +74,15 @@ export function AdminHeader({
     onSekmeAyir,
     onModulSec,
     onSekmeSagTikIslem,
+    sekmeAyarlari,
   };
 
   return (
     <>
-      <header className={`ap-header flex h-12 shrink-0 items-stretch border-b ${!ustCubuktaSekme ? 'ap-header--sekme-kare' : ''}`}>
+      <header
+        className={`ap-header flex shrink-0 items-stretch border-b ${kareMod ? 'ap-header--sekme-kare' : 'h-12'}`}
+        style={headerStil}
+      >
         <button
           type="button"
           onClick={() => menuAcikDegistir(!menuAcik)}
@@ -90,7 +98,7 @@ export function AdminHeader({
           </svg>
         </button>
 
-        {ustCubuktaSekme && <UstSekmeCubugu {...sekmeCubuguProps} />}
+        <UstSekmeCubugu {...sekmeCubuguProps} />
 
         <div className="ml-auto flex items-center gap-3 border-l border-[var(--ap-border)] px-4">
           <button

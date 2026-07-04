@@ -126,13 +126,13 @@ export function SekmeYonetimiSayfasi() {
             <div>
               <p className="ap-heading mb-2 text-sm font-medium">Sekme yerleşimi</p>
               <p className="ap-muted mb-2 text-xs">
-                Kare modda sekmeler solda dikey sıralanır. Başlat menüsü açıkken sekmeler gizlenir.
+                Kare modda sekmeler üst çubukta yatay sıralanır; her sekme kare şeklinde görünür.
               </p>
               <div className="flex flex-wrap gap-2">
                 {(
                   [
                     { id: 'dikdortgen', ad: 'Dikdörtgen', aciklama: 'Üst çubukta yatay' },
-                    { id: 'kare', ad: 'Kare', aciklama: 'Solda dikey' },
+                    { id: 'kare', ad: 'Kare', aciklama: 'Üst çubukta kare' },
                   ] as const
                 ).map((m) => (
                   <button

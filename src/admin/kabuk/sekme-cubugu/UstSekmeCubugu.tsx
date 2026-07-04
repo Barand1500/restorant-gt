@@ -3,6 +3,7 @@ import type { AdminModul, AdminSekme } from '@/admin/ortak/tipler/admin';
 import { modulBul } from '@/admin/veri/adminMenuYapisi';
 import {
   sekmeAyarlariOku,
+  sekmeTabCssDegiskenleri,
   type SekmePanelAyarlari,
 } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
 import { SekmeCubuguArama } from './SekmeCubuguArama';
@@ -57,17 +58,10 @@ function sekmeleriGrupla(sekmeler: AdminSekme[]): GrupOgesi[] {
 function dropModHesapla(
   e: DragEvent,
   hedefId: string,
-  surukleniyor: string | null,
-  dikey: boolean
+  surukleniyor: string | null
 ): DropMod | null {
   if (!surukleniyor || surukleniyor === hedefId) return null;
   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-  if (dikey) {
-    const oran = (e.clientY - rect.top) / rect.height;
-    if (oran < 0.28) return 'once';
-    if (oran > 0.72) return 'sonra';
-    return 'grup';
-  }
   const oran = (e.clientX - rect.left) / rect.width;
   if (oran < 0.28) return 'once';
   if (oran > 0.72) return 'sonra';
@@ -83,7 +77,7 @@ function SekmeButonu({
   dropMod,
   hoverOnizleme,
   gorunumModu,
-  dikey,
+  kareMod,
   onSekmeSec,
   onSekmeKapat,
   sekmelerUzunluk,
@@ -106,7 +100,7 @@ function SekmeButonu({
   dropMod: DropMod | null;
   hoverOnizleme: boolean;
   gorunumModu: SekmePanelAyarlari['sekmeGorunumModu'];
-  dikey: boolean;
+  kareMod: boolean;
   onSekmeSec: (id: string) => void;
   onSekmeKapat: (id: string) => void;
   sekmelerUzunluk: number;
@@ -170,8 +164,8 @@ function SekmeButonu({
       }}
       title={hoverOnizleme ? undefined : sekme.baslik}
       className={`ap-sekme-tab group relative shrink-0 cursor-grab active:cursor-grabbing ${
-        dikey
-          ? `ap-sekme-kare-tab flex w-full flex-col items-center justify-center rounded-lg border ${
+        kareMod
+          ? `ap-sekme-kare-tab flex shrink-0 flex-col items-center justify-center rounded-lg border ${
               aktif
                 ? 'ap-sekme-kare-tab-aktif border-[var(--ap-accent)] bg-[color-mix(in_srgb,var(--ap-accent)_10%,var(--ap-surface))] text-[var(--ap-heading)] shadow-sm'
                 : 'border-[var(--ap-border)] bg-[var(--ap-tab-idle)] text-[var(--ap-text-muted)] hover:bg-[var(--ap-hover)]'
@@ -189,7 +183,7 @@ function SekmeButonu({
         hedef && dropMod === 'sonra' ? 'ap-sekme-drop-sonra' : ''
       }`}
       style={
-        dikey
+        kareMod
           ? { fontSize: 'var(--ap-tab-font-size, 0.75rem)' }
           : { minHeight: 'var(--ap-tab-height, 2rem)', fontSize: 'var(--ap-tab-font-size, 0.75rem)' }
       }
@@ -198,7 +192,7 @@ function SekmeButonu({
         type="button"
         draggable={false}
         className={
-          dikey
+          kareMod
             ? 'ap-sekme-kare-tab-sec flex w-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 px-1.5 py-2 text-center'
             : 'ap-sekme-tab-sec flex min-h-[inherit] min-w-0 flex-1 cursor-pointer items-center gap-1 truncate px-3 py-1.5'
         }
@@ -206,16 +200,22 @@ function SekmeButonu({
       >
         {sekme.kaydedilmedi && (
           <span
-            className={`shrink-0 rounded-full bg-amber-400 ${dikey ? 'absolute right-1 top-1 h-1.5 w-1.5' : 'h-1.5 w-1.5'}`}
+            className={`shrink-0 rounded-full bg-amber-400 ${kareMod ? 'absolute right-1 top-1 h-1.5 w-1.5' : 'h-1.5 w-1.5'}`}
             title="Kaydedilmemiş değişiklik"
           />
         )}
-        {ikonGoster && <span className={`shrink-0 leading-none ${dikey ? 'text-lg' : 'text-sm'}`}>{ikon}</span>}
+        {ikonGoster && (
+          <span className={`shrink-0 leading-none ${kareMod ? 'ap-sekme-kare-tab-ikon' : 'text-sm'}`}>{ikon}</span>
+        )}
         {isimGoster && (
-          <span className={dikey ? 'line-clamp-2 w-full text-[10px] leading-tight' : 'truncate'}>{sekme.baslik}</span>
+          <span className={kareMod ? 'ap-sekme-kare-tab-isim line-clamp-2 w-full leading-tight' : 'truncate'}>
+            {sekme.baslik}
+          </span>
         )}
         {!isimGoster && !ikonGoster && (
-          <span className={dikey ? 'line-clamp-2 w-full text-[10px] leading-tight' : 'truncate'}>{sekme.baslik}</span>
+          <span className={kareMod ? 'ap-sekme-kare-tab-isim line-clamp-2 w-full leading-tight' : 'truncate'}>
+            {sekme.baslik}
+          </span>
         )}
       </button>
       {sekmelerUzunluk > 1 && (
@@ -226,7 +226,7 @@ function SekmeButonu({
             e.stopPropagation();
             onSekmeKapat(sekme.id);
           }}
-          className={dikey ? 'ap-sekme-kare-tab-kapat' : 'ap-sekme-tab-kapat'}
+          className={kareMod ? 'ap-sekme-kare-tab-kapat' : 'ap-sekme-tab-kapat'}
           aria-label="Sekmeyi kapat"
         >
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -257,9 +257,10 @@ export function UstSekmeCubugu({
   const [dropHedef, setDropHedef] = useState<string | null>(null);
   const [dropMod, setDropMod] = useState<DropMod | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollTrackRef = useRef<HTMLDivElement>(null);
   const [solOk, setSolOk] = useState(false);
   const [sagOk, setSagOk] = useState(false);
-  const dikey = ayarlar.sekmeYerlesim === 'kare';
+  const kareMod = ayarlar.sekmeYerlesim === 'kare';
   const surukleBaslangic = useRef<{ x: number; y: number; id: string } | null>(null);
   const onizlemeAcTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onizlemeKapatTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -342,34 +343,16 @@ export function UstSekmeCubugu({
     return () => window.removeEventListener('ap-sekme-ayarlari-guncellendi', handler);
   }, []);
 
-  const tabCss = useMemo(() => {
-    const h =
-      ayarlar.sekmeYukseklik === 'kucuk' ? '1.75rem' : ayarlar.sekmeYukseklik === 'buyuk' ? '2.5rem' : '2rem';
-    const f =
-      ayarlar.sekmeYukseklik === 'kucuk' ? '0.6875rem' : ayarlar.sekmeYukseklik === 'buyuk' ? '0.875rem' : '0.75rem';
-    const genislik =
-      ayarlar.sekmeGorunumModu === 'ikon'
-        ? '4.25rem'
-        : ayarlar.sekmeGorunumModu === 'isim'
-          ? '7.5rem'
-          : '5.5rem';
-    return {
-      '--ap-tab-height': h,
-      '--ap-tab-font-size': f,
-      '--ap-sekme-kare-genislik': genislik,
-    } as React.CSSProperties;
-  }, [ayarlar.sekmeYukseklik, ayarlar.sekmeGorunumModu]);
+  const tabCss = useMemo(
+    () => sekmeTabCssDegiskenleri(ayarlar),
+    [ayarlar.sekmeYukseklik, ayarlar.sekmeGorunumModu]
+  );
 
   const ogeler = useMemo(() => sekmeleriGrupla(sekmeler), [sekmeler]);
 
   const kaydirmaGuncelle = () => {
     const el = scrollRef.current;
     if (!el) return;
-    if (dikey) {
-      setSolOk(el.scrollTop > 4);
-      setSagOk(el.scrollTop + el.clientHeight < el.scrollHeight - 4);
-      return;
-    }
     setSolOk(el.scrollLeft > 4);
     setSagOk(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
   };
@@ -385,14 +368,32 @@ export function UstSekmeCubugu({
       el.removeEventListener('scroll', kaydirmaGuncelle);
       gozlemci.disconnect();
     };
-  }, [ogeler, dikey]);
+  }, [ogeler]);
+
+  useEffect(() => {
+    const alan = scrollTrackRef.current;
+    if (!alan) return;
+
+    const tekerlekKaydir = (e: WheelEvent) => {
+      const el = scrollRef.current;
+      if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (delta === 0) return;
+
+      e.preventDefault();
+      el.scrollBy({ left: delta, behavior: 'auto' });
+    };
+
+    alan.addEventListener('wheel', tekerlekKaydir, { passive: false });
+    return () => alan.removeEventListener('wheel', tekerlekKaydir);
+  }, [ogeler]);
 
   function kaydir(yon: 'sol' | 'sag') {
-    if (dikey) {
-      scrollRef.current?.scrollBy({ top: yon === 'sol' ? -120 : 120, behavior: 'smooth' });
-      return;
-    }
-    scrollRef.current?.scrollBy({ left: yon === 'sol' ? -180 : 180, behavior: 'smooth' });
+    const el = scrollRef.current;
+    if (!el) return;
+    const miktar = Math.max(200, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({ left: yon === 'sol' ? -miktar : miktar, behavior: 'smooth' });
   }
 
   function onDragStart(e: DragEvent, id: string) {
@@ -408,14 +409,6 @@ export function UstSekmeCubugu({
 
   function onPointerMove(e: MouseEvent) {
     if (!surukleBaslangic.current || !onSekmeAyir) return;
-    if (dikey) {
-      const dx = e.clientX - surukleBaslangic.current.x;
-      if (dx > SURUKLE_AYIR_ESIK) {
-        onSekmeAyir(surukleBaslangic.current.id);
-        surukleBaslangic.current = null;
-      }
-      return;
-    }
     const dy = e.clientY - surukleBaslangic.current.y;
     if (dy > SURUKLE_AYIR_ESIK && e.clientY > 100) {
       onSekmeAyir(surukleBaslangic.current.id);
@@ -429,7 +422,7 @@ export function UstSekmeCubugu({
 
   function onDragOver(e: DragEvent, hedefId: string) {
     e.preventDefault();
-    const mod = dropModHesapla(e, hedefId, surukleniyor, dikey);
+    const mod = dropModHesapla(e, hedefId, surukleniyor);
     setDropHedef(hedefId);
     setDropMod(mod);
   }
@@ -442,7 +435,7 @@ export function UstSekmeCubugu({
       return;
     }
 
-    const mod = dropMod ?? dropModHesapla(e, hedefId, kaynakId, dikey) ?? 'sonra';
+    const mod = dropMod ?? dropModHesapla(e, hedefId, kaynakId) ?? 'sonra';
     if (mod === 'grup') {
       onSekmeBirlestir(kaynakId, hedefId);
     } else {
@@ -472,7 +465,7 @@ export function UstSekmeCubugu({
     dropMod,
     hoverOnizleme: ayarlar.hoverOnizleme,
     gorunumModu: ayarlar.sekmeGorunumModu,
-    dikey,
+    kareMod,
     onSekmeSec,
     onSekmeKapat,
     sekmelerUzunluk: sekmeler.length,
@@ -488,75 +481,84 @@ export function UstSekmeCubugu({
     onHoverBitir: sekmeHoverBitir,
   };
 
+  const aramaCubugu =
+    ayarlar.sekmeAramaAktif && onModulSec ? (
+      <SekmeCubuguArama gorunum={ayarlar.sekmeAramaGorunum} onModulSec={onModulSec} />
+    ) : null;
+
   return (
-    <div
-      className={`ap-sekme-scroll-wrap ${dikey ? 'ap-sekme-scroll-wrap--dikey' : ''}`}
-      style={tabCss}
-      data-ap-kesif="sekme-cubugu"
-    >
-      <div className={`ap-sekme-scroll-track ${dikey ? 'ap-sekme-scroll-track--dikey' : ''}`}>
-        {solOk && (
-          <button
-            type="button"
-            className={`ap-sekme-scroll-btn ${dikey ? 'ap-sekme-scroll-ust' : 'ap-sekme-scroll-sol'}`}
-            onClick={() => kaydir('sol')}
-            aria-label={dikey ? 'Yukarı' : 'Sola'}
-          >
-            {dikey ? '‹' : '‹'}
-          </button>
-        )}
+    <>
+      <div
+        className={`ap-sekme-scroll-wrap ${kareMod ? 'ap-sekme-scroll-wrap--kare' : ''}`}
+        style={tabCss}
+        data-ap-kesif="sekme-cubugu"
+      >
+        <div ref={scrollTrackRef} className="ap-sekme-scroll-track">
+          {solOk && (
+            <button
+              type="button"
+              className="ap-sekme-scroll-btn ap-sekme-scroll-sol"
+              onClick={() => kaydir('sol')}
+              aria-label="Sola kaydır"
+            >
+              <svg viewBox="0 0 24 24" className="ap-sekme-scroll-btn-ikon" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+          )}
 
-        <div ref={scrollRef} className={`ap-sekme-scroll ${dikey ? 'ap-sekme-scroll--dikey' : ''}`}>
-          {ogeler.map((oge) => {
-            if (oge.tip === 'tek') {
-              return (
-                <SekmeButonu
-                  key={oge.sekme.id}
-                  sekme={oge.sekme}
-                  aktif={oge.sekme.id === aktifSekmeId}
-                  {...ortakSekmeProps}
-                />
-              );
-            }
-
-            return (
-              <div
-                key={oge.grupId}
-                className={
-                  dikey
-                    ? 'ap-sekme-grup ap-sekme-grup--dikey flex w-full shrink-0 flex-col gap-1 rounded-lg border border-[var(--ap-border)] bg-[var(--ap-tab-idle)] p-1'
-                    : 'ap-sekme-grup flex shrink-0 items-end rounded-t-lg border border-b-0 border-[var(--ap-border)] bg-[var(--ap-tab-idle)] p-0.5 shadow-sm'
-                }
-              >
-                {oge.sekmeler.map((sekme) => (
+          <div ref={scrollRef} className="ap-sekme-scroll">
+            {ogeler.map((oge) => {
+              if (oge.tip === 'tek') {
+                return (
                   <SekmeButonu
-                    key={sekme.id}
-                    sekme={sekme}
-                    aktif={sekme.id === aktifSekmeId}
-                    gruplu
+                    key={oge.sekme.id}
+                    sekme={oge.sekme}
+                    aktif={oge.sekme.id === aktifSekmeId}
                     {...ortakSekmeProps}
                   />
-                ))}
-              </div>
-            );
-          })}
+                );
+              }
+
+              return (
+                <div
+                  key={oge.grupId}
+                  className={
+                    kareMod
+                      ? 'ap-sekme-grup ap-sekme-grup--kare flex shrink-0 items-center gap-1 rounded-lg border border-[var(--ap-border)] bg-[var(--ap-tab-idle)] p-1'
+                      : 'ap-sekme-grup flex shrink-0 items-end rounded-t-lg border border-b-0 border-[var(--ap-border)] bg-[var(--ap-tab-idle)] p-0.5 shadow-sm'
+                  }
+                >
+                  {oge.sekmeler.map((sekme) => (
+                    <SekmeButonu
+                      key={sekme.id}
+                      sekme={sekme}
+                      aktif={sekme.id === aktifSekmeId}
+                      gruplu
+                      {...ortakSekmeProps}
+                    />
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+
+          {sagOk && (
+            <button
+              type="button"
+              className="ap-sekme-scroll-btn ap-sekme-scroll-sag"
+              onClick={() => kaydir('sag')}
+              aria-label="Sağa kaydır"
+            >
+              <svg viewBox="0 0 24 24" className="ap-sekme-scroll-btn-ikon" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          )}
         </div>
 
-        {sagOk && (
-          <button
-            type="button"
-            className={`ap-sekme-scroll-btn ${dikey ? 'ap-sekme-scroll-alt' : 'ap-sekme-scroll-sag'}`}
-            onClick={() => kaydir('sag')}
-            aria-label={dikey ? 'Aşağı' : 'Sağa'}
-          >
-            ›
-          </button>
-        )}
+        {aramaCubugu}
       </div>
-
-      {ayarlar.sekmeAramaAktif && onModulSec && (
-        <SekmeCubuguArama gorunum={ayarlar.sekmeAramaGorunum} onModulSec={onModulSec} />
-      )}
 
       <SekmeSagTikMenu
         menu={sagTikMenu}
@@ -575,6 +577,6 @@ export function UstSekmeCubugu({
           gorselYukleniyor={onizlemeGorselYukleniyor}
         />
       )}
-    </div>
+    </>
   );
 }
