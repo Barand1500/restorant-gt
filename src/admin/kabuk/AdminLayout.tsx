@@ -20,7 +20,7 @@ import { SistemKesifProvider, useSistemKesifOptional } from '@/baglamlar/SistemK
 import { SagTikPanelProvider } from '@/baglamlar/SagTikPanelContext';
 import { AdminSagTikMenu } from '@/admin/kabuk/sag-tik/AdminSagTikMenu';
 import { PanelDilKabuk } from '@/admin/kabuk/PanelDilKabuk';
-import { sekmeAyarlariOku, splitSekmeleriHesapla } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
+import { sekmeAyarlariOku, sekmeTabCssDegiskenleri, splitSekmeleriHesapla } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
 import { sekmeOnizlemeSil } from '@/admin/kabuk/sekme-cubugu/sekmeOnizlemeOnbellek';
 import { sekmeOnizlemeGuncelle } from '@/admin/kabuk/sekme-cubugu/sekmeOnizlemeYakala';
 import { kisayolAyarlariOku, klavyeOlayiEslesir } from '@/admin/baslat-menusu/sistem/kisayol-ayarlari/yardimci';
@@ -465,7 +465,11 @@ function AdminPanelGovde() {
 
   return (
     <SistemKesifProvider onModulAc={modulSecHandler}>
-    <div className="admin-panel flex h-screen min-h-0 w-full flex-col overflow-hidden" data-tema={tema}>
+    <div
+      className={`admin-panel flex h-screen min-h-0 w-full flex-col overflow-hidden ${sekmeAyarlari.sekmeYerlesim === 'kare' ? 'admin-panel--sekme-kare' : ''}`}
+      data-tema={tema}
+      style={sekmeTabCssDegiskenleri(sekmeAyarlari)}
+    >
       <AdminHeader
         sekmeler={sekmeler}
         aktifSekmeId={aktifSekmeId}

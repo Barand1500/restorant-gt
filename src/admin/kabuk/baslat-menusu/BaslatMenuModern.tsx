@@ -60,10 +60,10 @@ export function BaslatMenuModern({ onModulSec, onKapat }: BaslatMenuModernProps)
   return (
     <div
       className={[
-        'ap-baslat-menu-dock ap-baslat-menu-modern fixed left-0 top-12 z-50 flex flex-col overflow-hidden border border-[var(--ap-border)] border-l-0 shadow-2xl',
+        'ap-baslat-menu-dock ap-baslat-menu-modern flex flex-col overflow-hidden border border-[var(--ap-border)] border-l-0 shadow-2xl',
         tamEkran
-          ? 'ap-baslat-modern-tam-ekran h-[calc(100vh-3rem)] w-full max-w-none rounded-none'
-          : 'max-h-[calc(100vh-3rem)] w-[min(720px,96vw)]',
+          ? 'ap-baslat-modern-tam-ekran w-full max-w-none rounded-none'
+          : 'w-[min(720px,96vw)]',
         `ap-baslat-modern-kutu-${modernAyar.kutuBoyutu}`,
         `ap-baslat-modern-kategori-${modernAyar.kategoriGorunum}`,
       ].join(' ')}

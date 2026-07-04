@@ -167,7 +167,7 @@ function SekmeButonu({
         kareMod
           ? `ap-sekme-kare-tab flex shrink-0 flex-col items-center justify-center rounded-lg border ${
               aktif
-                ? 'ap-sekme-kare-tab-aktif border-[var(--ap-accent)] bg-[color-mix(in_srgb,var(--ap-accent)_10%,var(--ap-surface))] text-[var(--ap-heading)] shadow-sm'
+                ? 'ap-sekme-kare-tab-aktif border-[var(--ap-accent)] bg-[color-mix(in_srgb,var(--ap-accent)_10%,var(--ap-surface))] text-[var(--ap-heading)]'
                 : 'border-[var(--ap-border)] bg-[var(--ap-tab-idle)] text-[var(--ap-text-muted)] hover:bg-[var(--ap-hover)]'
             }`
           : `flex max-w-[200px] items-center rounded-t-md border border-b-0 ${

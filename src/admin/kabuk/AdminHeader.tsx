@@ -80,17 +80,22 @@ export function AdminHeader({
   return (
     <>
       <header
-        className={`ap-header flex shrink-0 items-stretch border-b ${kareMod ? 'ap-header--sekme-kare' : 'h-12'}`}
+        className={`ap-header flex shrink-0 border-b ${kareMod ? 'ap-header--sekme-kare items-end' : 'h-12 items-stretch'}`}
         style={headerStil}
       >
         <button
           type="button"
           onClick={() => menuAcikDegistir(!menuAcik)}
-          className="flex w-14 items-center justify-center border-r border-[var(--ap-border)] hover:bg-[var(--ap-hover)]"
+          className={
+            kareMod
+              ? `ap-baslat-menu-btn ap-baslat-menu-btn--kare shrink-0 ${menuAcik ? 'ap-baslat-menu-btn--kare-aktif' : ''}`
+              : 'flex w-14 shrink-0 items-center justify-center border-r border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+          }
           title="Başlat menüsü"
           data-ap-kesif="baslat-menu"
+          aria-expanded={menuAcik}
         >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+          <svg viewBox="0 0 24 24" className={kareMod ? 'ap-baslat-menu-btn-ikon' : 'h-5 w-5'} fill="currentColor" aria-hidden>
             <rect x="3" y="3" width="8" height="8" rx="1" />
             <rect x="13" y="3" width="8" height="8" rx="1" />
             <rect x="3" y="13" width="8" height="8" rx="1" />
@@ -100,7 +105,7 @@ export function AdminHeader({
 
         <UstSekmeCubugu {...sekmeCubuguProps} />
 
-        <div className="ml-auto flex items-center gap-3 border-l border-[var(--ap-border)] px-4">
+        <div className={`ml-auto flex shrink-0 items-center gap-3 self-stretch border-l border-[var(--ap-border)] px-4 ${kareMod ? 'ap-header-sag' : ''}`}>
           <button
             type="button"
             onClick={temaDegistir}

@@ -149,18 +149,21 @@ export function sekmeKareOlcusu(yukseklik: SekmeYukseklik, _gorunum?: SekmeGorun
 }
 
 export function sekmeTabCssDegiskenleri(
-  ayarlar: Pick<SekmePanelAyarlari, 'sekmeYukseklik' | 'sekmeGorunumModu'>
+  ayarlar: Pick<SekmePanelAyarlari, 'sekmeYukseklik' | 'sekmeGorunumModu' | 'sekmeYerlesim'>
 ) {
   const h =
     ayarlar.sekmeYukseklik === 'kucuk' ? '1.75rem' : ayarlar.sekmeYukseklik === 'buyuk' ? '2.5rem' : '2rem';
   const f =
     ayarlar.sekmeYukseklik === 'kucuk' ? '0.6875rem' : ayarlar.sekmeYukseklik === 'buyuk' ? '0.875rem' : '0.75rem';
   const kare = sekmeKareOlcusu(ayarlar.sekmeYukseklik, ayarlar.sekmeGorunumModu);
+  const headerYuk =
+    ayarlar.sekmeYerlesim === 'kare' ? `calc(${kare.boy} + 0.25rem)` : '3rem';
   return {
     '--ap-tab-height': h,
     '--ap-tab-font-size': f,
     '--ap-sekme-kare-genislik': kare.genislik,
     '--ap-sekme-kare-boyut': kare.boy,
     '--ap-sekme-kare-ikon-boyut': kare.ikon,
+    '--ap-header-yukseklik': headerYuk,
   } as Record<string, string>;
 }

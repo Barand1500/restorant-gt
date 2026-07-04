@@ -19,7 +19,7 @@ export function BaslatMenuKlasik({ onModulSec, onKapat }: BaslatMenuKlasikProps)
   };
 
   return (
-    <div className="ap-baslat-menu-dock ap-baslat-menu-klasik fixed left-0 top-12 z-50 flex max-h-[calc(100vh-3rem)] w-[min(440px,92vw)] flex-col overflow-hidden border border-[var(--ap-border)] border-l-0 bg-[var(--ap-surface)] shadow-2xl">
+    <div className="ap-baslat-menu-dock ap-baslat-menu-klasik flex w-[min(440px,92vw)] flex-col overflow-hidden border border-[var(--ap-border)] border-l-0 bg-[var(--ap-surface)] shadow-2xl">
       <div className="border-b border-[var(--ap-border)] bg-[var(--ap-header-bg)] px-3 py-2">
         <p className="ap-heading text-xs font-bold">{t('header.baslatMenu', 'Başlat Menüsü')}</p>
         <p className="ap-muted text-[10px]">{t('header.modulAra', 'Modül veya ayar ara')}</p>
