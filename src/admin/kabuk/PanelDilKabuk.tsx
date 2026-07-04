@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { PanelDilProvider, usePanelDil } from '@/baglamlar/PanelDilContext';
 import { sistemAyarlariGetir } from '@/admin/baslat-menusu/sistem/ayarlar/api';
 import { sistemdenForm } from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
-import { kenarlikRenkYayinla } from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
+import { kenarlikAyariNormalize, kenarlikRenkYayinla } from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
 
 function PanelDilSenkron({ children }: { children: ReactNode }) {
   const { dilAyarla, cevirileriAyarla } = usePanelDil();
@@ -14,7 +14,9 @@ function PanelDilSenkron({ children }: { children: ReactNode }) {
         const form = sistemdenForm(veri.site, veri.sistem);
         dilAyarla(form.panelDili);
         cevirileriAyarla(form.panelCeviriler);
-        kenarlikRenkYayinla(form.kenarlikRenk);
+        kenarlikRenkYayinla(
+          kenarlikAyariNormalize({ renk: form.kenarlikRenk, neon: form.kenarlikNeon })
+        );
       } catch {
         // varsayılan dil kullanılır
       }

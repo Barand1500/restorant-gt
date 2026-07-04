@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { AnimasyonluKenarlik } from '@/admin/kabuk/sekme-cubugu/AnimasyonluKenarlik';
 
 interface AltPanelProps {
   acik: boolean;
@@ -9,12 +10,28 @@ interface AltPanelProps {
 }
 
 export function AltPanel({ acik, onKapat, baslik, ustAksiyon, children }: AltPanelProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [kenarlikKey, setKenarlikKey] = useState(0);
+
+  useLayoutEffect(() => {
+    if (!acik) return;
+    let iptal = false;
+    const tetikle = () => {
+      if (!iptal) setKenarlikKey((k) => k + 1);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(tetikle));
+    return () => {
+      iptal = true;
+    };
+  }, [acik]);
+
   if (!acik) return null;
 
   return (
     <>
       <button type="button" className="ap-alt-panel-backdrop" aria-label="Paneli kapat" onClick={onKapat} />
-      <div className="ap-alt-panel">
+      <div ref={panelRef} className="ap-alt-panel ap-alt-panel--kenarlik-anim">
+        <AnimasyonluKenarlik animasyonAnahtar={kenarlikKey} kapsayiciRef={panelRef} ustYaricap={10} />
         <div className="ap-alt-panel-baslik">
           <h3 className="ap-alt-panel-baslik-metin">{baslik}</h3>
           {ustAksiyon}

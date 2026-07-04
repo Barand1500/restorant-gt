@@ -1,4 +1,5 @@
 import { useEffect, useCallback } from 'react';
+import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 
 export interface RehberKart {
   baslik: string;
@@ -52,7 +53,9 @@ export function AdminRehberModal({
   return (
     <div className="ap-rehber-overlay" role="dialog" aria-modal="true" aria-labelledby="rehber-baslik">
       <div className="ap-rehber-backdrop" aria-hidden="true" />
-      <div className="ap-rehber-modal">
+      <div className="ap-rehber-modal-wrap">
+        <RehberDonenKenarlik />
+        <div className="ap-rehber-modal ap-rehber-modal--donen-kenarlik">
         <header className="ap-rehber-header">
           <div className="ap-rehber-header-sol">
             <span className="ap-rehber-ikon">?</span>
@@ -104,6 +107,7 @@ export function AdminRehberModal({
             Anladım ✓
           </button>
         </footer>
+        </div>
       </div>
     </div>
   );

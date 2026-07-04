@@ -1,4 +1,4 @@
-import { kenarlikRenkNormalize, type KenarlikRenk } from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
+import { kenarlikAyariNormalize, type KenarlikRenkAyari } from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
 import type { SagTikPanelAyarlari } from '@/admin/ortak/tipler/sagTikPaneli';
 import { VARSAYILAN_SAG_TIK_PANEL } from '@/admin/ortak/tipler/sagTikPaneli';
 import { sagTikPanelNormalize } from '@/admin/baslat-menusu/sistem/ayarlar/yardimci-sag-tik';
@@ -20,7 +20,7 @@ export const varsayilanScriptAyarlari: ScriptAyarlari = {
   footerScript: '',
 };
 
-export type { KenarlikRenk };
+export type { KenarlikRenkAyari };
 
 export interface SistemAyarlariJson {
   bakimModu?: boolean;
@@ -29,7 +29,8 @@ export interface SistemAyarlariJson {
   bakimGorselUrl?: string;
   bakimTahminiSure?: string;
   logSaklamaGun?: number;
-  kenarlikRenk?: KenarlikRenk;
+  kenarlikRenk?: string;
+  kenarlikNeon?: boolean;
   panelDili?: string;
   panelCeviriler?: Record<string, Record<string, string>>;
   sayfa404?: Partial<Sayfa404Ayarlari>;
@@ -60,7 +61,8 @@ export interface SistemAyarlariForm {
   bakimTahminiSure: string;
   bakimIpBeyazListe: string[];
   logSaklamaGun: number;
-  kenarlikRenk: KenarlikRenk;
+  kenarlikRenk: string;
+  kenarlikNeon: boolean;
   panelDili: string;
   panelCeviriler: Record<string, Record<string, string>>;
   sayfa404: Sayfa404Ayarlari;
@@ -121,6 +123,7 @@ export const bosSistemForm: SistemAyarlariForm = {
   bakimIpBeyazListe: [],
   logSaklamaGun: 90,
   kenarlikRenk: 'mavi',
+  kenarlikNeon: false,
   panelDili: 'tr',
   panelCeviriler: {},
   sayfa404: { ...varsayilanSayfa404 },
@@ -147,7 +150,8 @@ export function sistemdenForm(
     bakimTahminiSure: sistem.bakimTahminiSure ?? '',
     bakimIpBeyazListe: sistem.bakimIpBeyazListe ?? [],
     logSaklamaGun: sistem.logSaklamaGun ?? 90,
-    kenarlikRenk: kenarlikRenkNormalize(sistem.kenarlikRenk),
+    kenarlikRenk: kenarlikAyariNormalize(sistem.kenarlikRenk, sistem.kenarlikNeon).renk,
+    kenarlikNeon: kenarlikAyariNormalize(sistem.kenarlikRenk, sistem.kenarlikNeon).neon,
     panelDili: sistem.panelDili ?? 'tr',
     panelCeviriler: sistem.panelCeviriler ?? {},
     sayfa404: { ...varsayilanSayfa404, ...sistem.sayfa404 },

@@ -22,9 +22,9 @@ import { AdminSagTikMenu } from '@/admin/kabuk/sag-tik/AdminSagTikMenu';
 import { PanelDilKabuk } from '@/admin/kabuk/PanelDilKabuk';
 import { sekmeAyarlariOku, sekmeTabCssDegiskenleri, splitSekmeleriHesapla } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
 import {
+  kenarlikAyariOku,
   kenarlikRenkCssDegiskeni,
-  kenarlikRenkOku,
-  type KenarlikRenk,
+  type KenarlikRenkAyari,
 } from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
 import { sekmeOnizlemeSil } from '@/admin/kabuk/sekme-cubugu/sekmeOnizlemeOnbellek';
 import { sekmeOnizlemeGuncelle } from '@/admin/kabuk/sekme-cubugu/sekmeOnizlemeYakala';
@@ -69,7 +69,7 @@ function AdminPanelGovde() {
   const navigate = useNavigate();
   const aksiyonlar = useAksiyonCubugu(focusModulId);
   const [sekmeAyarlari, setSekmeAyarlari] = useState(sekmeAyarlariOku);
-  const [kenarlikRenk, setKenarlikRenk] = useState<KenarlikRenk>(() => kenarlikRenkOku());
+  const [kenarlikAyar, setKenarlikAyar] = useState<KenarlikRenkAyari>(() => kenarlikAyariOku());
   const [baslatMenuAcik, setBaslatMenuAcik] = useState(false);
   const [ayriPencereler, setAyriPencereler] = useState<AyriPencere[]>([]);
   const [rehberAcik, setRehberAcik] = useState(false);
@@ -96,7 +96,7 @@ function AdminPanelGovde() {
   }, []);
 
   useEffect(() => {
-    const handler = () => setKenarlikRenk(kenarlikRenkOku());
+    const handler = () => setKenarlikAyar(kenarlikAyariOku());
     window.addEventListener('ap-kenarlik-renk-guncellendi', handler);
     return () => window.removeEventListener('ap-kenarlik-renk-guncellendi', handler);
   }, []);
@@ -104,9 +104,9 @@ function AdminPanelGovde() {
   const panelStil = useMemo(
     () => ({
       ...sekmeTabCssDegiskenleri(sekmeAyarlari),
-      ...kenarlikRenkCssDegiskeni(kenarlikRenk, tema),
+      ...kenarlikRenkCssDegiskeni(kenarlikAyar, tema),
     }),
-    [sekmeAyarlari, kenarlikRenk, tema]
+    [sekmeAyarlari, kenarlikAyar, tema]
   );
 
   const aktifSekme = sekmeler.find((s) => s.id === aktifSekmeId);
@@ -486,7 +486,7 @@ function AdminPanelGovde() {
   return (
     <SistemKesifProvider onModulAc={modulSecHandler}>
     <div
-      className={`admin-panel flex h-screen min-h-0 w-full flex-col overflow-hidden ${sekmeAyarlari.sekmeYerlesim === 'kare' ? 'admin-panel--sekme-kare' : ''}`}
+      className={`admin-panel flex h-screen min-h-0 w-full flex-col overflow-hidden ${sekmeAyarlari.sekmeYerlesim === 'kare' ? 'admin-panel--sekme-kare' : ''}${kenarlikAyar.neon ? ' admin-panel--kenarlik-neon' : ''}`}
       data-tema={tema}
       style={panelStil}
     >

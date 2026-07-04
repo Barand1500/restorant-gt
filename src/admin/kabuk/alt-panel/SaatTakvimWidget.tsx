@@ -74,8 +74,8 @@ export function SaatTakvimWidget() {
     second: '2-digit',
   }).format(simdi);
   const tarih = new Intl.DateTimeFormat('tr-TR', {
-    day: 'numeric',
-    month: 'long',
+    day: '2-digit',
+    month: '2-digit',
     year: 'numeric',
   }).format(simdi);
 

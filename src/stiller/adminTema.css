@@ -92,9 +92,22 @@ html:has(.admin-panel[data-tema='acik']) body {
   width: 100%;
 }
 
+.ap-gorev-cubugu::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ap-accent);
+  z-index: 3;
+  pointer-events: none;
+}
+
 /* Alt aksiyon cubugu butonlari */
 .ap-aksiyon-btn {
   position: relative;
+  z-index: 1;
   border: none;
   background: transparent;
   padding: 0.375rem 0.625rem;
@@ -102,7 +115,6 @@ html:has(.admin-panel[data-tema='acik']) body {
   font-weight: 700;
   color: var(--ap-heading);
   cursor: pointer;
-  transition: opacity 0.15s;
 }
 
 .ap-aksiyon-btn-metin {
@@ -112,23 +124,8 @@ html:has(.admin-panel[data-tema='acik']) body {
 }
 
 .ap-aksiyon-harf {
-  position: relative;
   display: inline-block;
   color: inherit;
-}
-
-.ap-aksiyon-harf::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -3px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--ap-accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  opacity: 0;
 }
 
 .ap-aksiyon-btn:not(:disabled):hover .ap-aksiyon-harf {
@@ -136,21 +133,9 @@ html:has(.admin-panel[data-tema='acik']) body {
   animation-delay: calc(var(--harf-i) * 0.055s);
 }
 
-.ap-aksiyon-btn:not(:disabled):hover .ap-aksiyon-harf::after {
-  animation: ap-aksiyon-harf-cizgi 0.28s ease forwards;
-  animation-delay: calc(var(--harf-i) * 0.055s);
-}
-
 @keyframes ap-aksiyon-harf-renk {
   to {
     color: var(--ap-accent);
-  }
-}
-
-@keyframes ap-aksiyon-harf-cizgi {
-  to {
-    transform: scaleX(1);
-    opacity: 1;
   }
 }
 
@@ -163,20 +148,8 @@ html:has(.admin-panel[data-tema='acik']) body {
   color: #16a34a;
 }
 
-.ap-aksiyon-basari .ap-aksiyon-harf::after {
-  background: #16a34a;
-  transform: scaleX(1);
-  opacity: 1;
-}
-
 .ap-aksiyon-hata .ap-aksiyon-harf {
   color: #dc2626;
-}
-
-.ap-aksiyon-hata .ap-aksiyon-harf::after {
-  background: #dc2626;
-  transform: scaleX(1);
-  opacity: 1;
 }
 
 .ap-aksiyon-basari,
@@ -221,6 +194,12 @@ html:has(.admin-panel[data-tema='acik']) body {
   border: 1px solid var(--ap-border);
   background: var(--ap-surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.ap-alt-panel--kenarlik-anim {
+  border-color: transparent !important;
+  overflow: visible;
+  isolation: isolate;
 }
 
 .ap-alt-panel-baslik {
@@ -747,6 +726,30 @@ html:has(.admin-panel[data-tema='acik']) body {
   animation: none;
 }
 
+.admin-panel--kenarlik-neon .ap-kenarlik-anim-yol,
+.admin-panel--kenarlik-neon .ap-baslat-kenarlik-yol {
+  filter: var(--ap-accent-neon-filter);
+}
+
+.admin-panel--kenarlik-neon .ap-gorev-cubugu::before {
+  box-shadow: var(--ap-accent-glow);
+}
+
+.admin-panel--kenarlik-neon .ap-tray-ikon-aktif {
+  box-shadow: var(--ap-accent-glow);
+}
+
+.admin-panel--kenarlik-neon .ap-alt-panel-link,
+.admin-panel--kenarlik-neon .ap-sekme-aktif,
+.admin-panel--kenarlik-neon .ap-aksiyon-btn:not(:disabled):hover .ap-aksiyon-harf {
+  text-shadow: 0 0 10px color-mix(in srgb, var(--ap-accent) 85%, transparent);
+}
+
+.admin-panel--kenarlik-neon .ap-takvim-panel--kenarlik-anim .ap-kenarlik-anim-yol,
+.admin-panel--kenarlik-neon .ap-alt-panel--kenarlik-anim .ap-kenarlik-anim-yol {
+  filter: var(--ap-accent-neon-filter);
+}
+
 @keyframes ap-kenarlik-ciz {
   to {
     stroke-dashoffset: 0;
@@ -1023,24 +1026,32 @@ html:has(.admin-panel[data-tema='acik']) body {
 /* Alt aksiyon cubugu — modul arama (sola acilir, oneri ustte) */
 .ap-cubuk-arama {
   position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
   flex-shrink: 0;
+  width: fit-content;
 }
 
 .ap-cubuk-arama-grup {
   display: flex;
-  flex-direction: row-reverse;
+  flex-direction: row;
+  justify-content: flex-end;
   align-items: center;
   gap: 0.25rem;
 }
 
 .ap-cubuk-arama-input-sarm {
   overflow: hidden;
+  width: 0;
   max-width: 0;
   opacity: 0;
-  transition: max-width 0.28s ease, opacity 0.2s ease;
+  flex-shrink: 0;
+  transition: max-width 0.28s ease, width 0.28s ease, opacity 0.2s ease;
 }
 
 .ap-cubuk-arama--acik .ap-cubuk-arama-input-sarm {
+  width: min(240px, 42vw);
   max-width: min(240px, 42vw);
   opacity: 1;
 }
@@ -1074,22 +1085,32 @@ html:has(.admin-panel[data-tema='acik']) body {
 .ap-cubuk-arama-oneri {
   position: absolute;
   bottom: calc(100% + 0.5rem);
+  left: 0;
   right: 0;
   z-index: 60;
-  min-width: min(300px, 88vw);
-  max-width: min(360px, 92vw);
-  max-height: min(320px, 50vh);
-  overflow-y: auto;
+  width: 100%;
   border-radius: 0.625rem;
   border: 1px solid var(--ap-border);
   background: var(--ap-surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  isolation: isolate;
+}
+
+.ap-cubuk-arama-oneri--kenarlik-anim {
+  border-color: transparent !important;
+  overflow: visible;
+}
+
+.admin-panel--kenarlik-neon .ap-cubuk-arama-oneri--kenarlik-anim .ap-kenarlik-anim-yol {
+  filter: var(--ap-accent-neon-filter);
 }
 
 .ap-cubuk-arama-sonuc-listesi {
   list-style: none;
   margin: 0;
   padding: 0.25rem;
+  max-height: min(300px, 48vh);
+  overflow-y: auto;
 }
 
 .ap-cubuk-arama-sonuc {
@@ -3033,18 +3054,64 @@ html:has(.admin-panel[data-tema='acik']) body {
   pointer-events: none;
 }
 
+.ap-rehber-modal-wrap {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 520px);
+  border-radius: 1rem;
+  padding: 5px;
+  overflow: hidden;
+}
+
+.ap-rehber-donen-kenarlik {
+  position: absolute;
+  inset: -50%;
+  z-index: 0;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 250deg,
+    var(--ap-accent) 250deg 360deg
+  );
+  animation: ap-rehber-donen 2.8s linear infinite;
+}
+
+.admin-panel--kenarlik-neon .ap-rehber-modal-wrap {
+  box-shadow: var(--ap-accent-glow);
+}
+
+.admin-panel--kenarlik-neon .ap-rehber-donen-kenarlik {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 220deg,
+    var(--ap-accent) 220deg 280deg,
+    color-mix(in srgb, var(--ap-accent) 55%, white) 280deg 320deg,
+    var(--ap-accent) 320deg 360deg
+  );
+  filter: var(--ap-accent-neon-filter);
+}
+
+@keyframes ap-rehber-donen {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .ap-rehber-modal {
   position: relative;
   z-index: 1;
   display: flex;
   max-height: min(90vh, 720px);
-  width: min(100%, 520px);
+  width: 100%;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: calc(1rem - 5px);
   border: 1px solid #d1fae5;
   background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 12%);
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.35);
+}
+
+.ap-rehber-modal--donen-kenarlik {
+  border-color: transparent;
 }
 
 .ap-rehber-header {

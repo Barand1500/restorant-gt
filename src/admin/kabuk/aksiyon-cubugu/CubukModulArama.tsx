@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { modulAra } from '@/admin/veri/adminMenuYapisi';
 import { useModulKatalog } from '@/baglamlar/ModulKatalogContext';
 import { usePanelDil } from '@/baglamlar/PanelDilContext';
+import { AnimasyonluKenarlik } from '@/admin/kabuk/sekme-cubugu/AnimasyonluKenarlik';
 import type { AdminModul } from '@/admin/ortak/tipler/admin';
 
 interface CubukModulAramaProps {
@@ -14,6 +15,8 @@ export function CubukModulArama({ onModulSec }: CubukModulAramaProps) {
   const [arama, setArama] = useState('');
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const oneriRef = useRef<HTMLDivElement>(null);
+  const [kenarlikKey, setKenarlikKey] = useState(0);
   const { aktifPrefixler } = useModulKatalog();
   const sonuclar = modulAra(arama, aktifPrefixler).slice(0, 8);
   const oneriAcik = acik && arama.trim().length > 0;
@@ -42,6 +45,18 @@ export function CubukModulArama({ onModulSec }: CubukModulAramaProps) {
     return () => document.removeEventListener('keydown', tus);
   }, [acik]);
 
+  useLayoutEffect(() => {
+    if (!oneriAcik) return;
+    let iptal = false;
+    const tetikle = () => {
+      if (!iptal) setKenarlikKey((k) => k + 1);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(tetikle));
+    return () => {
+      iptal = true;
+    };
+  }, [oneriAcik, sonuclar.length]);
+
   function modulSec(modul: AdminModul) {
     onModulSec(modul);
     setArama('');
@@ -60,11 +75,17 @@ export function CubukModulArama({ onModulSec }: CubukModulAramaProps) {
   return (
     <div
       ref={kapsayiciRef}
-      className={`ap-cubuk-arama ap-tray-ikon-wrap${acik ? ' ap-cubuk-arama--acik' : ''}`}
+      className={`ap-cubuk-arama${acik ? ' ap-cubuk-arama--acik' : ''}`}
       data-ap-kesif="modul-arama"
     >
       {oneriAcik && (
-        <div className="ap-cubuk-arama-oneri" role="listbox" aria-label="Modül önerileri">
+        <div
+          ref={oneriRef}
+          className="ap-cubuk-arama-oneri ap-cubuk-arama-oneri--kenarlik-anim"
+          role="listbox"
+          aria-label="Modül önerileri"
+        >
+          <AnimasyonluKenarlik animasyonAnahtar={kenarlikKey} kapsayiciRef={oneriRef} ustYaricap={10} />
           {sonuclar.length === 0 ? (
             <p className="ap-muted px-3 py-2 text-xs">Sonuç bulunamadı</p>
           ) : (

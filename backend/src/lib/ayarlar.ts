@@ -12,6 +12,7 @@ export const AYAR_ANAHTARLARI = {
   panelCeviriler: 'panel_ceviriler',
   logSaklamaGun: 'log_saklama_gun',
   kenarlikRenk: 'kenarlik_renk',
+  kenarlikNeon: 'kenarlik_neon',
   yedekleme: 'yedekleme',
   guvenlik: 'guvenlik',
   script: 'script',
@@ -19,6 +20,13 @@ export const AYAR_ANAHTARLARI = {
 } as const;
 
 type AyarAnahtar = (typeof AYAR_ANAHTARLARI)[keyof typeof AYAR_ANAHTARLARI];
+
+function kenarlikRenkDogrula(deger: unknown): string {
+  const s = String(deger ?? 'mavi').trim();
+  if (s === 'turuncu' || s === 'mavi') return s;
+  if (/^#[0-9A-Fa-f]{6}$/.test(s)) return s;
+  return 'mavi';
+}
 
 async function ayarKaydet(subeId: number, anahtar: AyarAnahtar, deger: unknown) {
   await prisma.ayar.upsert({
@@ -46,6 +54,7 @@ export async function tumAyarlarOku(subeId = MERKEZ_SUBE_ID) {
     panelCeviriler,
     logSaklamaGun,
     kenarlikRenk,
+    kenarlikNeon,
     yedekleme,
     guvenlik,
     script,
@@ -73,6 +82,7 @@ export async function tumAyarlarOku(subeId = MERKEZ_SUBE_ID) {
     ayarOku(subeId, AYAR_ANAHTARLARI.panelCeviriler, {} as Record<string, Record<string, string>>),
     ayarOku(subeId, AYAR_ANAHTARLARI.logSaklamaGun, 90),
     ayarOku(subeId, AYAR_ANAHTARLARI.kenarlikRenk, 'mavi'),
+    ayarOku(subeId, AYAR_ANAHTARLARI.kenarlikNeon, false),
     ayarOku(subeId, AYAR_ANAHTARLARI.yedekleme, {
       otomatik: false,
       gun: 7,
@@ -100,6 +110,7 @@ export async function tumAyarlarOku(subeId = MERKEZ_SUBE_ID) {
     panelCeviriler,
     logSaklamaGun,
     kenarlikRenk,
+    kenarlikNeon,
     yedekleme,
     guvenlik,
     script,
@@ -123,7 +134,8 @@ export async function ayarlariFormdanKaydet(form: Record<string, unknown>, subeI
     ayarKaydet(subeId, AYAR_ANAHTARLARI.panelDili, String(form.panelDili ?? 'tr')),
     ayarKaydet(subeId, AYAR_ANAHTARLARI.panelCeviriler, form.panelCeviriler ?? {}),
     ayarKaydet(subeId, AYAR_ANAHTARLARI.logSaklamaGun, Number(form.logSaklamaGun ?? 90)),
-    ayarKaydet(subeId, AYAR_ANAHTARLARI.kenarlikRenk, form.kenarlikRenk === 'turuncu' ? 'turuncu' : 'mavi'),
+    ayarKaydet(subeId, AYAR_ANAHTARLARI.kenarlikRenk, kenarlikRenkDogrula(form.kenarlikRenk)),
+    ayarKaydet(subeId, AYAR_ANAHTARLARI.kenarlikNeon, form.kenarlikNeon === true),
     ayarKaydet(subeId, AYAR_ANAHTARLARI.yedekleme, {
       otomatik: Boolean(form.otomatikYedekleme),
       gun: Number(form.otomatikYedeklemeGun ?? 7),
@@ -149,6 +161,7 @@ export async function varsayilanAyarlarOlustur(subeId = MERKEZ_SUBE_ID) {
       bakimMesaji: 'Site gecici olarak bakimda. Lutfen daha sonra tekrar deneyin.',
       logSaklamaGun: 90,
       kenarlikRenk: 'mavi',
+      kenarlikNeon: false,
       panelDili: 'tr',
       otomatikYedekleme: false,
       otomatikYedeklemeGun: 7,
