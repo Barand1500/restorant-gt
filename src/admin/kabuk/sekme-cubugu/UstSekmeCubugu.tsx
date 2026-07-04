@@ -11,6 +11,7 @@ import { SekmeHoverOnizleme } from './SekmeHoverOnizleme';
 import { sekmeOnizlemeAl } from './sekmeOnizlemeOnbellek';
 import { sekmeOnizlemeGuncelle } from './sekmeOnizlemeYakala';
 import { SekmeSagTikMenu, type SekmeSagTikMenuDurum } from './SekmeSagTikMenu';
+import { AnimasyonluKenarlik } from './AnimasyonluKenarlik';
 import type { SekmeSagTikIslem } from './sekmeSagTikYardimci';
 
 interface UstSekmeCubuguProps {
@@ -25,6 +26,7 @@ interface UstSekmeCubuguProps {
   onSekmeAyir?: (sekmeId: string) => void;
   onModulSec?: (modul: AdminModul) => void;
   onSekmeSagTikIslem?: (sekmeId: string, islem: SekmeSagTikIslem) => void;
+  baslatMenuAcik?: boolean;
 }
 
 type GrupOgesi =
@@ -78,6 +80,7 @@ function SekmeButonu({
   hoverOnizleme,
   gorunumModu,
   kareMod,
+  baslatMenuAcik,
   onSekmeSec,
   onSekmeKapat,
   sekmelerUzunluk,
@@ -101,6 +104,7 @@ function SekmeButonu({
   hoverOnizleme: boolean;
   gorunumModu: SekmePanelAyarlari['sekmeGorunumModu'];
   kareMod: boolean;
+  baslatMenuAcik: boolean;
   onSekmeSec: (id: string) => void;
   onSekmeKapat: (id: string) => void;
   sekmelerUzunluk: number;
@@ -122,6 +126,7 @@ function SekmeButonu({
   const isimGoster = gorunumModu === 'isim' || gorunumModu === 'ikon-isim';
   const ikonGoster = gorunumModu === 'ikon' || gorunumModu === 'ikon-isim';
   const tabRef = useRef<HTMLDivElement>(null);
+  const sekmeVurgulu = aktif && !baslatMenuAcik;
 
   function sekmeSecTikla(e: MouseEvent) {
     if (e.button !== 0) return;
@@ -166,8 +171,8 @@ function SekmeButonu({
       className={`ap-sekme-tab group relative shrink-0 cursor-grab active:cursor-grabbing ${
         kareMod
           ? `ap-sekme-kare-tab flex shrink-0 flex-col items-center justify-center rounded-lg border ${
-              aktif
-                ? 'ap-sekme-kare-tab-aktif border-[var(--ap-accent)] bg-[color-mix(in_srgb,var(--ap-accent)_10%,var(--ap-surface))] text-[var(--ap-heading)]'
+              sekmeVurgulu
+                ? 'ap-sekme-kare-tab-aktif border-[var(--ap-border)] bg-[color-mix(in_srgb,var(--ap-accent)_10%,var(--ap-surface))] text-[var(--ap-heading)]'
                 : 'border-[var(--ap-border)] bg-[var(--ap-tab-idle)] text-[var(--ap-text-muted)] hover:bg-[var(--ap-hover)]'
             }`
           : `flex max-w-[200px] items-center rounded-t-md border border-b-0 ${
@@ -188,6 +193,7 @@ function SekmeButonu({
           : { minHeight: 'var(--ap-tab-height, 2rem)', fontSize: 'var(--ap-tab-font-size, 0.75rem)' }
       }
     >
+      {kareMod && sekmeVurgulu && <AnimasyonluKenarlik animasyonAnahtar={sekme.id} />}
       <button
         type="button"
         draggable={false}
@@ -250,6 +256,7 @@ export function UstSekmeCubugu({
   onSekmeAyir,
   onModulSec,
   onSekmeSagTikIslem,
+  baslatMenuAcik = false,
 }: UstSekmeCubuguProps) {
   const [ayarlar, setAyarlar] = useState<SekmePanelAyarlari>(() => disAyarlari ?? sekmeAyarlariOku());
   const [sagTikMenu, setSagTikMenu] = useState<SekmeSagTikMenuDurum | null>(null);
@@ -466,6 +473,7 @@ export function UstSekmeCubugu({
     hoverOnizleme: ayarlar.hoverOnizleme,
     gorunumModu: ayarlar.sekmeGorunumModu,
     kareMod,
+    baslatMenuAcik,
     onSekmeSec,
     onSekmeKapat,
     sekmelerUzunluk: sekmeler.length,
@@ -493,21 +501,22 @@ export function UstSekmeCubugu({
         style={tabCss}
         data-ap-kesif="sekme-cubugu"
       >
-        <div ref={scrollTrackRef} className="ap-sekme-scroll-track">
-          {solOk && (
-            <button
-              type="button"
-              className="ap-sekme-scroll-btn ap-sekme-scroll-sol"
-              onClick={() => kaydir('sol')}
-              aria-label="Sola kaydır"
-            >
-              <svg viewBox="0 0 24 24" className="ap-sekme-scroll-btn-ikon" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-          )}
+        <div ref={scrollTrackRef} className="ap-sekme-scroll-rail">
+          <button
+            type="button"
+            className="ap-sekme-scroll-btn ap-sekme-scroll-btn--sabit ap-sekme-scroll-sol"
+            onClick={() => kaydir('sol')}
+            disabled={!solOk}
+            aria-label="Sola kaydır"
+          >
+            <svg viewBox="0 0 24 24" className="ap-sekme-scroll-btn-ikon" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
 
-          <div ref={scrollRef} className="ap-sekme-scroll">
+          <div className="ap-sekme-scroll-ayrac" aria-hidden />
+
+          <div ref={scrollRef} className="ap-sekme-scroll ap-sekme-scroll--ortada">
             {ogeler.map((oge) => {
               if (oge.tip === 'tek') {
                 return (
@@ -543,18 +552,19 @@ export function UstSekmeCubugu({
             })}
           </div>
 
-          {sagOk && (
-            <button
-              type="button"
-              className="ap-sekme-scroll-btn ap-sekme-scroll-sag"
-              onClick={() => kaydir('sag')}
-              aria-label="Sağa kaydır"
-            >
-              <svg viewBox="0 0 24 24" className="ap-sekme-scroll-btn-ikon" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-          )}
+          <div className="ap-sekme-scroll-ayrac" aria-hidden />
+
+          <button
+            type="button"
+            className="ap-sekme-scroll-btn ap-sekme-scroll-btn--sabit ap-sekme-scroll-sag"
+            onClick={() => kaydir('sag')}
+            disabled={!sagOk}
+            aria-label="Sağa kaydır"
+          >
+            <svg viewBox="0 0 24 24" className="ap-sekme-scroll-btn-ikon" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
         </div>
 
         {aramaCubugu}

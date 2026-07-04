@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { forwardRef, useEffect, useMemo, useState } from 'react';
 import { sekmeAyarlariOku } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
 import { usePanelDil } from '@/baglamlar/PanelDilContext';
 import type { AdminModul } from '@/admin/ortak/tipler/admin';
@@ -8,9 +8,13 @@ import { KATEGORI_IKON, useBaslatMenuDurumu } from './baslatMenuOrtak';
 interface BaslatMenuModernProps {
   onModulSec: (modul: AdminModul) => void;
   onKapat: () => void;
+  kenarlikAnim?: boolean;
 }
 
-export function BaslatMenuModern({ onModulSec, onKapat }: BaslatMenuModernProps) {
+export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps>(function BaslatMenuModern(
+  { onModulSec, onKapat, kenarlikAnim = false },
+  ref
+) {
   const { t } = usePanelDil();
   const { arama, setArama, sonuclar, gorunurModuller, kategoriler } = useBaslatMenuDurumu();
   const [seciliKategori, setSeciliKategori] = useState<string | null>(null);
@@ -59,6 +63,7 @@ export function BaslatMenuModern({ onModulSec, onKapat }: BaslatMenuModernProps)
 
   return (
     <div
+      ref={ref}
       className={[
         'ap-baslat-menu-dock ap-baslat-menu-modern flex flex-col overflow-hidden border border-[var(--ap-border)] border-l-0 shadow-2xl',
         tamEkran
@@ -66,6 +71,7 @@ export function BaslatMenuModern({ onModulSec, onKapat }: BaslatMenuModernProps)
           : 'w-[min(720px,96vw)]',
         `ap-baslat-modern-kutu-${modernAyar.kutuBoyutu}`,
         `ap-baslat-modern-kategori-${modernAyar.kategoriGorunum}`,
+        kenarlikAnim ? 'ap-baslat-menu-dock--kenarlik-anim' : '',
       ].join(' ')}
     >
       <div className="ap-baslat-modern-ust">
@@ -152,7 +158,7 @@ export function BaslatMenuModern({ onModulSec, onKapat }: BaslatMenuModernProps)
       </div>
     </div>
   );
-}
+});
 
 function ModulKutuGrid({
   moduller,

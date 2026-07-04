@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/baglamlar/AuthContext';
 import { useSistemKesifOptional } from '@/baglamlar/SistemKesifContext';
 import { AdminProfilModal } from '@/admin/ortak/AdminProfilModal';
@@ -46,6 +46,7 @@ export function AdminHeader({
   const kesif = useSistemKesifOptional();
   const [menuAcikIc, setMenuAcikIc] = useState(false);
   const [profilAcik, setProfilAcik] = useState(false);
+  const baslatBtnRef = useRef<HTMLButtonElement>(null);
 
   const menuAcik = disBaslatMenuAcik ?? menuAcikIc;
   const menuAcikDegistir = onBaslatMenuAcikDegistir ?? setMenuAcikIc;
@@ -73,6 +74,7 @@ export function AdminHeader({
     onModulSec,
     onSekmeSagTikIslem,
     sekmeAyarlari,
+    baslatMenuAcik: menuAcik,
   };
 
   return (
@@ -82,11 +84,12 @@ export function AdminHeader({
         style={headerStil}
       >
         <button
+          ref={baslatBtnRef}
           type="button"
           onClick={() => menuAcikDegistir(!menuAcik)}
           className={
             kareMod
-              ? `ap-baslat-menu-btn ap-baslat-menu-btn--kare shrink-0 ${menuAcik ? 'ap-baslat-menu-btn--kare-aktif' : ''}`
+              ? `ap-baslat-menu-btn ap-baslat-menu-btn--kare relative shrink-0 ${menuAcik ? 'ap-baslat-menu-btn--kare-aktif ap-baslat-menu-btn--kenarlik-aktif' : ''}`
               : 'flex w-14 shrink-0 items-center justify-center border-r border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
           }
           title="Başlat menüsü"
@@ -103,7 +106,7 @@ export function AdminHeader({
 
         <UstSekmeCubugu {...sekmeCubuguProps} />
 
-        <div className={`ml-auto flex shrink-0 items-center gap-3 self-stretch border-l border-[var(--ap-border)] px-4 ${kareMod ? 'ap-header-sag' : ''}`}>
+        <div className={`ml-auto flex shrink-0 items-center gap-2 self-stretch border-l border-[var(--ap-border)] ${kareMod ? 'ap-header-sag px-2' : 'px-4'}`}>
           <button
             type="button"
             onClick={() => setProfilAcik(true)}
@@ -127,7 +130,13 @@ export function AdminHeader({
 
       <AdminProfilModal acik={profilAcik} onKapat={() => setProfilAcik(false)} />
 
-      <BaslatMenu acik={menuAcik} onKapat={() => menuAcikDegistir(false)} onModulSec={onModulSec} />
+      <BaslatMenu
+        acik={menuAcik}
+        onKapat={() => menuAcikDegistir(false)}
+        onModulSec={onModulSec}
+        baslatButonRef={baslatBtnRef}
+        kareMod={kareMod}
+      />
     </>
   );
 }
