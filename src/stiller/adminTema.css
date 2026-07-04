@@ -94,44 +94,95 @@ html:has(.admin-panel[data-tema='acik']) body {
 
 /* Alt aksiyon cubugu butonlari */
 .ap-aksiyon-btn {
-  border: 1px solid transparent;
-  color: var(--ap-text);
-}
-
-.ap-aksiyon-aktif {
-  background: var(--ap-surface-2);
-  border-color: var(--ap-border);
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 700;
   color: var(--ap-heading);
+  cursor: pointer;
+  transition: opacity 0.15s;
 }
 
-.ap-aksiyon-aktif:hover {
-  background: var(--ap-hover);
+.ap-aksiyon-btn-metin {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
 }
 
-.ap-aksiyon-birincil {
+.ap-aksiyon-harf {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+}
+
+.ap-aksiyon-harf::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 1px;
   background: var(--ap-accent);
-  border-color: var(--ap-accent);
-  color: #fff;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
 }
 
-.ap-aksiyon-birincil:hover {
-  filter: brightness(1.08);
+.ap-aksiyon-btn:not(:disabled):hover .ap-aksiyon-harf {
+  animation: ap-aksiyon-harf-renk 0.22s ease forwards;
+  animation-delay: calc(var(--harf-i) * 0.055s);
 }
 
-.ap-aksiyon-basari {
-  background: #16a34a !important;
-  border-color: #16a34a !important;
-  color: #fff !important;
-  animation: ap-aksiyon-pulse 0.35s ease;
-  cursor: default;
+.ap-aksiyon-btn:not(:disabled):hover .ap-aksiyon-harf::after {
+  animation: ap-aksiyon-harf-cizgi 0.28s ease forwards;
+  animation-delay: calc(var(--harf-i) * 0.055s);
 }
 
+@keyframes ap-aksiyon-harf-renk {
+  to {
+    color: var(--ap-accent);
+  }
+}
+
+@keyframes ap-aksiyon-harf-cizgi {
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.ap-aksiyon-pasif {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.ap-aksiyon-basari .ap-aksiyon-harf {
+  color: #16a34a;
+}
+
+.ap-aksiyon-basari .ap-aksiyon-harf::after {
+  background: #16a34a;
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.ap-aksiyon-hata .ap-aksiyon-harf {
+  color: #dc2626;
+}
+
+.ap-aksiyon-hata .ap-aksiyon-harf::after {
+  background: #dc2626;
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.ap-aksiyon-basari,
 .ap-aksiyon-hata {
-  background: #dc2626 !important;
-  border-color: #dc2626 !important;
-  color: #fff !important;
-  animation: ap-aksiyon-pulse 0.35s ease;
   cursor: default;
+  animation: ap-aksiyon-pulse 0.35s ease;
 }
 
 @keyframes ap-aksiyon-pulse {

@@ -1,4 +1,5 @@
 import type { AksiyonButonu, AdminModul } from '@/admin/ortak/tipler/admin';
+import { AksiyonCubuguButon } from './AksiyonCubuguButon';
 import { GorevCubuguTray } from './GorevCubuguTray';
 import { CubukModulArama } from './CubukModulArama';
 import { SaatTakvimWidget } from '../alt-panel/SaatTakvimWidget';
@@ -54,25 +55,13 @@ export function AltAksiyonCubugu({
           const etiket = geriBildirim?.mesaj ?? aksiyon.etiket;
 
           return (
-            <button
+            <AksiyonCubuguButon
               key={aksiyon.id}
-              type="button"
-              disabled={!aksiyon.aktif && !geriBildirim}
+              etiket={etiket}
+              aktif={aksiyon.aktif || Boolean(geriBildirim)}
+              geriBildirim={geriBildirim?.tur === 'basari' || geriBildirim?.tur === 'hata' ? geriBildirim.tur : null}
               onClick={() => onAksiyon?.(aksiyon.id)}
-              className={`ap-aksiyon-btn shrink-0 rounded px-4 py-1.5 text-sm font-medium transition ${
-                geriBildirim?.tur === 'basari'
-                  ? 'ap-aksiyon-basari'
-                  : geriBildirim?.tur === 'hata'
-                    ? 'ap-aksiyon-hata'
-                    : !aksiyon.aktif
-                      ? 'ap-aksiyon-pasif cursor-not-allowed opacity-40'
-                      : aksiyon.birincil
-                        ? 'ap-aksiyon-birincil'
-                        : 'ap-aksiyon-aktif'
-              }`}
-            >
-              {etiket}
-            </button>
+            />
           );
         })}
       </div>
