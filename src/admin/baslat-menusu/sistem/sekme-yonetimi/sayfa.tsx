@@ -138,13 +138,7 @@ export function SekmeYonetimiSayfasi() {
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() =>
-                      setAyarlar((a) => ({
-                        ...a,
-                        sekmeYerlesim: m.id,
-                        ...(m.id === 'kare' ? { sekmeAramaGorunum: 'ikon' as const } : {}),
-                      }))
-                    }
+                    onClick={() => setAyarlar((a) => ({ ...a, sekmeYerlesim: m.id }))}
                     className={`rounded-lg border px-3 py-1.5 text-left text-sm ${
                       ayarlar.sekmeYerlesim === m.id
                         ? 'border-blue-500 bg-blue-600/20 text-blue-400'
@@ -217,8 +211,8 @@ export function SekmeYonetimiSayfasi() {
             />
 
             <ToggleSatir
-              etiket="Sekmelerde arama"
-              aciklama="Üst sekme çubuğunda modül arama alanı gösterilir"
+              etiket="Modül arama"
+              aciklama="Alt aksiyon çubuğunda (gece/gündüz düğmesinin yanında) modül arama gösterilir"
               acik={ayarlar.sekmeAramaAktif}
               onDegistir={(sekmeAramaAktif) => setAyarlar((a) => ({ ...a, sekmeAramaAktif }))}
             />
@@ -314,33 +308,6 @@ export function SekmeYonetimiSayfasi() {
                 </div>
               )}
             </div>
-
-            {ayarlar.sekmeAramaAktif && ayarlar.sekmeYerlesim === 'dikdortgen' && (
-              <div>
-                <p className="ap-heading mb-2 text-sm font-medium">Arama görünümü</p>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      { id: 'ikon', ad: 'Sadece ikon (Windows tarzı)' },
-                      { id: 'input', ad: 'Arama kutusu' },
-                    ] as const
-                  ).map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setAyarlar((a) => ({ ...a, sekmeAramaGorunum: m.id }))}
-                      className={`rounded-lg border px-3 py-1.5 text-sm ${
-                        ayarlar.sekmeAramaGorunum === m.id
-                          ? 'border-blue-500 bg-blue-600/20 text-blue-400'
-                          : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
-                      }`}
-                    >
-                      {m.ad}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
 
             <button
               type="button"

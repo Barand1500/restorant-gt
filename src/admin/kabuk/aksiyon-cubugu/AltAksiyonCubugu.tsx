@@ -1,5 +1,6 @@
-import type { AksiyonButonu } from '@/admin/ortak/tipler/admin';
+import type { AksiyonButonu, AdminModul } from '@/admin/ortak/tipler/admin';
 import { GorevCubuguTray } from './GorevCubuguTray';
+import { CubukModulArama } from './CubukModulArama';
 import { SaatTakvimWidget } from '../alt-panel/SaatTakvimWidget';
 import { modulRehberBul } from '@/admin/veri/adminModulRehberleri';
 import { BildirimPaneli, useBildirimSayaci } from '../alt-panel/BildirimPaneli';
@@ -14,6 +15,8 @@ interface AltAksiyonCubuguProps {
   aksiyonlar: AksiyonButonu[];
   onAksiyon?: (id: string) => void;
   onModulAc?: (modulId: string) => void;
+  onModulSec?: (modul: AdminModul) => void;
+  modulAramaAktif?: boolean;
   focusModulId?: string;
   onRehberAc?: () => void;
 }
@@ -24,6 +27,8 @@ export function AltAksiyonCubugu({
   aksiyonlar,
   onAksiyon,
   onModulAc,
+  onModulSec,
+  modulAramaAktif = false,
   focusModulId = 'dashboard',
   onRehberAc,
 }: AltAksiyonCubuguProps) {
@@ -73,6 +78,7 @@ export function AltAksiyonCubugu({
       </div>
 
       <div className="flex shrink-0 items-center gap-2 border-l border-[var(--ap-border)] pl-3">
+        {modulAramaAktif && onModulSec && <CubukModulArama onModulSec={onModulSec} />}
         <button
           type="button"
           onClick={temaDegistir}

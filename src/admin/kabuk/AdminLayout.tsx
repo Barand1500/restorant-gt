@@ -533,6 +533,8 @@ function AdminPanelGovde() {
         aksiyonlar={aksiyonlar}
         onAksiyon={(id) => void aksiyonHandler(id)}
         onModulAc={modulSecHandler}
+        onModulSec={modulAcHandler}
+        modulAramaAktif={sekmeAyarlari.sekmeAramaAktif}
         focusModulId={focusModulId}
         onRehberAc={() => setRehberAcik(true)}
       />

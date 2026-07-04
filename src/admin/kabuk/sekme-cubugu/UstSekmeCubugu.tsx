@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState, useCallback, type DragEvent, type MouseEvent } from 'react';
-import type { AdminModul, AdminSekme } from '@/admin/ortak/tipler/admin';
+import type { AdminSekme } from '@/admin/ortak/tipler/admin';
 import { modulBul } from '@/admin/veri/adminMenuYapisi';
 import {
   sekmeAyarlariOku,
   sekmeTabCssDegiskenleri,
   type SekmePanelAyarlari,
 } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
-import { SekmeCubuguArama } from './SekmeCubuguArama';
 import { SekmeHoverOnizleme } from './SekmeHoverOnizleme';
 import { sekmeOnizlemeAl } from './sekmeOnizlemeOnbellek';
 import { sekmeOnizlemeGuncelle } from './sekmeOnizlemeYakala';
@@ -24,7 +23,6 @@ interface UstSekmeCubuguProps {
   onSekmeBirlestir: (kaynakId: string, hedefId: string) => void;
   sekmeAyarlari?: SekmePanelAyarlari;
   onSekmeAyir?: (sekmeId: string) => void;
-  onModulSec?: (modul: AdminModul) => void;
   onSekmeSagTikIslem?: (sekmeId: string, islem: SekmeSagTikIslem) => void;
   baslatMenuAcik?: boolean;
 }
@@ -264,7 +262,6 @@ export function UstSekmeCubugu({
   onSekmeBirlestir,
   sekmeAyarlari: disAyarlari,
   onSekmeAyir,
-  onModulSec,
   onSekmeSagTikIslem,
   baslatMenuAcik = false,
 }: UstSekmeCubuguProps) {
@@ -509,15 +506,6 @@ export function UstSekmeCubugu({
     onHoverBitir: sekmeHoverBitir,
   };
 
-  const aramaCubugu =
-    ayarlar.sekmeAramaAktif && onModulSec ? (
-      <SekmeCubuguArama
-        gorunum={kareMod ? 'ikon' : ayarlar.sekmeAramaGorunum}
-        onModulSec={onModulSec}
-        kareMod={kareMod}
-      />
-    ) : null;
-
   return (
     <>
       <div
@@ -578,38 +566,17 @@ export function UstSekmeCubugu({
 
           <div className="ap-sekme-scroll-ayrac" aria-hidden />
 
-          {kareMod && aramaCubugu ? (
-            <div className="ap-sekme-sag-sutun ap-sekme-sag-sutun--kare">
-              <button
-                type="button"
-                className="ap-sekme-scroll-btn ap-sekme-scroll-btn--sabit ap-sekme-scroll-sag"
-                onClick={() => kaydir('sag')}
-                disabled={!sagOk}
-                aria-label="Sağa kaydır"
-              >
-                <svg viewBox="0 0 24 24" className="ap-sekme-scroll-btn-ikon" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
-              {aramaCubugu}
-            </div>
-          ) : (
-            <>
-              {aramaCubugu}
-              <div className="ap-sekme-scroll-ayrac" aria-hidden />
-              <button
-                type="button"
-                className="ap-sekme-scroll-btn ap-sekme-scroll-btn--sabit ap-sekme-scroll-sag"
-                onClick={() => kaydir('sag')}
-                disabled={!sagOk}
-                aria-label="Sağa kaydır"
-              >
-                <svg viewBox="0 0 24 24" className="ap-sekme-scroll-btn-ikon" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            className="ap-sekme-scroll-btn ap-sekme-scroll-btn--sabit ap-sekme-scroll-sag"
+            onClick={() => kaydir('sag')}
+            disabled={!sagOk}
+            aria-label="Sağa kaydır"
+          >
+            <svg viewBox="0 0 24 24" className="ap-sekme-scroll-btn-ikon" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
         </div>
       </div>
 

@@ -58,7 +58,7 @@ export function AnimasyonluKenarlik({
     };
 
     guncelle();
-    const raf = requestAnimationFrame(guncelle);
+    const raf = requestAnimationFrame(() => requestAnimationFrame(guncelle));
     const ro = new ResizeObserver(guncelle);
     ro.observe(el);
     window.addEventListener('resize', guncelle);

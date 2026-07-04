@@ -71,7 +71,6 @@ export function AdminHeader({
     onSekmeTasi,
     onSekmeBirlestir,
     onSekmeAyir,
-    onModulSec,
     onSekmeSagTikIslem,
     sekmeAyarlari,
     baslatMenuAcik: menuAcik,
