@@ -35,7 +35,7 @@ export function BaslatMenu({ acik, onKapat, onModulSec, baslatButonRef, kareMod 
     const guncelle = () => {
       const btn = baslatButonRef.current?.getBoundingClientRect();
       if (!btn) return;
-      setDockStil({ left: btn.left, top: btn.bottom });
+      setDockStil({ left: btn.left, top: btn.bottom - 1 });
     };
 
     guncelle();

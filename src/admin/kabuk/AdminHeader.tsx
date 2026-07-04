@@ -80,7 +80,7 @@ export function AdminHeader({
   return (
     <>
       <header
-        className={`ap-header flex shrink-0 border-b ${kareMod ? 'ap-header--sekme-kare items-end' : 'h-12 items-stretch'}`}
+        className={`ap-header flex shrink-0 border-b ${kareMod ? 'ap-header--sekme-kare items-end' : 'h-12 items-stretch'}${menuAcik ? ' ap-header--baslat-acik' : ''}`}
         style={headerStil}
       >
         <button

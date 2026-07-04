@@ -707,6 +707,11 @@ html:has(.admin-panel[data-tema='acik']) body {
 
 .ap-baslat-menu-dock--kenarlik-anim {
   border-color: transparent !important;
+  border-top: none !important;
+}
+
+.ap-header--baslat-acik {
+  border-bottom-color: transparent;
 }
 
 /* Kare sekme yerleşimi — üst çubukta yatay kare sekmeler */
@@ -751,7 +756,10 @@ html:has(.admin-panel[data-tema='acik']) body {
 
 .ap-baslat-menu-btn--kare.ap-baslat-menu-btn--kenarlik-aktif,
 .ap-baslat-menu-btn--dikdortgen.ap-baslat-menu-btn--kenarlik-aktif {
+  border-bottom: none !important;
   border-color: transparent;
+  background: var(--ap-surface);
+  z-index: 56;
 }
 
 .ap-baslat-menu-btn--dikdortgen {
