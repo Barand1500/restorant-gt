@@ -1,6 +1,7 @@
 export type SekmeYukseklik = 'kucuk' | 'orta' | 'buyuk';
 export type VarsayilanAcilis = 'tek-sekme' | 'yeni-sekme';
 export type SekmeGorunumModu = 'isim' | 'ikon' | 'ikon-isim';
+export type SekmeYerlesim = 'dikdortgen' | 'kare';
 
 export type SekmeAramaGorunum = 'ikon' | 'input';
 export type BaslatMenuTasarim = 'klasik' | 'modern';
@@ -14,6 +15,7 @@ export interface SekmePanelAyarlari {
   yanYanaAcilabilir: boolean;
   surukleAyirPencere: boolean;
   sekmeGorunumModu: SekmeGorunumModu;
+  sekmeYerlesim: SekmeYerlesim;
   sekmeAramaAktif: boolean;
   sekmeAramaGorunum: SekmeAramaGorunum;
   baslatMenuTasarim: BaslatMenuTasarim;
@@ -28,6 +30,7 @@ export const VARSAYILAN_SEKME_AYARLARI: SekmePanelAyarlari = {
   yanYanaAcilabilir: true,
   surukleAyirPencere: true,
   sekmeGorunumModu: 'ikon-isim',
+  sekmeYerlesim: 'dikdortgen',
   sekmeAramaAktif: false,
   sekmeAramaGorunum: 'ikon',
   baslatMenuTasarim: 'klasik',
@@ -112,8 +115,10 @@ export function sekmeAyarlariLogOzeti(ayarlar: SekmePanelAyarlari): string {
     ayarlar.varsayilanAcilis === 'yeni-sekme'
       ? 'her seferinde yeni sekme aç'
       : 'aynı modülde mevcut sekmeyi kullan';
+  const yerlesim = ayarlar.sekmeYerlesim === 'kare' ? 'kare (dikey)' : 'dikdörtgen (üst çubuk)';
   const parcalar = [
     `görünüm: ${gorunum[ayarlar.sekmeGorunumModu]}`,
+    `yerleşim: ${yerlesim}`,
     `boyut: ${boyut[ayarlar.sekmeYukseklik]}`,
     `varsayılan açılış: ${acilis}`,
     ayarlar.yanYanaAcilabilir ? 'yan yana sekme açık' : 'yan yana sekme kapalı',

@@ -8,6 +8,7 @@ import { AdminUyariBildirimProvider } from '@/baglamlar/AdminUyariBildirimContex
 import { AdminTemaProvider, useAdminTema } from '@/baglamlar/AdminTemaContext';
 import { ModulKatalogProvider } from '@/baglamlar/ModulKatalogContext';
 import { AdminHeader } from './AdminHeader';
+import { UstSekmeCubugu } from './sekme-cubugu/UstSekmeCubugu';
 import { AltAksiyonCubugu } from './aksiyon-cubugu/AltAksiyonCubugu';
 import { modulBul, modulYolundanBul } from '@/admin/veri/adminMenuYapisi';
 import { AdminModulIcerik } from './AdminModulIcerik';
@@ -64,6 +65,7 @@ function AdminPanelGovde() {
   const navigate = useNavigate();
   const aksiyonlar = useAksiyonCubugu(focusModulId);
   const [sekmeAyarlari, setSekmeAyarlari] = useState(sekmeAyarlariOku);
+  const [baslatMenuAcik, setBaslatMenuAcik] = useState(false);
   const [ayriPencereler, setAyriPencereler] = useState<AyriPencere[]>([]);
   const [rehberAcik, setRehberAcik] = useState(false);
   const [sekmeKapatOnay, setSekmeKapatOnay] = useState<{
@@ -89,6 +91,7 @@ function AdminPanelGovde() {
   }, []);
 
   const aktifSekme = sekmeler.find((s) => s.id === aktifSekmeId);
+  const sekmeKareModu = sekmeAyarlari.sekmeYerlesim === 'kare';
   const splitSekmeler = useMemo(
     () => splitSekmeleriHesapla(sekmeler, aktifSekme, sekmeAyarlari.yanYanaAcilabilir),
     [sekmeler, aktifSekme, sekmeAyarlari.yanYanaAcilabilir]
@@ -476,7 +479,29 @@ function AdminPanelGovde() {
         onModulSec={modulAcHandler}
         onSekmeAyir={sekmeAyarlari.surukleAyirPencere ? sekmeAyir : undefined}
         onSekmeSagTikIslem={sekmeSagTikIslemHandler}
+        sekmeYerlesim={sekmeAyarlari.sekmeYerlesim}
+        baslatMenuAcik={baslatMenuAcik}
+        onBaslatMenuAcikDegistir={setBaslatMenuAcik}
       />
+
+      <div className={`ap-govde-alan flex min-h-0 flex-1 overflow-hidden ${sekmeKareModu ? 'ap-govde-alan--sekme-kare' : ''}`}>
+        {sekmeKareModu && !baslatMenuAcik && (
+          <aside className="ap-sekme-dikey-rail">
+            <UstSekmeCubugu
+              sekmeler={sekmeler}
+              aktifSekmeId={aktifSekmeId}
+              kapananGecmisSayisi={kapananGecmisSayisi}
+              onSekmeSec={sekmeSecHandler}
+              onSekmeKapat={sekmeKapatHandler}
+              onSekmeTasi={sekmeTasi}
+              onSekmeBirlestir={sekmeBirlestir}
+              onSekmeAyir={sekmeAyarlari.surukleAyirPencere ? sekmeAyir : undefined}
+              onModulSec={modulAcHandler}
+              onSekmeSagTikIslem={sekmeSagTikIslemHandler}
+              sekmeAyarlari={sekmeAyarlari}
+            />
+          </aside>
+        )}
 
       <main className="ap-scroll flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-[var(--ap-bg)]">
         {splitSekmeler ? (
@@ -493,6 +518,7 @@ function AdminPanelGovde() {
         )}
         <Outlet context={{ aktifModul }} />
       </main>
+      </div>
 
       {ayriPencereler.map((pencere) => (
         <div key={pencere.sekmeId} className="ap-ayri-pencere">

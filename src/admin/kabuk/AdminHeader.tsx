@@ -7,6 +7,7 @@ import { BaslatMenu } from './baslat-menusu/BaslatMenu';
 import { UstSekmeCubugu } from './sekme-cubugu/UstSekmeCubugu';
 import type { AdminModul, AdminSekme } from '@/admin/ortak/tipler/admin';
 import type { SekmeSagTikIslem } from '@/admin/kabuk/sekme-cubugu/sekmeSagTikYardimci';
+import type { SekmeYerlesim } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
 
 interface AdminHeaderProps {
   sekmeler: AdminSekme[];
@@ -19,6 +20,9 @@ interface AdminHeaderProps {
   onModulSec: (modul: AdminModul) => void;
   onSekmeAyir?: (sekmeId: string) => void;
   onSekmeSagTikIslem?: (sekmeId: string, islem: SekmeSagTikIslem) => void;
+  sekmeYerlesim?: SekmeYerlesim;
+  baslatMenuAcik?: boolean;
+  onBaslatMenuAcikDegistir?: (acik: boolean) => void;
 }
 
 export function AdminHeader({
@@ -32,28 +36,48 @@ export function AdminHeader({
   onModulSec,
   onSekmeAyir,
   onSekmeSagTikIslem,
+  sekmeYerlesim = 'dikdortgen',
+  baslatMenuAcik: disBaslatMenuAcik,
+  onBaslatMenuAcikDegistir,
 }: AdminHeaderProps) {
   const { kullanici } = useAuth();
   const { temaDegistir, koyuMu } = useAdminTema();
   const kesif = useSistemKesifOptional();
-  const [menuAcik, setMenuAcik] = useState(false);
+  const [menuAcikIc, setMenuAcikIc] = useState(false);
   const [profilAcik, setProfilAcik] = useState(false);
+
+  const menuAcik = disBaslatMenuAcik ?? menuAcikIc;
+  const menuAcikDegistir = onBaslatMenuAcikDegistir ?? setMenuAcikIc;
+  const ustCubuktaSekme = sekmeYerlesim !== 'kare';
 
   useEffect(() => {
     kesif?.baslatMenuKaydet(
-      () => setMenuAcik(true),
-      () => setMenuAcik(false)
+      () => menuAcikDegistir(true),
+      () => menuAcikDegistir(false)
     );
-  }, [kesif]);
+  }, [kesif, menuAcikDegistir]);
 
   const basHarf = kullanici?.ad?.charAt(0).toUpperCase() ?? '?';
 
+  const sekmeCubuguProps = {
+    sekmeler,
+    aktifSekmeId,
+    kapananGecmisSayisi,
+    onSekmeSec,
+    onSekmeKapat,
+    onSekmeTasi,
+    onSekmeBirlestir,
+    onSekmeAyir,
+    onModulSec,
+    onSekmeSagTikIslem,
+  };
+
   return (
     <>
-      <header className="ap-header flex h-12 shrink-0 items-stretch border-b">
+      <header className={`ap-header flex h-12 shrink-0 items-stretch border-b ${!ustCubuktaSekme ? 'ap-header--sekme-kare' : ''}`}>
         <button
           type="button"
-          onClick={() => setMenuAcik((a) => !a)}
+          onClick={() => menuAcikDegistir(!menuAcik)}
           className="flex w-14 items-center justify-center border-r border-[var(--ap-border)] hover:bg-[var(--ap-hover)]"
           title="Başlat menüsü"
           data-ap-kesif="baslat-menu"
@@ -66,20 +90,9 @@ export function AdminHeader({
           </svg>
         </button>
 
-        <UstSekmeCubugu
-          sekmeler={sekmeler}
-          aktifSekmeId={aktifSekmeId}
-          kapananGecmisSayisi={kapananGecmisSayisi}
-          onSekmeSec={onSekmeSec}
-          onSekmeKapat={onSekmeKapat}
-          onSekmeTasi={onSekmeTasi}
-          onSekmeBirlestir={onSekmeBirlestir}
-          onSekmeAyir={onSekmeAyir}
-          onModulSec={onModulSec}
-          onSekmeSagTikIslem={onSekmeSagTikIslem}
-        />
+        {ustCubuktaSekme && <UstSekmeCubugu {...sekmeCubuguProps} />}
 
-        <div className="flex items-center gap-3 border-l border-[var(--ap-border)] px-4">
+        <div className="ml-auto flex items-center gap-3 border-l border-[var(--ap-border)] px-4">
           <button
             type="button"
             onClick={temaDegistir}
@@ -119,11 +132,9 @@ export function AdminHeader({
 
       <AdminProfilModal acik={profilAcik} onKapat={() => setProfilAcik(false)} />
 
-      <BaslatMenu
-        acik={menuAcik}
-        onKapat={() => setMenuAcik(false)}
-        onModulSec={onModulSec}
-      />
+      <BaslatMenu acik={menuAcik} onKapat={() => menuAcikDegistir(false)} onModulSec={onModulSec} />
     </>
   );
 }
+
+export type { AdminHeaderProps };

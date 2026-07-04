@@ -589,6 +589,135 @@ html:has(.admin-panel[data-tema='acik']) body {
   padding-right: 1.75rem;
 }
 
+/* Dikey (kare) sekme yerlesimi */
+.ap-govde-alan--sekme-kare {
+  background: var(--ap-bg);
+}
+
+.ap-sekme-dikey-rail {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: var(--ap-sekme-kare-genislik, 5.5rem);
+  min-height: 0;
+  border-right: 1px solid var(--ap-border);
+  background: var(--ap-header-bg);
+}
+
+.ap-sekme-dikey-rail .ap-sekme-scroll-wrap {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.ap-sekme-scroll-wrap--dikey {
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
+}
+
+.ap-sekme-scroll-track--dikey {
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
+}
+
+.ap-sekme-scroll--dikey {
+  flex-direction: column;
+  align-items: stretch;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.35rem 0.4rem;
+  gap: 0.35rem;
+}
+
+.ap-sekme-scroll-wrap--dikey .ap-sekme-scroll-ust {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, 0) rotate(90deg);
+}
+
+.ap-sekme-scroll-wrap--dikey .ap-sekme-scroll-alt {
+  top: auto;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 0) rotate(90deg);
+}
+
+.ap-sekme-scroll-wrap--dikey:has(.ap-sekme-scroll-ust) .ap-sekme-scroll--dikey {
+  padding-top: 2rem;
+}
+
+.ap-sekme-scroll-wrap--dikey:has(.ap-sekme-scroll-alt) .ap-sekme-scroll--dikey {
+  padding-bottom: 2rem;
+}
+
+.ap-sekme-scroll-wrap--dikey .ap-sekme-drop-once {
+  box-shadow: inset 0 3px 0 var(--ap-accent);
+}
+
+.ap-sekme-scroll-wrap--dikey .ap-sekme-drop-sonra {
+  box-shadow: inset 0 -3px 0 var(--ap-accent);
+}
+
+.ap-sekme-scroll-wrap--dikey .ap-sekme-drop-grup {
+  box-shadow: inset 3px 0 0 var(--ap-accent);
+}
+
+.ap-sekme-kare-tab {
+  min-height: var(--ap-sekme-kare-genislik, 5.5rem);
+  aspect-ratio: 1;
+  max-width: none;
+}
+
+.ap-sekme-kare-tab-sec {
+  position: relative;
+}
+
+.ap-sekme-kare-tab-kapat {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ap-text-muted);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.12s, color 0.12s;
+}
+
+.ap-sekme-kare-tab-kapat:hover {
+  opacity: 1;
+  color: var(--ap-heading);
+}
+
+.ap-sekme-kare-tab-aktif {
+  box-shadow: inset 3px 0 0 var(--ap-accent);
+}
+
+.ap-header--sekme-kare .ml-auto {
+  margin-left: auto;
+}
+
+.ap-sekme-onizleme-alan--dikey {
+  display: flex;
+  height: 22rem;
+  padding: 0.5rem 0 0.5rem 0.5rem;
+}
+
+.ap-sekme-onizleme-alan--dikey .ap-sekme-scroll-wrap--dikey {
+  width: var(--ap-sekme-kare-genislik, 5.5rem);
+  flex: none;
+  height: 100%;
+}
+
 .ap-sekme-onizleme-alan {
   min-height: 3rem;
   overflow: visible;
