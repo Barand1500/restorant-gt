@@ -1,110 +1,139 @@
-import { useRef, useState } from 'react';
-import {
-  hexRenkGecerli,
-  KENARLIK_RENK_SECENEKLERI,
-  kenarlikAyariNormalize,
-  kenarlikRenkYayinla,
-  type KenarlikRenkAyari,
-} from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
-
-interface KenarlikRenkSeciciProps {
-  kenarlikRenk: string;
-  kenarlikNeon: boolean;
-  onChange: (ayar: KenarlikRenkAyari) => void;
-}
-
-export function KenarlikRenkSecici({ kenarlikRenk, kenarlikNeon, onChange }: KenarlikRenkSeciciProps) {
-  const ozelMi = kenarlikRenk !== 'mavi' && kenarlikRenk !== 'turuncu';
-  const [ozelHex, setOzelHex] = useState(() => (ozelMi && hexRenkGecerli(kenarlikRenk) ? kenarlikRenk : '#FF6000'));
-  const renkInputRef = useRef<HTMLInputElement>(null);
-
-  const uygula = (parca: Partial<KenarlikRenkAyari>) => {
-    const ayar = kenarlikAyariNormalize({ renk: kenarlikRenk, neon: kenarlikNeon, ...parca });
-    onChange(ayar);
-    kenarlikRenkYayinla(ayar);
-  };
-
-  const hexUygula = () => {
-    const v = ozelHex.startsWith('#') ? ozelHex : `#${ozelHex}`;
-    if (hexRenkGecerli(v)) uygula({ renk: v });
-  };
-
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {KENARLIK_RENK_SECENEKLERI.map((secenek) => {
-        const secili = kenarlikRenk === secenek.id;
-        return (
-          <button
-            key={secenek.id}
-            type="button"
-            onClick={() => uygula({ renk: secenek.id })}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition ${
-              secili
-                ? 'border-[var(--ap-accent)] bg-[color-mix(in_srgb,var(--ap-accent)_12%,var(--ap-surface))] text-[var(--ap-accent)]'
-                : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
-            }`}
-          >
-            <span
-              className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-black/10"
-              style={{ backgroundColor: secenek.renk }}
-              aria-hidden
-            />
-            {secenek.ad}
-          </button>
-        );
-      })}
-
-      <button
-        type="button"
-        onClick={() => renkInputRef.current?.click()}
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--ap-border)] hover:bg-[var(--ap-hover)]"
-        title="Renk seç"
-        aria-label="Renk seçici"
-      >
-        <span
-          className="h-5 w-5 rounded border border-black/10"
-          style={{ backgroundColor: ozelMi && hexRenkGecerli(kenarlikRenk) ? kenarlikRenk : ozelHex }}
-          aria-hidden
-        />
-        <input
-          ref={renkInputRef}
-          type="color"
-          tabIndex={-1}
-          className="sr-only"
-          value={hexRenkGecerli(ozelHex) ? ozelHex : '#3b82f6'}
-          onChange={(e) => {
-            setOzelHex(e.target.value);
-            uygula({ renk: e.target.value });
-          }}
-        />
-      </button>
-
-      <input
-        type="text"
-        value={ozelMi ? kenarlikRenk : ozelHex}
-        onChange={(e) => {
-          const v = e.target.value.trim();
-          setOzelHex(v.startsWith('#') ? v : `#${v}`);
-        }}
-        onBlur={hexUygula}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') hexUygula();
-        }}
-        placeholder="#FF6000"
-        className="h-9 w-[5.75rem] shrink-0 rounded-lg border border-[var(--ap-border)] bg-[var(--ap-input-bg)] px-2 text-xs uppercase"
-        aria-label="HEX renk kodu"
-      />
-
-      <label className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--ap-border)] px-2.5 text-xs font-medium hover:bg-[var(--ap-hover)]">
-        <input
-          type="checkbox"
-          checked={kenarlikNeon}
-          onChange={(e) => uygula({ neon: e.target.checked })}
-          className="h-3.5 w-3.5 rounded border-[var(--ap-border)] accent-[var(--ap-accent)]"
-        />
-        Neon
-      </label>
-    </div>
-  );
-}
-
+import { useRef, useState } from 'react';
+import {
+  hexRenkGecerli,
+  KENARLIK_RENK_SECENEKLERI,
+  kenarlikAyariNormalize,
+  kenarlikRenkYayinla,
+  type KenarlikRenkAyari,
+} from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
+import { OzelRenkPaneli } from './OzelRenkPaneli';
+
+interface KenarlikRenkSeciciProps {
+  kenarlikRenk: string;
+  kenarlikNeon: boolean;
+  onChange: (ayar: KenarlikRenkAyari) => void;
+}
+
+function RenkNoktasi({
+  secili,
+  renk,
+  etiket,
+  onClick,
+}: {
+  secili: boolean;
+  renk: string;
+  etiket: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={secili}
+      aria-label={etiket}
+      title={etiket}
+      onClick={onClick}
+      className={`h-9 w-9 shrink-0 rounded-full transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ap-accent)] ${
+        secili ? 'ring-2 ring-[var(--ap-accent)] ring-offset-2 ring-offset-[var(--ap-surface)]' : ''
+      }`}
+      style={{ backgroundColor: renk }}
+    />
+  );
+}
+
+export function KenarlikRenkSecici({ kenarlikRenk, kenarlikNeon, onChange }: KenarlikRenkSeciciProps) {
+  const ozelMi = kenarlikRenk !== 'mavi' && kenarlikRenk !== 'turuncu';
+  const [ozelHex, setOzelHex] = useState(() =>
+    ozelMi && hexRenkGecerli(kenarlikRenk) ? kenarlikRenk : '#FF6000'
+  );
+  const [panelAcik, setPanelAcik] = useState(false);
+  const ozelBtnRef = useRef<HTMLButtonElement>(null);
+
+  const uygula = (parca: Partial<KenarlikRenkAyari>) => {
+    const ayar = kenarlikAyariNormalize({ renk: kenarlikRenk, neon: kenarlikNeon, ...parca });
+    onChange(ayar);
+    kenarlikRenkYayinla(ayar);
+  };
+
+  const ozelRenk = ozelMi && hexRenkGecerli(kenarlikRenk) ? kenarlikRenk : ozelHex;
+
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <div className="relative flex items-center gap-2.5" role="radiogroup" aria-label="Kenarlık rengi">
+        {KENARLIK_RENK_SECENEKLERI.map((secenek) => (
+          <RenkNoktasi
+            key={secenek.id}
+            secili={kenarlikRenk === secenek.id}
+            renk={secenek.renk}
+            etiket={secenek.ad}
+            onClick={() => {
+              setPanelAcik(false);
+              uygula({ renk: secenek.id });
+            }}
+          />
+        ))}
+
+        <button
+          ref={ozelBtnRef}
+          type="button"
+          role="radio"
+          aria-checked={ozelMi || panelAcik}
+          aria-expanded={panelAcik}
+          aria-label="Özel renk"
+          title="Özel renk seç"
+          onClick={() => setPanelAcik((v) => !v)}
+          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ap-accent)] ${
+            ozelMi || panelAcik
+              ? 'ring-2 ring-[var(--ap-accent)] ring-offset-2 ring-offset-[var(--ap-surface)]'
+              : ''
+          }`}
+          style={
+            ozelMi || panelAcik
+              ? { backgroundColor: ozelRenk }
+              : {
+                  background:
+                    'conic-gradient(from 180deg, #ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444)',
+                }
+          }
+        >
+          {!ozelMi && !panelAcik && (
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ap-surface)] text-[10px] font-bold text-[var(--ap-text-muted)]">
+              +
+            </span>
+          )}
+        </button>
+
+        <OzelRenkPaneli
+          acik={panelAcik}
+          onKapat={() => setPanelAcik(false)}
+          renk={ozelRenk}
+          capRef={ozelBtnRef}
+          onRenkChange={(hex) => {
+            setOzelHex(hex);
+            uygula({ renk: hex });
+          }}
+        />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={kenarlikNeon}
+          aria-label="Neon efekt"
+          onClick={() => uygula({ neon: !kenarlikNeon })}
+          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+            kenarlikNeon ? 'bg-[var(--ap-accent)]' : 'bg-[var(--ap-border)]'
+          }`}
+        >
+          <span
+            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+              kenarlikNeon ? 'translate-x-[18px]' : 'translate-x-0.5'
+            }`}
+          />
+        </button>
+        <span className="text-xs text-[var(--ap-text-muted)]">Neon</span>
+      </div>
+    </div>
+  );
+}

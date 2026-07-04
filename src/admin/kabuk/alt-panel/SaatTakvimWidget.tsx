@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimasyonluKenarlik } from '@/admin/kabuk/sekme-cubugu/AnimasyonluKenarlik';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAksiyonCubuguPanelSync } from '@/admin/kabuk/aksiyon-cubugu/AksiyonCubuguPanelContext';
 import {
   tarihAnahtari,
   tarihEtiketi,
@@ -34,9 +34,9 @@ export function SaatTakvimWidget() {
   });
   const [notlar, setNotlar] = useState<Record<string, TakvimNotu>>(() => takvimNotlariOku());
   const [notModu, setNotModu] = useState<NotModu | null>(null);
-  const [kenarlikKey, setKenarlikKey] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  useAksiyonCubuguPanelSync(acik, panelRef);
   const tekTikTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -54,18 +54,6 @@ export function SaatTakvimWidget() {
     }
     document.addEventListener('mousedown', disariTikla);
     return () => document.removeEventListener('mousedown', disariTikla);
-  }, [acik]);
-
-  useLayoutEffect(() => {
-    if (!acik) return;
-    let iptal = false;
-    const tetikle = () => {
-      if (!iptal) setKenarlikKey((k) => k + 1);
-    };
-    requestAnimationFrame(() => requestAnimationFrame(tetikle));
-    return () => {
-      iptal = true;
-    };
   }, [acik]);
 
   const saat = new Intl.DateTimeFormat('tr-TR', {
@@ -89,7 +77,6 @@ export function SaatTakvimWidget() {
       return { yil: d.getFullYear(), ay: d.getMonth() };
     });
     setNotModu(null);
-    setKenarlikKey((k) => k + 1);
   }, []);
 
   const panelAcKapat = () => {
@@ -161,7 +148,6 @@ export function SaatTakvimWidget() {
 
       {acik && (
         <div ref={panelRef} className="ap-takvim-panel ap-takvim-panel--kenarlik-anim">
-          <AnimasyonluKenarlik animasyonAnahtar={kenarlikKey} kapsayiciRef={panelRef} ustYaricap={10} />
 
           <div className="ap-takvim-ust">
             <button type="button" className="ap-takvim-nav" onClick={() => ayDegistir(-1)} aria-label="Önceki ay">

@@ -111,10 +111,8 @@ export function SekmeYonetimiSayfasi() {
                     key={m.id}
                     type="button"
                     onClick={() => setAyarlar((a) => ({ ...a, sekmeGorunumModu: m.id }))}
-                    className={`rounded-lg border px-3 py-1.5 text-sm ${
-                      ayarlar.sekmeGorunumModu === m.id
-                        ? 'border-blue-500 bg-blue-600/20 text-blue-400'
-                        : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                    className={`rounded-lg border border-[var(--ap-border)] px-3 py-1.5 text-sm hover:bg-[var(--ap-hover)] ${
+                      ayarlar.sekmeGorunumModu === m.id ? 'ap-secenek-btn--aktif' : ''
                     }`}
                   >
                     {m.ad}
@@ -139,10 +137,8 @@ export function SekmeYonetimiSayfasi() {
                     key={m.id}
                     type="button"
                     onClick={() => setAyarlar((a) => ({ ...a, sekmeYerlesim: m.id }))}
-                    className={`rounded-lg border px-3 py-1.5 text-left text-sm ${
-                      ayarlar.sekmeYerlesim === m.id
-                        ? 'border-blue-500 bg-blue-600/20 text-blue-400'
-                        : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                    className={`rounded-lg border border-[var(--ap-border)] px-3 py-1.5 text-left text-sm hover:bg-[var(--ap-hover)] ${
+                      ayarlar.sekmeYerlesim === m.id ? 'ap-secenek-btn--aktif' : ''
                     }`}
                   >
                     <span className="block font-medium">{m.ad}</span>
@@ -177,10 +173,8 @@ export function SekmeYonetimiSayfasi() {
                     key={b}
                     type="button"
                     onClick={() => setAyarlar((a) => ({ ...a, sekmeYukseklik: b }))}
-                    className={`rounded-lg border px-3 py-1.5 text-sm capitalize ${
-                      ayarlar.sekmeYukseklik === b
-                        ? 'border-blue-500 bg-blue-600/20 text-blue-400'
-                        : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                    className={`rounded-lg border border-[var(--ap-border)] px-3 py-1.5 text-sm capitalize hover:bg-[var(--ap-hover)] ${
+                      ayarlar.sekmeYukseklik === b ? 'ap-secenek-btn--aktif' : ''
                     }`}
                   >
                     {b === 'kucuk' ? 'Küçük' : b === 'buyuk' ? 'Büyük' : 'Orta'}
@@ -233,10 +227,8 @@ export function SekmeYonetimiSayfasi() {
                     key={t.id}
                     type="button"
                     onClick={() => setAyarlar((a) => ({ ...a, baslatMenuTasarim: t.id }))}
-                    className={`ap-baslat-tasarim-secim rounded-lg border p-3 text-left transition ${
-                      ayarlar.baslatMenuTasarim === t.id
-                        ? 'border-blue-500 bg-blue-600/15 ring-1 ring-blue-500/40'
-                        : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                    className={`ap-baslat-tasarim-secim rounded-lg border border-[var(--ap-border)] p-3 text-left transition hover:bg-[var(--ap-hover)] ${
+                      ayarlar.baslatMenuTasarim === t.id ? 'ap-secenek-btn-kart--aktif' : ''
                     }`}
                   >
                     <div
@@ -265,10 +257,8 @@ export function SekmeYonetimiSayfasi() {
                           key={m.id}
                           type="button"
                           onClick={() => setAyarlar((a) => ({ ...a, baslatMenuKategoriGorunum: m.id }))}
-                          className={`rounded-lg border px-3 py-1.5 text-sm ${
-                            ayarlar.baslatMenuKategoriGorunum === m.id
-                              ? 'border-blue-500 bg-blue-600/20 text-blue-400'
-                              : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                          className={`rounded-lg border border-[var(--ap-border)] px-3 py-1.5 text-sm hover:bg-[var(--ap-hover)] ${
+                            ayarlar.baslatMenuKategoriGorunum === m.id ? 'ap-secenek-btn--aktif' : ''
                           }`}
                         >
                           {m.ad}
@@ -294,10 +284,8 @@ export function SekmeYonetimiSayfasi() {
                           key={m.id}
                           type="button"
                           onClick={() => setAyarlar((a) => ({ ...a, baslatMenuKutuBoyutu: m.id }))}
-                          className={`rounded-lg border px-3 py-1.5 text-sm ${
-                            ayarlar.baslatMenuKutuBoyutu === m.id
-                              ? 'border-blue-500 bg-blue-600/20 text-blue-400'
-                              : 'border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
+                          className={`rounded-lg border border-[var(--ap-border)] px-3 py-1.5 text-sm hover:bg-[var(--ap-hover)] ${
+                            ayarlar.baslatMenuKutuBoyutu === m.id ? 'ap-secenek-btn--aktif' : ''
                           }`}
                         >
                           {m.ad}
@@ -312,7 +300,7 @@ export function SekmeYonetimiSayfasi() {
             <button
               type="button"
               onClick={() => setAyarlar({ ...VARSAYILAN_SEKME_AYARLARI })}
-              className="text-xs text-blue-400 hover:underline"
+              className="ap-secenek-link"
             >
               Varsayılana sıfırla
             </button>
