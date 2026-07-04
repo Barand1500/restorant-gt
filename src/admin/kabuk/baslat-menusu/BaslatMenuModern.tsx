@@ -3,9 +3,11 @@ import { sekmeAyarlariOku } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/ya
 import { usePanelDil } from '@/baglamlar/PanelDilContext';
 import type { AdminModul } from '@/admin/ortak/tipler/admin';
 import { BaslatMenuArama } from './BaslatMenuArama';
-import { KATEGORI_IKON, useBaslatMenuDurumu } from './baslatMenuOrtak';
+import { KATEGORI_IKON, type BaslatMenuDurumu } from './baslatMenuOrtak';
 
 interface BaslatMenuModernProps {
+  acik: boolean;
+  menuDurumu: BaslatMenuDurumu;
   onModulSec: (modul: AdminModul) => void;
   onKapat: () => void;
   kenarlikAnim?: boolean;
@@ -14,12 +16,12 @@ interface BaslatMenuModernProps {
 }
 
 export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps>(function BaslatMenuModern(
-  { onModulSec, onKapat, kenarlikAnim = false, dockStil, dockYerlesim = 'dikdortgen' },
+  { menuDurumu, onModulSec, onKapat, kenarlikAnim = false, dockStil, dockYerlesim = 'dikdortgen' },
   ref
 ) {
   const { t } = usePanelDil();
-  const { arama, setArama, sonuclar, gorunurModuller, kategoriler } = useBaslatMenuDurumu();
-  const [seciliKategori, setSeciliKategori] = useState<string | null>(null);
+  const { arama, setArama, seciliKategori, seciliKategoriAyarla, modulAcildi, sonuclar, gorunurModuller, kategoriler } =
+    menuDurumu;
   const [modernAyar, setModernAyar] = useState(() => {
     const ayar = sekmeAyarlariOku();
     return {
@@ -48,10 +50,12 @@ export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps
   useEffect(() => {
     if (arama) return;
     if (seciliKategori && doluKategoriler.some((k) => k === seciliKategori)) return;
-    setSeciliKategori(doluKategoriler[0] ?? null);
-  }, [arama, doluKategoriler, seciliKategori]);
+    const ilk = doluKategoriler[0];
+    if (ilk) seciliKategoriAyarla(ilk);
+  }, [arama, doluKategoriler, seciliKategori, seciliKategoriAyarla]);
 
   const modulSec = (modul: AdminModul) => {
+    modulAcildi(modul.kategori);
     onModulSec(modul);
     onKapat();
   };
@@ -124,7 +128,7 @@ export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps
                       key={kategori}
                       type="button"
                       className={`ap-baslat-modern-kategori-kutu${aktif ? ' ap-baslat-modern-kategori-kutu-aktif' : ''}`}
-                      onClick={() => setSeciliKategori(kategori)}
+                      onClick={() => seciliKategoriAyarla(kategori)}
                       aria-pressed={aktif}
                     >
                       <span className="ap-baslat-modern-kategori-kutu-ikon" aria-hidden>

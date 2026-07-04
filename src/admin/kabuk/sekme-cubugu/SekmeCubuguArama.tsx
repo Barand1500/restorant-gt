@@ -8,9 +8,10 @@ import type { SekmeAramaGorunum } from '@/admin/baslat-menusu/sistem/sekme-yonet
 interface SekmeCubuguAramaProps {
   gorunum: SekmeAramaGorunum;
   onModulSec: (modul: AdminModul) => void;
+  kareMod?: boolean;
 }
 
-export function SekmeCubuguArama({ gorunum, onModulSec }: SekmeCubuguAramaProps) {
+export function SekmeCubuguArama({ gorunum, onModulSec, kareMod = false }: SekmeCubuguAramaProps) {
   const { t } = usePanelDil();
   const [acik, setAcik] = useState(gorunum === 'input');
   const [arama, setArama] = useState('');
@@ -57,12 +58,12 @@ export function SekmeCubuguArama({ gorunum, onModulSec }: SekmeCubuguAramaProps)
   return (
     <div
       ref={kapsayiciRef}
-      className={`ap-sekme-arama shrink-0 ${gorunum === 'input' ? 'ap-sekme-arama-input-mod' : 'ap-sekme-arama-ikon-mod'}`}
+      className={`ap-sekme-arama shrink-0 ${kareMod ? 'ap-sekme-arama--kare' : ''} ${gorunum === 'input' ? 'ap-sekme-arama-input-mod' : 'ap-sekme-arama-ikon-mod'}`}
     >
       {gorunum === 'ikon' ? (
         <button
           type="button"
-          className="ap-sekme-arama-ikon-btn"
+          className={`ap-sekme-arama-ikon-btn${acik ? ' ap-sekme-arama-ikon-btn-aktif' : ''}`}
           onClick={() => {
             setAcik((v) => !v);
             if (!acik) setTimeout(() => inputRef.current?.focus(), 0);
@@ -71,7 +72,7 @@ export function SekmeCubuguArama({ gorunum, onModulSec }: SekmeCubuguAramaProps)
           aria-label="Modül ara"
           aria-expanded={acik}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="ap-sekme-arama-ikon-svg" aria-hidden>
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3-3" strokeLinecap="round" />
           </svg>
@@ -95,7 +96,7 @@ export function SekmeCubuguArama({ gorunum, onModulSec }: SekmeCubuguAramaProps)
             }}
             onBlur={() => setOdak(false)}
             placeholder="Modül ara..."
-            className="ap-sekme-arama-input"
+            className={`ap-sekme-arama-input${odak || arama.trim() ? ' ap-sekme-arama-input-odak' : ''}`}
           />
         </div>
       )}

@@ -4,6 +4,7 @@ import type { AdminModul } from '@/admin/ortak/tipler/admin';
 import { BaslatMenuKlasik } from './BaslatMenuKlasik';
 import { BaslatMenuModern } from './BaslatMenuModern';
 import { BaslatMenuKenarlikAnimasyon } from './BaslatMenuKenarlikAnimasyon';
+import { useBaslatMenuDurumu } from './baslatMenuOrtak';
 
 interface BaslatMenuProps {
   acik: boolean;
@@ -14,6 +15,7 @@ interface BaslatMenuProps {
 }
 
 export function BaslatMenu({ acik, onKapat, onModulSec, baslatButonRef, kareMod = false }: BaslatMenuProps) {
+  const menuDurumu = useBaslatMenuDurumu();
   const [tasarim, setTasarim] = useState(() => sekmeAyarlariOku().baslatMenuTasarim);
   const [dockStil, setDockStil] = useState<CSSProperties>();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -47,26 +49,24 @@ export function BaslatMenu({ acik, onKapat, onModulSec, baslatButonRef, kareMod 
     };
   }, [acik, dockAktif, baslatButonRef]);
 
-  if (!acik) return null;
-
   const menuProps = {
     ref: menuRef,
+    acik,
+    menuDurumu,
     onModulSec,
     onKapat,
-    kenarlikAnim: dockAktif,
-    dockStil: dockAktif ? dockStil : undefined,
+    kenarlikAnim: dockAktif && acik,
+    dockStil: dockAktif && acik ? dockStil : undefined,
     dockYerlesim: kareMod ? ('kare' as const) : ('dikdortgen' as const),
   };
 
   return (
     <>
-      <div className="ap-baslat-overlay fixed inset-0 z-40 bg-black/25" onClick={onKapat} />
-      {tasarim === 'modern' ? (
-        <BaslatMenuModern {...menuProps} />
-      ) : (
-        <BaslatMenuKlasik {...menuProps} />
-      )}
-      {dockAktif && baslatButonRef && (
+      {acik && <div className="ap-baslat-overlay fixed inset-0 z-40 bg-black/25" onClick={onKapat} />}
+      <div hidden={!acik} aria-hidden={!acik}>
+        {tasarim === 'modern' ? <BaslatMenuModern {...menuProps} /> : <BaslatMenuKlasik {...menuProps} />}
+      </div>
+      {acik && dockAktif && baslatButonRef && (
         <BaslatMenuKenarlikAnimasyon butonRef={baslatButonRef} menuRef={menuRef} />
       )}
     </>

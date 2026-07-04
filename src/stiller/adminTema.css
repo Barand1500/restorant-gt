@@ -629,6 +629,49 @@ html:has(.admin-panel[data-tema='acik']) body {
   height: 1.25rem;
 }
 
+/* Kare mod — sağ ok + arama dikey sütun */
+.ap-sekme-sag-sutun--kare {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: flex-end;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: calc(var(--ap-sekme-kare-boyut, 4.25rem) - 0.15rem);
+  margin: 0 0.15rem 0 0;
+  gap: 0.2rem;
+  overflow: visible;
+}
+
+.ap-sekme-sag-sutun--kare .ap-sekme-scroll-btn--sabit {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  margin: 0;
+}
+
+.ap-sekme-sag-sutun--kare .ap-sekme-arama {
+  flex-shrink: 0;
+  margin: 0;
+  align-self: stretch;
+}
+
+.ap-sekme-sag-sutun--kare .ap-sekme-arama-ikon-btn {
+  width: 100%;
+  height: calc(var(--ap-sekme-kare-boyut, 4.25rem) / 2 - 0.25rem);
+  min-width: 0;
+  min-height: 0;
+}
+
+.ap-sekme-sag-sutun--kare .ap-sekme-arama-input-kutu {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: calc(var(--ap-sekme-kare-boyut, 4.25rem) / 2 - 0.25rem);
+  min-height: 0;
+}
+
 /* Kare sekme / Başlat — animasyonlu kenarlık (sol alt → yukarı → sağ alt) */
 .ap-kenarlik-anim {
   position: absolute;
@@ -7664,6 +7707,13 @@ html:has(.admin-panel[data-tema='acik']) body {
 .ap-sekme-arama-input-mod {
   display: flex;
   align-items: flex-end;
+  max-width: min(220px, 30vw);
+}
+
+.ap-sekme-arama-ikon-svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
 }
 
 .ap-sekme-arama-ikon-btn {
@@ -7689,8 +7739,28 @@ html:has(.admin-panel[data-tema='acik']) body {
   position: relative;
   display: flex;
   align-items: center;
-  min-width: min(220px, 28vw);
+  min-width: min(160px, 22vw);
+  max-width: min(220px, 30vw);
   height: var(--ap-tab-height, 2rem);
+}
+
+.ap-sekme-scroll-rail .ap-sekme-arama {
+  margin: 0 0.15rem 0.125rem;
+}
+
+.ap-sekme-scroll-wrap:has(.ap-sekme-arama-ikon-btn-aktif),
+.ap-sekme-scroll-wrap:has(.ap-sekme-arama-input:focus-within) {
+  overflow: visible;
+}
+
+.ap-sekme-scroll-rail:has(.ap-sekme-arama-ikon-btn-aktif),
+.ap-sekme-scroll-rail:has(.ap-sekme-arama-input:focus-within) {
+  overflow: visible;
+}
+
+.admin-panel .ap-header:has(.ap-sekme-arama-ikon-btn-aktif),
+.admin-panel .ap-header:has(.ap-sekme-arama-input:focus-within) {
+  overflow: visible;
 }
 
 .ap-sekme-arama-input-ikon {
@@ -7769,35 +7839,73 @@ html:has(.admin-panel[data-tema='acik']) body {
   background: var(--ap-hover);
 }
 
-/* Dikey (kare) sekme çubuğu arama */
-.ap-sekme-arama--dikey {
-  align-self: stretch;
-  margin: 0.35rem 0.4rem 0.25rem;
+/* Kare sekme çubuğu arama */
+.ap-sekme-arama--dikey,
+.ap-sekme-arama--kare {
+  align-self: flex-end;
+  margin: 0 0.15rem 0;
   overflow: visible;
 }
 
-.ap-sekme-arama--dikey.ap-sekme-arama-input-mod {
-  align-items: stretch;
+.ap-sekme-arama--dikey.ap-sekme-arama-input-mod,
+.ap-sekme-arama--kare.ap-sekme-arama-input-mod {
+  align-items: flex-end;
+  max-width: min(200px, 26vw);
 }
 
-.ap-sekme-arama--dikey .ap-sekme-arama-ikon-btn {
-  width: 100%;
-  height: auto;
+.ap-sekme-arama--dikey .ap-sekme-arama-ikon-btn,
+.ap-sekme-arama--kare .ap-sekme-arama-ikon-btn {
+  width: calc(var(--ap-sekme-kare-boyut, 4.25rem) / 2);
+  height: calc(var(--ap-sekme-kare-boyut, 4.25rem) / 2);
+  min-width: calc(var(--ap-sekme-kare-boyut, 4.25rem) / 2);
+  min-height: calc(var(--ap-sekme-kare-boyut, 4.25rem) / 2);
   aspect-ratio: 1;
-  max-height: var(--ap-sekme-kare-boyut, var(--ap-tab-height, 2rem));
+  border-radius: 0.5rem 0.5rem 0 0;
+  border-bottom: none;
 }
 
-.ap-sekme-arama--dikey .ap-sekme-arama-input-kutu {
-  min-width: 0;
-  width: 100%;
+.ap-sekme-arama--kare .ap-sekme-arama-ikon-btn-aktif,
+.ap-sekme-arama--dikey .ap-sekme-arama-ikon-btn-aktif {
+  background: color-mix(in srgb, var(--ap-accent) 10%, var(--ap-surface));
+  border-color: var(--ap-border);
+  color: var(--ap-heading);
+}
+
+.ap-sekme-arama--dikey .ap-sekme-arama-input-kutu,
+.ap-sekme-arama--kare .ap-sekme-arama-input-kutu {
+  min-width: min(140px, 20vw);
+  max-width: min(200px, 26vw);
+  width: min(200px, 26vw);
+  height: calc(var(--ap-sekme-kare-boyut, 4.25rem) / 2);
+  min-height: calc(var(--ap-sekme-kare-boyut, 4.25rem) / 2);
+}
+
+.ap-sekme-arama--kare .ap-sekme-arama-input,
+.ap-sekme-arama--dikey .ap-sekme-arama-input {
+  border-radius: 0.5rem 0.5rem 0 0;
+  border-bottom: none;
 }
 
 .ap-sekme-arama--dikey .ap-sekme-arama-popup,
-.ap-sekme-arama--dikey .ap-sekme-arama-dropdown {
-  left: calc(100% + 0.35rem);
-  top: 0;
-  right: auto;
+.ap-sekme-arama--dikey .ap-sekme-arama-dropdown,
+.ap-sekme-arama--kare .ap-sekme-arama-popup,
+.ap-sekme-arama--kare .ap-sekme-arama-dropdown {
+  right: 0;
+  left: auto;
+  top: calc(100% + 0.35rem);
+  bottom: auto;
   z-index: 80;
+}
+
+.ap-sekme-scroll-wrap--kare .ap-sekme-scroll-rail .ap-sekme-arama {
+  margin-bottom: 0;
+}
+
+.ap-sekme-sag-sutun--kare .ap-sekme-arama-popup,
+.ap-sekme-sag-sutun--kare .ap-sekme-arama-dropdown {
+  right: 0;
+  left: auto;
+  top: calc(100% + 0.35rem);
 }
 
 /* Widget Ekleme / Blok Oluşturucu */

@@ -1,10 +1,13 @@
-import { forwardRef, type CSSProperties } from 'react';
+import { forwardRef, useEffect, useRef, type CSSProperties } from 'react';
 import { usePanelDil } from '@/baglamlar/PanelDilContext';
 import type { AdminModul } from '@/admin/ortak/tipler/admin';
 import { BaslatMenuArama } from './BaslatMenuArama';
-import { KATEGORI_IKON, useBaslatMenuDurumu } from './baslatMenuOrtak';
+import { baslatMenuScrollKaydet, baslatMenuScrollOku } from './baslatMenuKategoriDurumu';
+import { KATEGORI_IKON, type BaslatMenuDurumu } from './baslatMenuOrtak';
 
 interface BaslatMenuKlasikProps {
+  acik: boolean;
+  menuDurumu: BaslatMenuDurumu;
   onModulSec: (modul: AdminModul) => void;
   onKapat: () => void;
   kenarlikAnim?: boolean;
@@ -13,14 +16,30 @@ interface BaslatMenuKlasikProps {
 }
 
 export const BaslatMenuKlasik = forwardRef<HTMLDivElement, BaslatMenuKlasikProps>(function BaslatMenuKlasik(
-  { onModulSec, onKapat, kenarlikAnim = false, dockStil, dockYerlesim = 'dikdortgen' },
+  { acik, menuDurumu, onModulSec, onKapat, kenarlikAnim = false, dockStil, dockYerlesim = 'dikdortgen' },
   ref
 ) {
   const { t } = usePanelDil();
-  const { arama, setArama, kapaliKategoriler, kategoriToggle, sonuclar, gorunurModuller, kategoriler } =
-    useBaslatMenuDurumu();
+  const { arama, setArama, kapaliKategoriler, kategoriToggle, modulAcildi, sonuclar, gorunurModuller, kategoriler } =
+    menuDurumu;
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    if (acik) {
+      const raf = requestAnimationFrame(() => {
+        el.scrollTop = baslatMenuScrollOku();
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+
+    baslatMenuScrollKaydet(el.scrollTop);
+  }, [acik]);
 
   const modulSec = (modul: AdminModul) => {
+    modulAcildi(modul.kategori);
     onModulSec(modul);
     onKapat();
   };
@@ -38,7 +57,7 @@ export const BaslatMenuKlasik = forwardRef<HTMLDivElement, BaslatMenuKlasikProps
 
       <BaslatMenuArama deger={arama} onDegistir={setArama} variant="klasik" />
 
-      <div className="ap-scroll flex-1 overflow-y-auto p-2">
+      <div ref={scrollRef} className="ap-scroll flex-1 overflow-y-auto p-2">
         {arama ? (
           <ModulListesi
             baslik={`Arama: "${arama}"`}
