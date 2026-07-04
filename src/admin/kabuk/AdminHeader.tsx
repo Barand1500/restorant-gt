@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/baglamlar/AuthContext';
-import { useAdminTema } from '@/baglamlar/AdminTemaContext';
 import { useSistemKesifOptional } from '@/baglamlar/SistemKesifContext';
 import { AdminProfilModal } from '@/admin/ortak/AdminProfilModal';
 import { BaslatMenu } from './baslat-menusu/BaslatMenu';
@@ -44,7 +43,6 @@ export function AdminHeader({
   onBaslatMenuAcikDegistir,
 }: AdminHeaderProps) {
   const { kullanici } = useAuth();
-  const { temaDegistir, koyuMu } = useAdminTema();
   const kesif = useSistemKesifOptional();
   const [menuAcikIc, setMenuAcikIc] = useState(false);
   const [profilAcik, setProfilAcik] = useState(false);
@@ -108,37 +106,21 @@ export function AdminHeader({
         <div className={`ml-auto flex shrink-0 items-center gap-3 self-stretch border-l border-[var(--ap-border)] px-4 ${kareMod ? 'ap-header-sag' : ''}`}>
           <button
             type="button"
-            onClick={temaDegistir}
-            className="ap-tema-degistir-btn"
-            title={koyuMu ? 'Gündüz moduna geç' : 'Gece moduna geç'}
-            aria-label={koyuMu ? 'Gündüz moduna geç' : 'Gece moduna geç'}
-          >
-            {koyuMu ? (
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-                <circle cx="12" cy="12" r="4" />
-                <path strokeLinecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 14.5A8.5 8.5 0 1114.5 3a6.5 6.5 0 006.5 11.5z" />
-              </svg>
-            )}
-          </button>
-          <button
-            type="button"
             onClick={() => setProfilAcik(true)}
-            className="ap-profil-btn"
+            className={kareMod ? 'ap-profil-btn ap-profil-btn--kare' : 'ap-profil-btn'}
             title="Profil ayarları"
           >
             <span className="ap-profil-avatar">{basHarf}</span>
-            <span className="ap-profil-ad hidden sm:block">{kullanici?.ad ?? 'Profil'}</span>
-            <svg viewBox="0 0 20 20" className="ap-profil-ok hidden h-3.5 w-3.5 opacity-60 sm:block" fill="currentColor">
-              <path
-                fillRule="evenodd"
-                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.24 4.5a.75.75 0 01-1.08 0l-4.24-4.5a.75.75 0 01.02-1.06z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <span className={`ap-profil-ad ${kareMod ? '' : 'hidden sm:block'}`}>{kullanici?.ad ?? 'Profil'}</span>
+            {!kareMod && (
+              <svg viewBox="0 0 20 20" className="ap-profil-ok hidden h-3.5 w-3.5 opacity-60 sm:block" fill="currentColor">
+                <path
+                  fillRule="evenodd"
+                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.24 4.5a.75.75 0 01-1.08 0l-4.24-4.5a.75.75 0 01.02-1.06z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            )}
           </button>
         </div>
       </header>
