@@ -1,4 +1,5 @@
 import { useEffect, useCallback } from 'react';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 
 export interface RehberKart {
@@ -66,8 +67,8 @@ export function AdminRehberModal({
               <p className="ap-rehber-alt">{altBaslik}</p>
             </div>
           </div>
-          <button type="button" className="ap-rehber-kapat" onClick={kapat}>
-            ✕ ESC
+          <button type="button" className="ap-rehber-kapat inline-flex items-center gap-1" onClick={kapat}>
+            <AdminIkon ad="kapat" boyut={12} /> ESC
           </button>
         </header>
 
@@ -80,8 +81,8 @@ export function AdminRehberModal({
           <div className="space-y-3">
             {kartlar.map((kart) => (
               <article key={kart.baslik} className={`ap-rehber-kart ap-rehber-kart-${kart.renk}`}>
-                <h4 className="ap-rehber-kart-baslik">
-                  {kart.ikon && <span className="mr-1">{kart.ikon}</span>}
+                <h4 className="ap-rehber-kart-baslik flex items-center gap-1.5">
+                  {kart.ikon && <AdminIkon ad={kart.ikon} boyut={15} />}
                   {kart.baslik}
                 </h4>
                 <p className="ap-rehber-kart-metin">{kart.aciklama}</p>
@@ -91,7 +92,9 @@ export function AdminRehberModal({
 
           {ipucu && (
             <div className="ap-rehber-ipucu">
-              <span>💡</span>
+              <span>
+                <AdminIkon ad="ampul" boyut={16} />
+              </span>
               <p>
                 <strong>İpucu:</strong> {ipucu}
               </p>
@@ -100,11 +103,8 @@ export function AdminRehberModal({
         </div>
 
         <footer className="ap-rehber-footer">
-          <p className="ap-rehber-kisayol">
-            <kbd className="ap-rehber-kbd">ESC</kbd> veya ✕ ile kapat
-          </p>
-          <button type="button" className="ap-rehber-tamam" onClick={kapat}>
-            Anladım ✓
+          <button type="button" className="ap-rehber-tamam inline-flex items-center gap-1.5" onClick={kapat}>
+            Anladım <AdminIkon ad="onay" boyut={14} />
           </button>
         </footer>
         </div>

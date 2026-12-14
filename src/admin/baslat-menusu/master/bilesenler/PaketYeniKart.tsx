@@ -1,4 +1,4 @@
-import { formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
 import { DurumAnahtari } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemSekmeCubugu';
 import {
   BOS_PAKET_PANEL,
@@ -66,24 +66,20 @@ export function PaketYeniKart({ taslak, gorunurAlanlar, kaydediliyor, onTaslakDe
               }}
               aria-label="Fiyat"
             />
-            <select
-              className={`${formSelectSinifi} ap-master-paket-kart-para`}
+            <FormAcilirSecim
+              kapsayiciSinif="w-auto"
+              className="ap-master-paket-kart-para"
               value={taslak.paraBirimi}
               disabled={kaydediliyor}
-              onChange={(e) =>
+              onChange={(v) =>
                 setForm((f) => ({
                   ...f,
-                  paraBirimi: paketParaBirimiNormallestir(e.target.value),
+                  paraBirimi: paketParaBirimiNormallestir(v),
                 }))
               }
               aria-label="Para birimi"
-            >
-              {PAKET_PARA_BIRIMLERI.map((pb) => (
-                <option key={pb.kod} value={pb.kod}>
-                  {pb.sembol}
-                </option>
-              ))}
-            </select>
+              secenekler={PAKET_PARA_BIRIMLERI.map((pb) => ({ value: pb.kod, label: pb.sembol }))}
+            />
           </span>
           {taslak.fiyat.trim() !== '' && (
             <span className="ap-muted ap-master-paket-fiyat-onizleme text-xs">≈ {fiyatGoster}</span>

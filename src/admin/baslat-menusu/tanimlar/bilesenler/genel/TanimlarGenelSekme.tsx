@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { formSelectSinifi } from '@/formlar/FormAlani';
 import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani } from '@/formlar/FormAlani';
 import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
 import {
   BUTON_BOYUTU_SECENEKLERI,
@@ -123,35 +123,23 @@ export function TanimlarGenelSekme({ onKirliDegisti }: TanimlarGenelSekmeProps) 
       ) : null}
 
       <div className="ap-tanimlar-genel-ust">
-        <div className="ap-tanimlar-genel-alan">
-          <label className="ap-muted mb-2 block text-xs font-semibold uppercase">Garson girişi yapılsın</label>
-          <select
-            className={formSelectSinifi}
+        <FormAlani etiket="Garson girişi yapılsın" className="ap-tanimlar-genel-alan">
+          <FormAcilirSecim
             value={form.garsonGirisi}
-            onChange={(e) => setForm((f) => ({ ...f, garsonGirisi: e.target.value as TanimlarGenelForm['garsonGirisi'] }))}
-          >
-            {GARSON_GIRIS_SECENEKLERI.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
+            onChange={(v) => setForm((f) => ({ ...f, garsonGirisi: v as TanimlarGenelForm['garsonGirisi'] }))}
+            aria-label="Garson girişi yapılsın"
+            secenekler={GARSON_GIRIS_SECENEKLERI}
+          />
+        </FormAlani>
 
-        <div className="ap-tanimlar-genel-alan">
-          <label className="ap-muted mb-2 block text-xs font-semibold uppercase">Buton boyutu</label>
-          <select
-            className={formSelectSinifi}
+        <FormAlani etiket="Buton boyutu" className="ap-tanimlar-genel-alan">
+          <FormAcilirSecim
             value={form.butonBoyutu}
-            onChange={(e) => setForm((f) => ({ ...f, butonBoyutu: e.target.value as TanimlarGenelForm['butonBoyutu'] }))}
-          >
-            {BUTON_BOYUTU_SECENEKLERI.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
+            onChange={(v) => setForm((f) => ({ ...f, butonBoyutu: v as TanimlarGenelForm['butonBoyutu'] }))}
+            aria-label="Buton boyutu"
+            secenekler={BUTON_BOYUTU_SECENEKLERI}
+          />
+        </FormAlani>
       </div>
 
       <section className="ap-tanimlar-hesap-pusula" aria-labelledby="hesap-pusula-baslik">
@@ -190,15 +178,14 @@ export function TanimlarGenelSekme({ onKirliDegisti }: TanimlarGenelSekmeProps) 
           </div>
         ) : (
           <div className="ap-tanimlar-hesap-pusula-alt">
-            <div className="ap-tanimlar-genel-alan">
-              <label className="ap-muted mb-2 block text-xs font-semibold uppercase">Fatura Yazıcısı</label>
+            <FormAlani etiket="Fatura Yazıcısı" className="ap-tanimlar-genel-alan">
               <FormAcilirSecim
                 aria-label="Fatura yazıcısı"
                 value={form.faturaYazicisi}
                 onChange={(faturaYazicisi) => setForm((f) => ({ ...f, faturaYazicisi }))}
                 secenekler={TANIMLAR_YAZICI_SECENEKLERI}
               />
-            </div>
+            </FormAlani>
 
             <p className="ap-muted ap-tanimlar-hesap-pusula-bilgi text-sm leading-relaxed">{HESAP_PUSULA_BILGI}</p>
           </div>

@@ -8,6 +8,7 @@ import {
   type CSSProperties,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { formInputSinifi } from '@/formlar/FormAlani';
 
 interface RestoranVardiyaSaatSeciciProps {
@@ -233,7 +234,9 @@ export function RestoranVardiyaSaatSecici({ baslik, ikon, deger, onDegistir }: R
       onMouseDown={(e) => e.stopPropagation()}
     >
       <header className="ap-tanimlar-vardiya-saat-panel-baslik">
-        <span aria-hidden>{ikon}</span>
+        <span aria-hidden>
+          <AdminIkon ad={ikon} boyut={16} />
+        </span>
         <div>
           <strong>{baslik}</strong>
           <span>Saat seçimi</span>
@@ -353,7 +356,9 @@ export function RestoranVardiyaSaatSecici({ baslik, ikon, deger, onDegistir }: R
           aria-controls={panelId}
           title="Saat seçici"
         >
-          <span aria-hidden>🕐</span>
+          <span aria-hidden>
+            <AdminIkon ad="saat" boyut={15} />
+          </span>
         </button>
       </div>
 

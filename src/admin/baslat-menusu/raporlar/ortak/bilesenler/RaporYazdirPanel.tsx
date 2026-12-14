@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
-import type { ReactNode } from 'react';
-import { formSelectSinifi } from '@/formlar/FormAlani';
+import { useMemo, type ReactNode } from 'react';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani } from '@/formlar/FormAlani';
+import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 import {
   RAPOR_YAZICILARI,
   raporSablonlari,
@@ -44,42 +45,24 @@ export function RaporYazdirPanel({
 
   return (
     <div className="ap-rapor-yazdir-panel">
-      <section className="ap-rapor-yazdir-bolum">
-        <h3 className="ap-rapor-yazdir-bolum-baslik">Yazıcı</h3>
-        <label className="ap-rapor-yazdir-alan">
-          <span className="sr-only">Yazıcı seçin</span>
-          <select
-            className={formSelectSinifi}
-            value={ayar.yazici}
-            onChange={(e) => onAyarDegistir({ ...ayar, yazici: e.target.value })}
-            aria-label="Yazıcı"
-          >
-            {RAPOR_YAZICILARI.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
+      <FormAlani etiket="Yazıcı">
+        <FormAcilirSecim
+          value={ayar.yazici}
+          onChange={(yazici) => onAyarDegistir({ ...ayar, yazici })}
+          aria-label="Yazıcı"
+          secenekler={RAPOR_YAZICILARI.map((y) => ({ value: y, label: y }))}
+        />
+      </FormAlani>
 
-      <section className="ap-rapor-yazdir-bolum">
-        <h3 className="ap-rapor-yazdir-bolum-baslik">Tasarım</h3>
-        <label className="ap-rapor-yazdir-alan">
-          <span className="sr-only">Rapor şablonu</span>
-          <select
-            className={formSelectSinifi}
+      <div className="space-y-3">
+        <FormAlani etiket="Tasarım">
+          <FormAcilirSecim
             value={ayar.sablon}
-            onChange={(e) => onAyarDegistir({ ...ayar, sablon: e.target.value })}
+            onChange={(sablon) => onAyarDegistir({ ...ayar, sablon })}
             aria-label="Rapor şablonu"
-          >
-            {sablonlar.map((s) => (
-              <option key={s.dosya} value={s.dosya}>
-                {s.ad} ({s.dosya})
-              </option>
-            ))}
-          </select>
-        </label>
+            secenekler={sablonlar.map((s) => ({ value: s.dosya, label: `${s.ad} (${s.dosya})` }))}
+          />
+        </FormAlani>
 
         <div className="ap-rapor-yazdir-sablon-tuslar">
           <button
@@ -104,7 +87,7 @@ export function RaporYazdirPanel({
             Önizleme
           </button>
         </div>
-      </section>
+      </div>
 
       <footer className="ap-rapor-yazdir-alt">
         {onIptal && (
@@ -146,7 +129,9 @@ export function RaporOnizlemeModal({
   return (
     <div className="ap-rapor-onizleme-kapak" role="dialog" aria-modal="true" aria-labelledby="rapor-onizleme-baslik">
       <button type="button" className="ap-rapor-onizleme-kapak-arka" aria-label="Kapat" onClick={onKapat} />
-      <div className="ap-rapor-onizleme-modal">
+      <div className="ap-modal-donen-wrap ap-modal-donen-wrap--onizleme">
+        <RehberDonenKenarlik />
+        <div className="ap-rapor-onizleme-modal">
         <header className="ap-rapor-onizleme-baslik">
           <div>
             <h2 id="rapor-onizleme-baslik" className="ap-heading text-base font-semibold">
@@ -170,6 +155,7 @@ export function RaporOnizlemeModal({
             Yazdır
           </button>
         </footer>
+        </div>
       </div>
     </div>
   );

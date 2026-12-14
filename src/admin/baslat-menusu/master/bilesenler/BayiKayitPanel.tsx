@@ -1,4 +1,5 @@
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { iskontoIfadesiHesapla } from '@/araclar/iskontoYardimci';
 import {
   EpostaOneriAlani,
@@ -149,21 +150,16 @@ export function BayiKayitPanel({
       <div className="ap-master-bayi-ekle-grid">
         <div className="sm:col-span-2">
           <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Üst bayi</label>
-          <select
-            className={formSelectSinifi}
-            value={form.ustId ?? ''}
+          <FormAcilirSecim
+            value={form.ustId != null ? String(form.ustId) : ''}
             disabled={kaydediliyor}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, ustId: e.target.value ? Number(e.target.value) : null }))
-            }
-          >
-            <option value="">Bağımsız (ana bayi)</option>
-            {ustSecenekler.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.unvan}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, ustId: v ? Number(v) : null }))}
+            aria-label="Üst bayi"
+            secenekler={[
+              { value: '', label: 'Bağımsız (ana bayi)' },
+              ...ustSecenekler.map((b) => ({ value: String(b.id), label: b.unvan })),
+            ]}
+          />
         </div>
 
         <div className="sm:col-span-2">

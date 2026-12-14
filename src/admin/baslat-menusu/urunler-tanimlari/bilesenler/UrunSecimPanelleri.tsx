@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { AdminAnahtarDugme, AdminSekmeler } from '@/admin/ortak/AdminFormBilesenleri';
 import { FiyatTanimlariButonu } from '@/admin/baslat-menusu/urunler-tanimlari/bilesenler/FiyatTanimlariModal';
 import { bosFiyatListesi } from '@/admin/baslat-menusu/urunler-tanimlari/fiyatListesiTipler';
@@ -223,20 +224,17 @@ export function UrunSecenekPanel({ urun, onDegistir }: UrunSecenekPanelProps) {
       {sekme === 'kategoriler' ? (
         <div className="ap-urun-kategori-bolum">
           <div className="ap-urun-kategori-ekle">
-            <select
-              className={formSelectSinifi}
+            <FormAcilirSecim
               value=""
-              onChange={(e) => {
-                if (e.target.value) kategoriEkle(e.target.value);
+              placeholder="Hazır kategori seç…"
+              onChange={(v) => {
+                if (v) kategoriEkle(v);
               }}
-            >
-              <option value="">Hazır kategori seç…</option>
-              {SECENEK_KATEGORILERI.filter((k) => !kategoriler.some((kat) => kat.kategori === k)).map((k) => (
-                <option key={k} value={k}>
-                  {k}
-                </option>
-              ))}
-            </select>
+              aria-label="Hazır kategori seç"
+              secenekler={SECENEK_KATEGORILERI.filter((k) => !kategoriler.some((kat) => kat.kategori === k)).map(
+                (k) => ({ value: k, label: k })
+              )}
+            />
             <input
               className={formInputSinifi}
               value={yeniKategori}

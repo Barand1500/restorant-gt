@@ -1,4 +1,5 @@
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import { TanimlarPanelGeriTusu } from '@/admin/baslat-menusu/tanimlar/bilesenler/TanimlarPanelGeriTusu';
 import type { LisansKaydi } from '@/admin/baslat-menusu/uygulama-ayarlari/lisans-ayarlari/tipler';
 import { LISANS_URUNLERI, yeniSeriNo } from '@/admin/baslat-menusu/uygulama-ayarlari/lisans-ayarlari/varsayilanVeri';
@@ -8,6 +9,7 @@ interface LisansFormPanelProps {
   duzenleme: boolean;
   onKayitDegistir: (kayit: LisansKaydi) => void;
   onGeri: () => void;
+  onKaydet?: () => void;
 }
 
 export function LisansFormPanel({
@@ -15,6 +17,7 @@ export function LisansFormPanel({
   duzenleme,
   onKayitDegistir,
   onGeri,
+  onKaydet,
 }: LisansFormPanelProps) {
   const urunDegistir = (urun: string) => {
     const seriNo = duzenleme && kayit.urun === urun ? kayit.seriNo : yeniSeriNo(urun);
@@ -31,37 +34,41 @@ export function LisansFormPanel({
         <h3 className="ap-lisans-form-baslik-metin">Lisans Bilgileri</h3>
       </header>
 
-      <div className="ap-lisans-form-alanlar">
-        <label className="ap-lisans-form-alan ap-lisans-form-alan-tam">
-          <span className="ap-lisans-form-etiket">Ürün Seçiniz</span>
-          <select className={formSelectSinifi} value={kayit.urun} onChange={(e) => urunDegistir(e.target.value)}>
-            <option value="">Seçiniz</option>
-            {LISANS_URUNLERI.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.ad}
-              </option>
-            ))}
-          </select>
-        </label>
+      <form
+        noValidate
+        className="ap-lisans-form-alanlar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onKaydet?.();
+        }}
+      >
+        <FormAlani etiket="Ürün Seçiniz" className="ap-lisans-form-alan-tam">
+          <FormAcilirSecim
+            value={kayit.urun}
+            onChange={urunDegistir}
+            aria-label="Ürün Seçiniz"
+            secenekler={[
+              { value: '', label: 'Seçiniz' },
+              ...LISANS_URUNLERI.map((u) => ({ value: u.id, label: u.ad })),
+            ]}
+          />
+        </FormAlani>
 
-        <label className="ap-lisans-form-alan ap-lisans-form-alan-tam">
-          <span className="ap-lisans-form-etiket">Seri No</span>
+        <FormAlani etiket="Seri No" className="ap-lisans-form-alan-tam">
           <input type="text" className={formInputSinifi} value={kayit.seriNo} readOnly disabled />
-        </label>
+        </FormAlani>
 
-        <label className="ap-lisans-form-alan ap-lisans-form-alan-tam">
-          <span className="ap-lisans-form-etiket">Kullanıcı Adı</span>
+        <FormAlani etiket="Kullanıcı Adı" className="ap-lisans-form-alan-tam">
           <input
             type="text"
             className={formInputSinifi}
             value={kayit.kullaniciAdi}
             onChange={(e) => onKayitDegistir({ ...kayit, kullaniciAdi: e.target.value })}
           />
-        </label>
+        </FormAlani>
 
         <div className="ap-lisans-form-ikili">
-          <label className="ap-lisans-form-alan">
-            <span className="ap-lisans-form-etiket">Parola</span>
+          <FormAlani etiket="Parola">
             <input
               type="password"
               className={formInputSinifi}
@@ -69,28 +76,27 @@ export function LisansFormPanel({
               onChange={(e) => onKayitDegistir({ ...kayit, parola: e.target.value })}
               autoComplete="off"
             />
-          </label>
-          <label className="ap-lisans-form-alan">
-            <span className="ap-lisans-form-etiket">İşletme Kodu</span>
+          </FormAlani>
+          <FormAlani etiket="İşletme Kodu">
             <input
               type="text"
               className={formInputSinifi}
               value={kayit.isletmeKodu}
               onChange={(e) => onKayitDegistir({ ...kayit, isletmeKodu: e.target.value })}
             />
-          </label>
+          </FormAlani>
         </div>
 
-        <label className="ap-lisans-form-alan ap-lisans-form-alan-tam">
-          <span className="ap-lisans-form-etiket">Lisans Anahtarı</span>
+        <FormAlani etiket="Lisans Anahtarı" className="ap-lisans-form-alan-tam">
           <input
             type="text"
             className={formInputSinifi}
             value={kayit.lisansAnahtari}
             onChange={(e) => onKayitDegistir({ ...kayit, lisansAnahtari: e.target.value })}
           />
-        </label>
-      </div>
+        </FormAlani>
+        <button type="submit" className="hidden" tabIndex={-1} aria-hidden />
+      </form>
     </div>
   );
 }

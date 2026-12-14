@@ -6,6 +6,7 @@ import {
 } from '@/admin/baslat-menusu/yazici-tanimlari/tipler';
 import { URUN_GRUPLARI } from '@/admin/baslat-menusu/urunler-tanimlari/tipler';
 import { TumuAlanInput } from '@/admin/baslat-menusu/yazici-tanimlari/bilesenler/TumuAlanInput';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface MutfakYaziciTablosuProps {
   kurallar: MutfakYaziciKurali[];
@@ -120,7 +121,7 @@ export function MutfakYaziciTablosu({ kurallar, seciliId, onSec, onDegistir }: M
                 title="Kuralı sil"
                 aria-label="Kuralı sil"
               >
-                🗑
+                <AdminIkon ad="sil" boyut={15} />
               </button>
             </li>
           ))}

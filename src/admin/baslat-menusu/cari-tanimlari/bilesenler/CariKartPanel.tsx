@@ -1,4 +1,4 @@
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import { IskontoIfadeAlani } from '@/admin/baslat-menusu/master/bilesenler/MasterFormAlanlari';
 import { TanimlarPanelGeriTusu } from '@/admin/baslat-menusu/tanimlar/bilesenler/TanimlarPanelGeriTusu';
 import type { CariTanim } from '@/admin/baslat-menusu/cari-tanimlari/tipler';
@@ -26,73 +26,66 @@ export function CariKartPanel({ cari, onCariDegistir, onGeri, onGeciciIslem }: C
       <section className="ap-cari-kart-bolum">
         <h3 className="ap-cari-kart-bolum-baslik">Müşteri Bilgileri</h3>
         <div className="ap-cari-kart-form">
-          <label className="ap-cari-kart-alan ap-cari-kart-alan-tam">
-            <span className="ap-cari-kart-etiket">Kod - Ad / Telefon</span>
+          <FormAlani etiket="Kod - Ad / Telefon" className="ap-cari-kart-alan-tam">
             <input
               type="text"
               className={`${formInputSinifi} ap-cari-kart-vurgu`}
               value={kodAdTelefon}
               readOnly
             />
-          </label>
+          </FormAlani>
 
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">Ad</span>
+          <FormAlani etiket="Ad">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.ad}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'ad', e.target.value))}
             />
-          </label>
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">Telefon</span>
+          </FormAlani>
+          <FormAlani etiket="Telefon">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.telefon}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'telefon', e.target.value))}
             />
-          </label>
+          </FormAlani>
 
-          <label className="ap-cari-kart-alan ap-cari-kart-alan-tam">
-            <span className="ap-cari-kart-etiket">Ünvan</span>
+          <FormAlani etiket="Ünvan" className="ap-cari-kart-alan-tam">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.unvan}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'unvan', e.target.value))}
             />
-          </label>
+          </FormAlani>
 
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">Vergi No</span>
+          <FormAlani etiket="Vergi No">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.vergiNo}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'vergiNo', e.target.value))}
             />
-          </label>
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">Vergi Dairesi</span>
+          </FormAlani>
+          <FormAlani etiket="Vergi Dairesi">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.vergiDairesi}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'vergiDairesi', e.target.value))}
             />
-          </label>
+          </FormAlani>
 
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">Kart No</span>
+          <FormAlani etiket="Kart No">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.kartNo}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'kartNo', e.target.value))}
             />
-          </label>
+          </FormAlani>
           <div className="ap-cari-kart-alan">
             <IskontoIfadeAlani
               etiket="İskonto Oranı"
@@ -101,81 +94,73 @@ export function CariKartPanel({ cari, onCariDegistir, onGeri, onGeciciIslem }: C
             />
           </div>
 
-          <label className="ap-cari-kart-alan ap-cari-kart-alan-2">
-            <span className="ap-cari-kart-etiket">Adres</span>
+          <FormAlani etiket="Adres" className="ap-cari-kart-alan-2">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.adres}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'adres', e.target.value))}
             />
-          </label>
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">İlçe</span>
+          </FormAlani>
+          <FormAlani etiket="İlçe">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.ilce}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'ilce', e.target.value))}
             />
-          </label>
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">İl</span>
+          </FormAlani>
+          <FormAlani etiket="İl">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.il}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'il', e.target.value))}
             />
-          </label>
+          </FormAlani>
 
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">Kategori</span>
+          <FormAlani etiket="Kategori">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.kategori}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'kategori', e.target.value))}
             />
-          </label>
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">Ticari Sicil No</span>
+          </FormAlani>
+          <FormAlani etiket="Ticari Sicil No">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.ticariSicilNo}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'ticariSicilNo', e.target.value))}
             />
-          </label>
+          </FormAlani>
 
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">Fatura Adı</span>
+          <FormAlani etiket="Fatura Adı">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.faturaAdi}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'faturaAdi', e.target.value))}
             />
-          </label>
-          <label className="ap-cari-kart-alan">
-            <span className="ap-cari-kart-etiket">Fatura Soyadı</span>
+          </FormAlani>
+          <FormAlani etiket="Fatura Soyadı">
             <input
               type="text"
               className={formInputSinifi}
               value={cari.faturaSoyadi}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'faturaSoyadi', e.target.value))}
             />
-          </label>
+          </FormAlani>
 
-          <label className="ap-cari-kart-alan ap-cari-kart-alan-tam">
-            <span className="ap-cari-kart-etiket">E Posta</span>
+          <FormAlani etiket="E Posta" className="ap-cari-kart-alan-tam">
             <input
               type="email"
               className={formInputSinifi}
               value={cari.eposta}
               onChange={(e) => onCariDegistir(alanGuncelle(cari, 'eposta', e.target.value))}
             />
-          </label>
+          </FormAlani>
         </div>
       </section>
 

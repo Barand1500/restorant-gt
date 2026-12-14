@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 import type { RolTanimi } from '@/admin/baslat-menusu/musteri-ajans/roller/api';
-import { formInputSinifi } from '@/formlar/FormAlani';
 
 export interface RolFormDegeri {
   baslik: string;
@@ -44,18 +45,16 @@ export function RolDuzenleModal({ acik, rol, onKapat, onKaydet }: RolDuzenleModa
 
   if (!acik || !rol) return null;
 
-  const sistemRolu = rol.sistemRolu !== false && [
-    'SUPER_ADMIN',
-    'AJANS_ADMIN',
-    'MUSTERI_ADMIN',
-    'EDITOR',
-    'SEO_EDITOR',
-    'GORUNTULEME',
-  ].includes(rol.kod);
+  const sistemRolu =
+    rol.sistemRolu !== false &&
+    ['SUPER_ADMIN', 'AJANS_ADMIN', 'MUSTERI_ADMIN', 'EDITOR', 'SEO_EDITOR', 'GORUNTULEME'].includes(
+      rol.kod
+    );
 
-  function kaydet() {
+  function kaydet(e: React.FormEvent) {
+    e.preventDefault();
     if (!form.baslik.trim()) {
-      setHata('Rol adı zorunludur');
+      setHata('Rol adı zorunludur.');
       return;
     }
     if (!rol) return;
@@ -64,57 +63,82 @@ export function RolDuzenleModal({ acik, rol, onKapat, onKaydet }: RolDuzenleModa
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/60"
-        aria-label="Kapat"
-        onClick={kapat}
-      />
-      <div className="relative w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-5 shadow-xl">
-        <h2 className="text-lg font-semibold text-white">Rol Düzenle</h2>
-        <div className="mt-4 space-y-3">
-          <div>
-            <label className="mb-1 block text-xs text-slate-500">Rol kodu</label>
-            <input className={`${formInputSinifi} bg-slate-800/80`} value={rol.kod} readOnly />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs text-slate-500">Rol adı</label>
-            <input
-              className={formInputSinifi}
-              value={form.baslik}
-              onChange={(e) => setForm({ ...form, baslik: e.target.value })}
-              autoFocus
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs text-slate-500">Açıklama</label>
-            <textarea
-              className={`${formInputSinifi} min-h-[80px] resize-y`}
-              value={form.aciklama}
-              onChange={(e) => setForm({ ...form, aciklama: e.target.value })}
-            />
-          </div>
-          {sistemRolu && (
-            <p className="text-xs text-slate-500">Sistem rolü: kod değiştirilemez, silinemez.</p>
-          )}
-          {hata && <p className="text-sm text-red-400">{hata}</p>}
-        </div>
-        <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={kapat}
-            className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
-          >
-            İptal
-          </button>
-          <button
-            type="button"
-            onClick={kaydet}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500"
-          >
-            Uygula
-          </button>
+    <div className="ap-admin-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rol-duzenle-baslik">
+      <div className="ap-admin-modal-backdrop" aria-hidden="true" />
+      <div className="ap-modal-donen-wrap ap-modal-donen-wrap--profil">
+        <RehberDonenKenarlik />
+        <div className="ap-admin-modal ap-profil-modal">
+          <header className="ap-profil-modal-header">
+            <div className="ap-profil-modal-baslik-grup">
+              <span className="ap-profil-modal-ikon" aria-hidden="true">
+                <AdminIkon ad="duzenle" boyut={18} />
+              </span>
+              <h2 id="rol-duzenle-baslik" className="ap-profil-modal-baslik">
+                Rol Düzenle
+              </h2>
+            </div>
+            <button type="button" className="ap-profil-modal-kapat" onClick={kapat}>
+              <AdminIkon ad="kapat" boyut={12} />
+              <span>ESC</span>
+            </button>
+          </header>
+
+          <form id="rol-duzenle-form" onSubmit={kaydet} className="ap-scroll ap-profil-govde">
+            {hata && <p className="ap-admin-modal-hata mb-0">{hata}</p>}
+
+            <fieldset className="ap-profil-fieldset ap-profil-fieldset--salt">
+              <legend className="ap-profil-legend">Rol kodu (değiştirilemez)</legend>
+              <div className="ap-profil-input-satir">
+                <input className="ap-profil-input" value={rol.kod} disabled />
+              </div>
+            </fieldset>
+
+            <fieldset className="ap-profil-fieldset">
+              <legend className="ap-profil-legend">
+                Rol adı<span className="ap-profil-zorunlu">*</span>
+              </legend>
+              <div className="ap-profil-input-satir">
+                <input
+                  className="ap-profil-input"
+                  value={form.baslik}
+                  onChange={(e) => setForm({ ...form, baslik: e.target.value })}
+                  required
+                  autoFocus
+                />
+              </div>
+            </fieldset>
+
+            <fieldset className="ap-profil-fieldset">
+              <legend className="ap-profil-legend">Açıklama</legend>
+              <div className="ap-profil-input-satir">
+                <textarea
+                  className="ap-profil-input min-h-[84px] resize-y"
+                  value={form.aciklama}
+                  onChange={(e) => setForm({ ...form, aciklama: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                />
+              </div>
+            </fieldset>
+
+            {sistemRolu && (
+              <p className="ap-muted m-0 text-xs">Sistem rolü: kod değiştirilemez, silinemez.</p>
+            )}
+          </form>
+
+          <footer className="ap-profil-footer">
+            <button type="button" className="ap-modal-iptal-tam-btn" onClick={kapat}>
+              İptal
+            </button>
+            <button type="submit" form="rol-duzenle-form" className="ap-profil-kaydet-btn">
+              <span>Uygula</span>
+              <span className="ap-profil-kaydet-alt">(ENTER)</span>
+            </button>
+          </footer>
         </div>
       </div>
     </div>

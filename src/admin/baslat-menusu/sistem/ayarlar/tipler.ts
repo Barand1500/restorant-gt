@@ -75,17 +75,27 @@ export interface SistemAyarlariForm {
   scriptAyarlari: ScriptAyarlari;
 }
 
-export type SistemSekmeId = 'genel' | 'bakim' | 'sayfa404' | 'dil' | 'guvenlik' | 'script' | 'sagTik' | 'eklentiler';
+export type SistemSekmeId =
+  | 'genel'
+  | 'gorunum'
+  | 'bakim'
+  | 'sayfa404'
+  | 'dil'
+  | 'guvenlik'
+  | 'script'
+  | 'sagTik'
+  | 'eklentiler';
 
 export const SISTEM_SEKMELER: { id: SistemSekmeId; ad: string; ikon: string }[] = [
-  { id: 'genel', ad: 'Genel', ikon: '⚡' },
-  { id: 'bakim', ad: 'Bakım Modu', ikon: '🔧' },
-  { id: 'sayfa404', ad: '404 Sayfası', ikon: '🚫' },
-  { id: 'dil', ad: 'Panel Dili', ikon: '🌐' },
-  { id: 'guvenlik', ad: 'Güvenlik', ikon: '🛡️' },
-  { id: 'script', ad: 'Script Ayarları', ikon: '</>' },
-  { id: 'eklentiler', ad: 'Eklentiler', ikon: '🧩' },
-  { id: 'sagTik', ad: 'Sağ Tık Paneli', ikon: '🖱️' },
+  { id: 'genel', ad: 'Genel', ikon: 'yildirim' },
+  { id: 'gorunum', ad: 'Görünüm', ikon: 'palet' },
+  { id: 'bakim', ad: 'Bakım Modu', ikon: 'tamir' },
+  { id: 'sayfa404', ad: '404 Sayfası', ikon: 'engelle' },
+  { id: 'dil', ad: 'Panel Dili', ikon: 'dunya' },
+  { id: 'guvenlik', ad: 'Güvenlik', ikon: 'kalkan' },
+  { id: 'script', ad: 'Script Ayarları', ikon: 'kod' },
+  { id: 'eklentiler', ad: 'Eklentiler', ikon: 'eklenti' },
+  { id: 'sagTik', ad: 'Sağ Tık Paneli', ikon: 'fare' },
 ];
 
 export const PANEL_DILLERI: { kod: string; ad: string }[] = [

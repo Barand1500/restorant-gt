@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminModulKabuk, AdminPanelKarti } from '@/admin/ortak/AdminBilesenleri';
-import { formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani } from '@/formlar/FormAlani';
 import { AcikPusulaTablosu } from '@/admin/baslat-menusu/raporlar/aktif-masalar/bilesenler/AcikPusulaTablosu';
 import {
   AKTIF_MASALAR_GRUPLAMA_SECENEKLERI,
@@ -122,25 +123,21 @@ export function AktifMasalarSayfasi() {
             </label>
 
             <div className="ap-aktif-masalar-alt-sag">
-              <label className="ap-aktif-masalar-gruplama">
-                Gruplama
-                <select
-                  className={formSelectSinifi}
+              <FormAlani etiket="Gruplama" className="min-w-[165px]">
+                <FormAcilirSecim
                   value={gorunum.gruplama}
-                  onChange={(e) => gruplamaDegistir(e.target.value as AktifMasalarGruplama)}
+                  onChange={(v) => gruplamaDegistir(v as AktifMasalarGruplama)}
                   aria-label="Gruplama"
-                >
-                  {AKTIF_MASALAR_GRUPLAMA_SECENEKLERI.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.etiket}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  secenekler={AKTIF_MASALAR_GRUPLAMA_SECENEKLERI.map((g) => ({
+                    value: g.id,
+                    label: g.etiket,
+                  }))}
+                />
+              </FormAlani>
 
               <button
                 type="button"
-                className="ap-eklenti-islem-btn ap-eklenti-islem-btn-birincil"
+                className="ap-eklenti-islem-btn ap-eklenti-islem-btn-birincil ap-aktif-masalar-guncelle-btn"
                 onClick={guncelle}
               >
                 Güncelle

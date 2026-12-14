@@ -1,5 +1,6 @@
 import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormSaatSecici } from '@/formlar/FormSaatSecici';
+import { FormTarihSecici } from '@/formlar/FormTarihSecici';
 import { AKTIF_GUN_SECENEKLERI } from '@/admin/baslat-menusu/happy-hour-fiyat-listeleri/varsayilanVeri';
 import type { FiyatOtomasyonKaydi } from '@/admin/baslat-menusu/happy-hour-fiyat-listeleri/tipler';
 
@@ -61,35 +62,31 @@ export function FiyatListeOtomasyonPanel({
                     />
                   </td>
                   <td>
-                    <input
-                      type="date"
-                      className={formInputSinifi}
+                    <FormTarihSecici
                       value={kayit.donemBaslangic}
-                      onChange={(e) => onKayitDegistir(kayit.id, 'donemBaslangic', e.target.value)}
+                      onChange={(deger) => onKayitDegistir(kayit.id, 'donemBaslangic', deger)}
+                      aria-label="Dönem başlangıç"
                     />
                   </td>
                   <td>
-                    <input
-                      type="date"
-                      className={formInputSinifi}
+                    <FormTarihSecici
                       value={kayit.donemSonu}
-                      onChange={(e) => onKayitDegistir(kayit.id, 'donemSonu', e.target.value)}
+                      onChange={(deger) => onKayitDegistir(kayit.id, 'donemSonu', deger)}
+                      aria-label="Dönem sonu"
                     />
                   </td>
                   <td>
-                    <input
-                      type="time"
-                      className={formInputSinifi}
+                    <FormSaatSecici
                       value={kayit.baslangicSaati}
-                      onChange={(e) => onKayitDegistir(kayit.id, 'baslangicSaati', e.target.value)}
+                      onChange={(deger) => onKayitDegistir(kayit.id, 'baslangicSaati', deger)}
+                      aria-label="Başlangıç saati"
                     />
                   </td>
                   <td>
-                    <input
-                      type="time"
-                      className={formInputSinifi}
+                    <FormSaatSecici
                       value={kayit.bitisSaati}
-                      onChange={(e) => onKayitDegistir(kayit.id, 'bitisSaati', e.target.value)}
+                      onChange={(deger) => onKayitDegistir(kayit.id, 'bitisSaati', deger)}
+                      aria-label="Bitiş saati"
                     />
                   </td>
                   <td>

@@ -1,5 +1,5 @@
 import { AdminAnahtarDugme } from '@/admin/ortak/AdminFormBilesenleri';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import type { EFaturaOtomatikServis, EFaturaServisAyarlari } from '@/admin/baslat-menusu/e-fatura-ayarlari/tipler';
 
 interface EFaturaServisPanelProps {
@@ -35,8 +35,7 @@ function OtomatikServisKarti({
         />
       </div>
       <div className="ap-efatura-servis-saat">
-        <label className="ap-efatura-alan">
-          <span className="ap-efatura-etiket">Saat</span>
+        <FormAlani etiket="Saat">
           <input
             type="number"
             min={0}
@@ -45,9 +44,8 @@ function OtomatikServisKarti({
             value={servis.saat}
             onChange={(e) => onDegistir({ ...servis, saat: e.target.value })}
           />
-        </label>
-        <label className="ap-efatura-alan">
-          <span className="ap-efatura-etiket">Dakika</span>
+        </FormAlani>
+        <FormAlani etiket="Dakika">
           <input
             type="number"
             min={0}
@@ -56,7 +54,7 @@ function OtomatikServisKarti({
             value={servis.dakika}
             onChange={(e) => onDegistir({ ...servis, dakika: e.target.value })}
           />
-        </label>
+        </FormAlani>
       </div>
       <button type="button" className="ap-efatura-ikincil-btn" onClick={onGuncelle}>
         {guncelleEtiket}
@@ -73,8 +71,7 @@ export function EFaturaServisPanel({ servis, onServisDegistir, onVeritabaniKur }
       <section className="ap-efatura-panel ap-efatura-servis-sunucu">
         <h3 className="ap-efatura-panel-baslik">Sunucu Bilgileri</h3>
         <div className="ap-efatura-form-grid">
-          <label className="ap-efatura-alan">
-            <span className="ap-efatura-etiket">SQL Server Adı</span>
+          <FormAlani etiket="SQL Server Adı">
             <input
               type="text"
               className={formInputSinifi}
@@ -83,9 +80,8 @@ export function EFaturaServisPanel({ servis, onServisDegistir, onVeritabaniKur }
                 onServisDegistir({ ...servis, sunucu: { ...sunucu, sqlServerAdi: e.target.value } })
               }
             />
-          </label>
-          <label className="ap-efatura-alan">
-            <span className="ap-efatura-etiket">Katalog Adı</span>
+          </FormAlani>
+          <FormAlani etiket="Katalog Adı">
             <input
               type="text"
               className={formInputSinifi}
@@ -94,9 +90,8 @@ export function EFaturaServisPanel({ servis, onServisDegistir, onVeritabaniKur }
                 onServisDegistir({ ...servis, sunucu: { ...sunucu, katalogAdi: e.target.value } })
               }
             />
-          </label>
-          <label className="ap-efatura-alan">
-            <span className="ap-efatura-etiket">Kullanıcı Adı</span>
+          </FormAlani>
+          <FormAlani etiket="Kullanıcı Adı">
             <input
               type="text"
               className={formInputSinifi}
@@ -105,18 +100,16 @@ export function EFaturaServisPanel({ servis, onServisDegistir, onVeritabaniKur }
                 onServisDegistir({ ...servis, sunucu: { ...sunucu, kullaniciAdi: e.target.value } })
               }
             />
-          </label>
-          <label className="ap-efatura-alan">
-            <span className="ap-efatura-etiket">Parola</span>
+          </FormAlani>
+          <FormAlani etiket="Parola">
             <input
               type="password"
               className={formInputSinifi}
               value={sunucu.parola}
               onChange={(e) => onServisDegistir({ ...servis, sunucu: { ...sunucu, parola: e.target.value } })}
             />
-          </label>
-          <label className="ap-efatura-alan ap-efatura-alan-tam">
-            <span className="ap-efatura-etiket">E Fatura Servis Adresi</span>
+          </FormAlani>
+          <FormAlani etiket="E Fatura Servis Adresi" className="ap-efatura-alan-tam">
             <input
               type="text"
               className={formInputSinifi}
@@ -125,7 +118,7 @@ export function EFaturaServisPanel({ servis, onServisDegistir, onVeritabaniKur }
                 onServisDegistir({ ...servis, sunucu: { ...sunucu, eFaturaServisAdresi: e.target.value } })
               }
             />
-          </label>
+          </FormAlani>
         </div>
         <div className="ap-efatura-servis-sunucu-btns">
           <button type="button" className="ap-efatura-ikincil-btn" onClick={onVeritabaniKur}>

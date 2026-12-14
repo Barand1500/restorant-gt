@@ -1,4 +1,4 @@
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormSaatSecici } from '@/formlar/FormSaatSecici';
 import type { RaporKayit } from '@/admin/baslat-menusu/raporlar/tipler';
 import { KOLAY_SAAT_SECENEKLERI, KOLAY_TARIH_SECENEKLERI } from '@/admin/baslat-menusu/raporlar/varsayilanVeri';
 import { kolaySaatUygula, kolayTarihUygula, saatAraligiHesapla, saatAraligiMetni } from '@/admin/baslat-menusu/raporlar/yardimci';
@@ -73,11 +73,11 @@ export function RaporTarihPanel({ kayit, onKayitDegistir }: RaporTarihPanelProps
             ariaLabel="Başlangıç tarihi"
           />
           <span className="ap-rapor-aralik-etiket">Saat:</span>
-          <input
-            type="time"
-            className={`${formInputSinifi} ap-rapor-saat-girdi`}
+          <FormSaatSecici
             value={kayit.baslangicSaat}
-            onChange={(e) => onKayitDegistir({ ...kayit, baslangicSaat: e.target.value })}
+            onChange={(baslangicSaat) => onKayitDegistir({ ...kayit, baslangicSaat })}
+            kapsayiciSinif="ap-rapor-saat-girdi"
+            aria-label="Başlangıç saati"
           />
         </div>
 
@@ -89,11 +89,11 @@ export function RaporTarihPanel({ kayit, onKayitDegistir }: RaporTarihPanelProps
             ariaLabel="Bitiş tarihi"
           />
           <span className="ap-rapor-aralik-etiket">Saat:</span>
-          <input
-            type="time"
-            className={`${formInputSinifi} ap-rapor-saat-girdi`}
+          <FormSaatSecici
             value={kayit.bitisSaat}
-            onChange={(e) => onKayitDegistir({ ...kayit, bitisSaat: e.target.value })}
+            onChange={(bitisSaat) => onKayitDegistir({ ...kayit, bitisSaat })}
+            kapsayiciSinif="ap-rapor-saat-girdi"
+            aria-label="Bitiş saati"
           />
         </div>
 

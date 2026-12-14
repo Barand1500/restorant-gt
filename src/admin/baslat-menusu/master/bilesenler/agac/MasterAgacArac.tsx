@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 export function useAgacAcik() {
   const [acikIdler, setAcikIdler] = useState<Set<string>>(new Set());
@@ -83,7 +84,7 @@ export function MasterAgacKart({
         disabled={!genisletilebilir}
       >
         <span className="ap-master-agac-kart-ikon" aria-hidden>
-          {ikon}
+          <AdminIkon ad={ikon} boyut={16} />
         </span>
         <span className="ap-master-agac-kart-metin min-w-0 text-left">
           <span className="ap-heading block truncate text-sm font-semibold">{baslik}</span>
@@ -119,12 +120,12 @@ interface MasterAgacDugumProps {
   girinti?: boolean;
 }
 
-export function MasterAgacDugum({ ikon = '·', baslik, altMetin, aktif = true, ek, girinti }: MasterAgacDugumProps) {
+export function MasterAgacDugum({ ikon = 'belge', baslik, altMetin, aktif = true, ek, girinti }: MasterAgacDugumProps) {
   return (
     <div className={`ap-master-agac-dugum ${girinti ? 'ap-master-agac-dugum-girinti' : ''}`}>
       <span className="ap-master-agac-dugum-cizgi" aria-hidden />
       <span className="ap-master-agac-dugum-ikon" aria-hidden>
-        {ikon}
+        <AdminIkon ad={ikon} boyut={14} />
       </span>
       <div className="ap-master-agac-dugum-metin min-w-0">
         <span className="block truncate text-sm font-medium">{baslik}</span>
@@ -148,8 +149,8 @@ export function MasterAgacPaketRozet({
   const sinif =
     durum === 'aktif' ? 'ap-master-agac-paket-aktif' : durum === 'yakinda' ? 'ap-master-agac-paket-uyari' : '';
   return (
-    <span className={`ap-master-agac-paket ${sinif}`}>
-      📦 {paketAdi}
+    <span className={`ap-master-agac-paket inline-flex items-center gap-1 ${sinif}`}>
+      <AdminIkon ad="paket" boyut={12} /> {paketAdi}
     </span>
   );
 }

@@ -1,5 +1,6 @@
 import type { MasterSekmeId } from '@/admin/baslat-menusu/master/tipler';
 import { MASTER_SEKMELER } from '@/admin/baslat-menusu/master/tipler';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface MasterSekmeCubuguProps {
   aktif: MasterSekmeId;
@@ -17,7 +18,7 @@ export function MasterSekmeCubugu({ aktif, onDegistir }: MasterSekmeCubuguProps)
           className={`ap-sistem-sekme ${aktif === s.id ? 'ap-sistem-sekme-aktif' : ''}`}
         >
           <span className="ap-sistem-sekme-ikon" aria-hidden>
-            {s.ikon}
+            <AdminIkon ad={s.ikon} />
           </span>
           {s.ad}
         </button>

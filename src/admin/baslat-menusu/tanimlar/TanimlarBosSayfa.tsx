@@ -1,4 +1,5 @@
 import { AdminModulKabuk, AdminPanelKarti } from '@/admin/ortak/AdminBilesenleri';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface TanimlarBosSayfaProps {
   baslik: string;
@@ -10,8 +11,8 @@ export function TanimlarBosSayfa({ baslik, aciklama }: TanimlarBosSayfaProps) {
     <AdminModulKabuk baslik={baslik} aciklama={aciklama} onizleGoster={false}>
       <AdminPanelKarti baslik="İçerik hazırlanıyor" altBaslik="Bu sayfa yakında doldurulacak">
         <div className="ap-master-bos-durum py-10">
-          <p className="text-4xl" aria-hidden>
-            📋
+          <p className="ap-muted text-4xl" aria-hidden>
+            <AdminIkon ad="pano" />
           </p>
           <p className="ap-heading mt-4 text-sm font-semibold">{baslik}</p>
           <p className="ap-muted mt-2 max-w-md text-sm">

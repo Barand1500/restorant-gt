@@ -1,5 +1,6 @@
 import { type KeyboardEvent } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import {
   TANIMLAR_FIYAT_LISTELERI,
   type TanimlarKullanici,
@@ -98,24 +99,19 @@ function FiyatListesiHucre({
 }) {
   if (duzenlemeAktif) {
     return (
-      <select
-        className={`${formSelectSinifi} ap-master-excel-input w-full`}
+      <FormAcilirSecim
+        className="ap-master-excel-input"
         value={inputDeger}
-        onChange={(e) => {
-          onDegistir(e.target.value);
-          onBitir();
-        }}
-        onBlur={onBitir}
+        baslangicAcik
+        onChange={onDegistir}
+        onKapat={onBitir}
         onClick={(e) => e.stopPropagation()}
-        autoFocus
         aria-label="Fiyat listesi"
-      >
-        {TANIMLAR_FIYAT_LISTELERI.map((f) => (
-          <option key={f || 'bos'} value={f}>
-            {f || '(Boş — Happy Hour)'}
-          </option>
-        ))}
-      </select>
+        secenekler={TANIMLAR_FIYAT_LISTELERI.map((f) => ({
+          value: f,
+          label: f || '(Boş — Happy Hour)',
+        }))}
+      />
     );
   }
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import type { MasterPaket, PaketFormGirdi } from '@/admin/baslat-menusu/master/paketler/api';
 import {
   PAKET_PARA_BIRIMLERI,
@@ -109,7 +110,7 @@ export function PaketKayitModal({ acik, duzenlenen, kaydediliyor, onKapat, onKay
       acik={acik}
       onKapat={onKapat}
       baslik={duzenlenen ? 'Paket Düzenle' : 'Yeni Paket'}
-      ikon="📦"
+      ikon="paket"
       genislik="sm"
       baslikId="paket-kayit-baslik"
       kapatmaDevreDisi={kaydediliyor}
@@ -191,24 +192,19 @@ export function PaketKayitModal({ acik, duzenlenen, kaydediliyor, onKapat, onKay
                   if (ondalikKabul(v)) setForm((f) => ({ ...f, fiyat: v }));
                 }}
               />
-              <select
-                className={`${formSelectSinifi} ap-master-para-birimi-sec`}
+              <FormAcilirSecim
+                kapsayiciSinif="w-auto"
+                className="ap-master-para-birimi-sec"
                 value={form.paraBirimi}
-                onChange={(e) =>
+                onChange={(v) =>
                   setForm((f) => ({
                     ...f,
-                    paraBirimi: paketParaBirimiNormallestir(e.target.value),
+                    paraBirimi: paketParaBirimiNormallestir(v),
                   }))
                 }
                 aria-label="Para birimi"
-                title={PAKET_PARA_BIRIMLERI.find((pb) => pb.kod === form.paraBirimi)?.etiket}
-              >
-                {PAKET_PARA_BIRIMLERI.map((pb) => (
-                  <option key={pb.kod} value={pb.kod}>
-                    {pb.sembol}
-                  </option>
-                ))}
-              </select>
+                secenekler={PAKET_PARA_BIRIMLERI.map((pb) => ({ value: pb.kod, label: pb.sembol }))}
+              />
             </div>
           </div>
         </div>

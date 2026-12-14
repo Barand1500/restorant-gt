@@ -1,4 +1,6 @@
 import { formInputSinifi } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 import { MetinSayiHucre } from '@/admin/baslat-menusu/menu-tanimlari/bilesenler/MetinSayiHucre';
 import type { MenuUrunFiyat } from '@/admin/baslat-menusu/menu-tanimlari/tipler';
 import { urunBul } from '@/admin/baslat-menusu/tanimlar/kullanicilar/urunYetkiTipler';
@@ -19,7 +21,9 @@ export function MenuUrunFiyatModal({ acik, urunId, fiyatlar, onDegistir, onKapat
   return (
     <div className="ap-admin-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="menu-fiyat-baslik">
       <button type="button" className="ap-admin-modal-backdrop" aria-label="Kapat" onClick={onKapat} />
-      <div className="ap-admin-modal ap-menu-tanim-fiyat-modal">
+      <div className="ap-modal-donen-wrap ap-modal-donen-wrap--fiyat">
+        <RehberDonenKenarlik />
+        <div className="ap-admin-modal ap-menu-tanim-fiyat-modal">
         <header className="ap-admin-modal-header">
           <div>
             <h2 id="menu-fiyat-baslik" className="ap-admin-modal-baslik">
@@ -27,11 +31,18 @@ export function MenuUrunFiyatModal({ acik, urunId, fiyatlar, onDegistir, onKapat
             </h2>
             {urun ? <p className="ap-admin-modal-alt">{urun.ad}</p> : null}
           </div>
-          <button type="button" className="ap-admin-modal-kapat" onClick={onKapat}>
-            ✕
+          <button type="button" className="ap-admin-modal-kapat" onClick={onKapat} aria-label="Kapat">
+            <AdminIkon ad="kapat" boyut={14} />
           </button>
         </header>
 
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            onKapat();
+          }}
+        >
         <div className="ap-admin-modal-icerik">
           <table className="ap-menu-tanim-fiyat-tablo">
             <thead>
@@ -65,10 +76,12 @@ export function MenuUrunFiyatModal({ acik, urunId, fiyatlar, onDegistir, onKapat
         </div>
 
         <footer className="ap-admin-modal-footer">
-          <button type="button" className="ap-eklenti-islem-btn ap-eklenti-islem-btn-birincil" onClick={onKapat}>
+          <button type="submit" className="ap-eklenti-islem-btn ap-eklenti-islem-btn-birincil">
             Tamam
           </button>
         </footer>
+        </form>
+        </div>
       </div>
     </div>
   );

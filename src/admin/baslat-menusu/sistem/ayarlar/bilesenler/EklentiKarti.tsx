@@ -1,8 +1,15 @@
 import type { EklentiKart } from '@/admin/ortak/tipler/eklenti';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
-function yildizGoster(puan: number) {
+function Yildizlar({ puan }: { puan: number }) {
   const dolu = Math.round(puan);
-  return '★'.repeat(dolu) + '☆'.repeat(5 - dolu);
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <AdminIkon key={i} ad={i < dolu ? 'yildiz' : 'yildiz-bos'} boyut={12} />
+      ))}
+    </span>
+  );
 }
 
 function kurulumMetni(sayi: number) {
@@ -37,7 +44,7 @@ export function EklentiKarti({
       <div className="ap-eklenti-kart-ust">
         <div className="ap-eklenti-kart-baslik-alan">
           <span className="ap-eklenti-kart-ikon" aria-hidden>
-            {eklenti.ikon}
+            <AdminIkon ad={eklenti.ikon} />
           </span>
           <div className="ap-eklenti-kart-baslik-metin">
             <h4 className="ap-eklenti-kart-ad">{eklenti.ad}</h4>
@@ -77,12 +84,14 @@ export function EklentiKarti({
       </div>
       <p className="ap-eklenti-kart-aciklama">{eklenti.aciklama}</p>
       <div className="ap-eklenti-kart-alt">
-        <span className="ap-eklenti-puan" title={`${eklenti.puan} / 5`}>
-          {yildizGoster(eklenti.puan)} ({Math.round(eklenti.puan * 20)})
+        <span className="ap-eklenti-puan inline-flex items-center gap-1" title={`${eklenti.puan} / 5`}>
+          <Yildizlar puan={eklenti.puan} /> ({Math.round(eklenti.puan * 20)})
         </span>
         <span>{kurulumMetni(eklenti.etkinKurulum)}</span>
         <span>Son güncelleme: {eklenti.sonGuncelleme}</span>
-        <span className="ap-eklenti-uyum">✓ Uyumlu</span>
+        <span className="ap-eklenti-uyum inline-flex items-center gap-1">
+          <AdminIkon ad="onay" boyut={13} /> Uyumlu
+        </span>
       </div>
     </article>
   );

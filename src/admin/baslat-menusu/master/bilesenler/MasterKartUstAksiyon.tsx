@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
-import { formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
 import { MasterArama } from '@/admin/baslat-menusu/master/bilesenler/MasterArama';
 
 interface MasterKartUstAksiyonBaglam {
@@ -49,18 +49,14 @@ export function MasterDurumFiltre({
   ariaLabel?: string;
 }) {
   return (
-    <select
-      className={`${formSelectSinifi} ap-master-kart-durum-filtre`}
+    <FormAcilirSecim
+      kapsayiciSinif="w-auto"
+      className="ap-master-kart-durum-filtre"
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={onChange}
       aria-label={ariaLabel}
-    >
-      {secenekler.map((s) => (
-        <option key={s.value} value={s.value}>
-          {s.label}
-        </option>
-      ))}
-    </select>
+      secenekler={secenekler}
+    />
   );
 }
 

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import {
   lisansDurumEtiketi,
   tarihGoster,
@@ -25,9 +26,9 @@ interface LisansAgacGorunumuProps {
 const DURUM_SIRASI: LisansDurumKod[] = ['aktif', 'yakinda', 'pasif'];
 
 const DURUM_IKON: Record<LisansDurumKod, string> = {
-  aktif: '✅',
-  yakinda: '⏳',
-  pasif: '⏸️',
+  aktif: 'onay-daire',
+  yakinda: 'bekliyor',
+  pasif: 'duraklat',
 };
 
 function paketOzet(p: MasterPaket): string {
@@ -52,7 +53,7 @@ function LisansFirmaSatiri({ lisans }: { lisans: MasterLisans }) {
     <div className="ap-master-agac-dugum ap-master-agac-dugum-girinti">
       <span className="ap-master-agac-dugum-cizgi" aria-hidden />
       <span className="ap-master-agac-dugum-ikon" aria-hidden>
-        🏢
+        <AdminIkon ad="bina" boyut={14} />
       </span>
       <div className="ap-master-agac-dugum-metin min-w-0">
         <span className="block truncate text-sm font-medium">{firmaEtiketi(lisans)}</span>
@@ -121,7 +122,7 @@ export function LisansAgacGorunumu({ lisanslar, paketler, filtre }: LisansAgacGo
               id={paketId}
               acik={acikMi(paketId)}
               onToggle={() => toggle(paketId)}
-              ikon="📦"
+              ikon="paket"
               baslik={grup.paketAdi}
               altMetin={grup.paket ? paketOzet(grup.paket) : undefined}
               sayacEtiket={`${grup.toplam} lisans`}

@@ -32,7 +32,7 @@ function BayiAltAgaci({ bayi, tumBayiler, derinlik = 0 }: { bayi: MasterBayi; tu
       {altlar.map((alt) => (
         <div key={alt.id}>
           <MasterAgacDugum
-            ikon="🏢"
+            ikon="bina"
             baslik={alt.unvan}
             altMetin={alt.eposta ?? alt.il ?? undefined}
             aktif={alt.aktif}
@@ -84,7 +84,7 @@ export function BayiAgacGorunumu({ bayiler, arama, filtre }: BayiAgacGorunumuPro
               id={id}
               acik={acikMi(id)}
               onToggle={() => toggle(id)}
-              ikon="🏢"
+              ikon="bina"
               baslik={bayi.unvan}
               altMetin={bayi.eposta ?? bayi.il ?? undefined}
               sayacEtiket={`${bayi.firmaSayisi} Firma${altSayisi > 0 ? ` · ${altSayisi} alt bayi` : ''}`}

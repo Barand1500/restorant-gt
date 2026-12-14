@@ -1,4 +1,5 @@
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { iskontoIfadesiHesapla } from '@/araclar/iskontoYardimci';
 import {
   EpostaOneriAlani,
@@ -157,21 +158,14 @@ export function SubeKayitPanel({
       <div className="ap-master-sube-ekle-grid">
         <div className="sm:col-span-2">
           <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Firma *</label>
-          <select
-            className={formSelectSinifi}
-            value={form.firmaId || ''}
+          <FormAcilirSecim
+            value={form.firmaId ? String(form.firmaId) : ''}
             disabled={kaydediliyor || aktifFirmalar.length === 0}
-            onChange={(e) => setForm((f) => ({ ...f, firmaId: Number(e.target.value) }))}
-          >
-            <option value="" disabled>
-              Firma seçin
-            </option>
-            {aktifFirmalar.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.tabelaAdi ?? f.unvan}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, firmaId: Number(v) }))}
+            placeholder="Firma seçin"
+            aria-label="Firma"
+            secenekler={aktifFirmalar.map((f) => ({ value: String(f.id), label: f.tabelaAdi ?? f.unvan }))}
+          />
         </div>
 
         <div>
@@ -188,18 +182,13 @@ export function SubeKayitPanel({
 
         <div>
           <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Şube tipi</label>
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
             value={form.subeTipi}
             disabled={kaydediliyor}
-            onChange={(e) => setForm((f) => ({ ...f, subeTipi: e.target.value as SubeTipi }))}
-          >
-            {SUBE_TIP_SECENEKLERI.map((t) => (
-              <option key={t.kod} value={t.kod}>
-                {t.etiket}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, subeTipi: v as SubeTipi }))}
+            aria-label="Şube tipi"
+            secenekler={SUBE_TIP_SECENEKLERI.map((t) => ({ value: t.kod, label: t.etiket }))}
+          />
         </div>
 
         <div className="sm:col-span-2">

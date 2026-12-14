@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KesifOkYonu, SistemKesifAdim, SistemKesifTur } from '@/admin/ortak/tipler/sistemKesif';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface Rect {
   top: number;
@@ -291,7 +292,9 @@ export function SistemKesifTurOverlay({
           data-ok={kart.okYonu}
         >
           <div className="ap-kesif-kart-ust">
-            <span className="ap-kesif-kart-rozet">{tur.ikon}</span>
+            <span className="ap-kesif-kart-rozet">
+              <AdminIkon ad={tur.ikon} />
+            </span>
             <span className="ap-kesif-kart-sira">
               Adım {adimIdx + 1} / {tur.adimlar.length}
             </span>
@@ -323,8 +326,14 @@ export function SistemKesifTurOverlay({
                   ← Geri
                 </button>
               )}
-              <button type="button" className="ap-kesif-ileri" onClick={ileri}>
-                {sonAdim ? 'Bitir ✓' : 'İleri →'}
+              <button type="button" className="ap-kesif-ileri inline-flex items-center gap-1" onClick={ileri}>
+                {sonAdim ? (
+                  <>
+                    Bitir <AdminIkon ad="onay" boyut={13} />
+                  </>
+                ) : (
+                  'İleri →'
+                )}
               </button>
             </div>
           </div>

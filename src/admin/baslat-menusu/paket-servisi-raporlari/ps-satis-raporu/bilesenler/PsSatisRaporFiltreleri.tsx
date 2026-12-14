@@ -1,4 +1,6 @@
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani } from '@/formlar/FormAlani';
+import { FormTarihSecici } from '@/formlar/FormTarihSecici';
 import type { PsSatisRaporFiltre } from '@/admin/baslat-menusu/paket-servisi-raporlari/ps-satis-raporu/tipler';
 import { psUrunFiltreSecenekleri } from '@/admin/baslat-menusu/paket-servisi-raporlari/ps-satis-raporu/yardimci';
 
@@ -25,40 +27,35 @@ export function PsSatisRaporFiltreleri({
 
       <div className="ap-satis-rapor-filtre-alanlar">
         <div className="ap-satis-rapor-filtre-satir ap-ps-satis-rapor-filtre-satir">
-          <label className="ap-satis-rapor-etiket ap-satis-rapor-etiket-genis">
-            <span>Tarih Aralığı</span>
+          <FormAlani etiket="Tarih Aralığı" className="ap-satis-rapor-etiket-genis">
             <div className="ap-satis-rapor-tarih-cift">
-              <input
-                type="datetime-local"
-                className={formInputSinifi}
+              <FormTarihSecici
+                saatli
                 value={filtre.baslangic}
-                onChange={(e) => onChange({ ...filtre, baslangic: e.target.value })}
+                onChange={(baslangic) => onChange({ ...filtre, baslangic })}
+                aria-label="Başlangıç tarih ve saat"
               />
               <span className="ap-satis-rapor-tarih-ayrac">—</span>
-              <input
-                type="datetime-local"
-                className={formInputSinifi}
+              <FormTarihSecici
+                saatli
                 value={filtre.bitis}
-                onChange={(e) => onChange({ ...filtre, bitis: e.target.value })}
+                onChange={(bitis) => onChange({ ...filtre, bitis })}
+                aria-label="Bitiş tarih ve saat"
               />
             </div>
-          </label>
+          </FormAlani>
 
-          <label className="ap-satis-rapor-etiket">
-            <span>Ürün</span>
-            <select
-              className={formSelectSinifi}
+          <FormAlani etiket="Ürün">
+            <FormAcilirSecim
               value={filtre.urun}
-              onChange={(e) => onChange({ ...filtre, urun: e.target.value })}
-            >
-              <option value="">Tümü</option>
-              {urunler.map((u) => (
-                <option key={u} value={u}>
-                  {u}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={(urun) => onChange({ ...filtre, urun })}
+              aria-label="Ürün"
+              secenekler={[
+                { value: '', label: 'Tümü' },
+                ...urunler.map((u) => ({ value: u, label: u })),
+              ]}
+            />
+          </FormAlani>
         </div>
 
         <button

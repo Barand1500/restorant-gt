@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { IlIlceArama, TelefonAlani } from '@/admin/baslat-menusu/master/bilesenler/MasterFormAlanlari';
 import {
   bayiTarihGoster,
@@ -104,7 +105,7 @@ export function BayiKayitModal({
       acik={acik}
       onKapat={onKapat}
       baslik={duzenlenen ? 'Bayi Düzenle' : 'Yeni Bayi Ekle'}
-      ikon="🏢"
+      ikon="bina"
       genislik="bayi"
       baslikId="bayi-kayit-baslik"
       kapatmaDevreDisi={kaydediliyor}
@@ -148,20 +149,15 @@ export function BayiKayitModal({
           </div>
           <div className="sm:col-span-2">
             <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Üst bayi</label>
-            <select
-              className={formSelectSinifi}
-              value={form.ustId ?? ''}
-              onChange={(e) =>
-                setForm({ ...form, ustId: e.target.value ? Number(e.target.value) : null })
-              }
-            >
-              <option value="">Bağımsız (ana bayi)</option>
-              {ustSecenekler.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.unvan}
-                </option>
-              ))}
-            </select>
+            <FormAcilirSecim
+              value={form.ustId != null ? String(form.ustId) : ''}
+              onChange={(v) => setForm({ ...form, ustId: v ? Number(v) : null })}
+              aria-label="Üst bayi"
+              secenekler={[
+                { value: '', label: 'Bağımsız (ana bayi)' },
+                ...ustSecenekler.map((b) => ({ value: String(b.id), label: b.unvan })),
+              ]}
+            />
           </div>
           <IlIlceArama
             il={form.il ?? ''}

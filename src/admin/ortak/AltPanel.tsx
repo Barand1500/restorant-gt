@@ -5,11 +5,12 @@ interface AltPanelProps {
   acik: boolean;
   onKapat: () => void;
   baslik: string;
-  ustAksiyon?: ReactNode;
+  ustAksiyon?: ReactNode;
+  panelSinif?: string;
   children: ReactNode;
 }
 
-export function AltPanel({ acik, onKapat, baslik, ustAksiyon, children }: AltPanelProps) {
+export function AltPanel({ acik, onKapat, baslik, ustAksiyon, panelSinif, children }: AltPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   useAksiyonCubuguPanelSync(acik, panelRef);
 
@@ -18,7 +19,7 @@ export function AltPanel({ acik, onKapat, baslik, ustAksiyon, children }: AltPan
   return (
     <>
       <button type="button" className="ap-alt-panel-backdrop" aria-label="Paneli kapat" onClick={onKapat} />
-      <div ref={panelRef} className="ap-alt-panel ap-alt-panel--kenarlik-anim">
+      <div ref={panelRef} className={`ap-alt-panel ap-alt-panel--kenarlik-anim${panelSinif ? ` ${panelSinif}` : ''}`}>
         <div className="ap-alt-panel-baslik">
           <h3 className="ap-alt-panel-baslik-metin">{baslik}</h3>
           {ustAksiyon}

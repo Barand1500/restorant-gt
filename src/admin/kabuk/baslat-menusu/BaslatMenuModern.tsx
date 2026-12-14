@@ -1,7 +1,11 @@
 import { forwardRef, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { ClipboardCheck, Star } from 'lucide-react';
 import { sekmeAyarlariOku } from '@/admin/baslat-menusu/sistem/sekme-yonetimi/yardimci';
+import { modulBul } from '@/admin/veri/adminMenuYapisi';
 import { usePanelDil } from '@/baglamlar/PanelDilContext';
 import type { AdminModul } from '@/admin/ortak/tipler/admin';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+import { useFavoriSayfalar } from '@/admin/ortak/favoriSayfalarYardimci';
 import { BaslatMenuArama } from './BaslatMenuArama';
 import { KATEGORI_IKON, type BaslatMenuDurumu } from './baslatMenuOrtak';
 
@@ -10,18 +14,21 @@ interface BaslatMenuModernProps {
   menuDurumu: BaslatMenuDurumu;
   onModulSec: (modul: AdminModul) => void;
   onKapat: () => void;
+  onProfilAc?: () => void;
   kenarlikAnim?: boolean;
   dockStil?: CSSProperties;
   dockYerlesim?: 'kare' | 'dikdortgen';
 }
 
 export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps>(function BaslatMenuModern(
-  { menuDurumu, onModulSec, onKapat, kenarlikAnim = false, dockStil, dockYerlesim = 'dikdortgen' },
+  { menuDurumu, onModulSec, onKapat, onProfilAc, kenarlikAnim = false, dockStil, dockYerlesim = 'dikdortgen' },
   ref
 ) {
   const { t } = usePanelDil();
   const { arama, setArama, seciliKategori, seciliKategoriAyarla, modulAcildi, sonuclar, gorunurModuller, kategoriler } =
     menuDurumu;
+  const { favoriIdler } = useFavoriSayfalar();
+  const [favoriModu, setFavoriModu] = useState(false);
   const [modernAyar, setModernAyar] = useState(() => {
     const ayar = sekmeAyarlariOku();
     return {
@@ -42,9 +49,25 @@ export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps
     return () => window.removeEventListener('ap-sekme-ayarlari-guncellendi', handler);
   }, []);
 
+  const kaynakModuller = useMemo(
+    () =>
+      favoriModu
+        ? favoriIdler
+            .map((id) => gorunurModuller.find((m) => m.id === id))
+            .filter((m): m is AdminModul => Boolean(m))
+        : gorunurModuller,
+    [favoriModu, favoriIdler, gorunurModuller]
+  );
+
+  const aktifSonuclar = useMemo(() => {
+    if (!favoriModu) return sonuclar;
+    const favoriSet = new Set(favoriIdler);
+    return sonuclar.filter((m) => favoriSet.has(m.id));
+  }, [favoriModu, sonuclar, favoriIdler]);
+
   const doluKategoriler = useMemo(
-    () => kategoriler.filter((k) => gorunurModuller.some((m) => m.kategori === k)),
-    [kategoriler, gorunurModuller]
+    () => kategoriler.filter((k) => kaynakModuller.some((m) => m.kategori === k)),
+    [kategoriler, kaynakModuller]
   );
 
   useEffect(() => {
@@ -61,10 +84,10 @@ export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps
   };
 
   const seciliModuller = seciliKategori
-    ? gorunurModuller.filter((m) => m.kategori === seciliKategori)
+    ? kaynakModuller.filter((m) => m.kategori === seciliKategori)
     : [];
 
-  const toplamModul = arama ? sonuclar.length : gorunurModuller.length;
+  const toplamModul = arama ? aktifSonuclar.length : kaynakModuller.length;
   const tamEkran = modernAyar.kutuBoyutu === 'buyuk';
 
   return (
@@ -86,19 +109,61 @@ export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps
       <div className="ap-baslat-modern-ust">
         <div className="ap-baslat-modern-ust-icerik">
           <div className="ap-baslat-modern-baslik-alan">
-            <p className="ap-baslat-modern-baslik">{t('header.baslatMenu', 'Başlat Menüsü')}</p>
-            <p className="ap-baslat-modern-alt">
-              {toplamModul} modül · {t('header.modulAra', 'Modül veya ayar ara')}
+            <p className="ap-baslat-modern-baslik">
+              {favoriModu ? 'Favori Sayfalar' : t('header.baslatMenu', 'Başlat Menüsü')}
             </p>
+            {!favoriModu && (
+              <p className="ap-baslat-modern-alt">
+                {toplamModul} modül · {t('header.modulAra', 'Modül veya ayar ara')}
+              </p>
+            )}
           </div>
-          <button
-            type="button"
-            className="ap-baslat-modern-kapat"
-            onClick={onKapat}
-            aria-label="Menüyü kapat"
-          >
-            ✕
-          </button>
+          <div className="ap-baslat-modern-ust-aksiyonlar">
+            <button
+              type="button"
+              className={`ap-baslat-modern-ikon-btn${favoriModu ? ' ap-baslat-modern-ikon-btn--aktif' : ''}`}
+              onClick={() => setFavoriModu((f) => !f)}
+              title="Favori Sayfalar"
+              aria-label="Favori Sayfalar"
+              aria-pressed={favoriModu}
+            >
+              <Star size={15} fill={favoriModu ? 'currentColor' : 'none'} />
+            </button>
+            <button
+              type="button"
+              className="ap-baslat-modern-ikon-btn"
+              onClick={() => {
+                const mod = modulBul('yapilacaklar');
+                if (mod) modulSec(mod);
+              }}
+              title="Yapılacaklar"
+              aria-label="Yapılacaklar"
+            >
+              <ClipboardCheck size={15} />
+            </button>
+            {onProfilAc && (
+              <button
+                type="button"
+                className="ap-baslat-modern-ikon-btn"
+                onClick={() => {
+                  onKapat();
+                  onProfilAc();
+                }}
+                title="Profilim"
+                aria-label="Profilim"
+              >
+                <AdminIkon ad="kullanici" boyut={15} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="ap-baslat-modern-kapat"
+              onClick={onKapat}
+              aria-label="Menüyü kapat"
+            >
+              <AdminIkon ad="kapat" boyut={14} />
+            </button>
+          </div>
         </div>
         <BaslatMenuArama deger={arama} onDegistir={setArama} variant="modern" />
       </div>
@@ -107,45 +172,57 @@ export const BaslatMenuModern = forwardRef<HTMLDivElement, BaslatMenuModernProps
         {arama ? (
           <div className="ap-scroll ap-baslat-modern-icerik ap-baslat-modern-icerik-tam flex-1 overflow-y-auto">
             <p className="ap-baslat-modern-arama-etiket">
-              Arama sonuçları <span className="ap-baslat-modern-sayi">{sonuclar.length}</span>
+              Arama sonuçları <span className="ap-baslat-modern-sayi">{aktifSonuclar.length}</span>
             </p>
-            {sonuclar.length === 0 ? (
+            {aktifSonuclar.length === 0 ? (
               <p className="ap-baslat-modern-bos">Eşleşen modül bulunamadı.</p>
             ) : (
-              <ModulKutuGrid moduller={sonuclar} onSec={modulSec} />
+              <ModulKutuGrid moduller={aktifSonuclar} onSec={modulSec} />
             )}
           </div>
         ) : (
           <>
             <aside className="ap-baslat-modern-kategori-sutun ap-scroll">
-              <p className="ap-baslat-modern-sutun-baslik">Kategoriler</p>
-              <div className="ap-baslat-modern-kategori-kutular">
-                {doluKategoriler.map((kategori) => {
-                  const adet = gorunurModuller.filter((m) => m.kategori === kategori).length;
-                  const aktif = seciliKategori === kategori;
-                  return (
-                    <button
-                      key={kategori}
-                      type="button"
-                      className={`ap-baslat-modern-kategori-kutu${aktif ? ' ap-baslat-modern-kategori-kutu-aktif' : ''}`}
-                      onClick={() => seciliKategoriAyarla(kategori)}
-                      aria-pressed={aktif}
-                    >
-                      <span className="ap-baslat-modern-kategori-kutu-ikon" aria-hidden>
-                        {KATEGORI_IKON[kategori] ?? '•'}
-                      </span>
-                      <span className="ap-baslat-modern-kategori-kutu-ad">
-                        {t(`kategori.${kategori}`, kategori)}
-                      </span>
-                      <span className="ap-baslat-modern-kategori-kutu-sayi">{adet}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <p className="ap-baslat-modern-sutun-baslik">
+                {favoriModu ? 'Favori Kategoriler' : 'Kategoriler'}
+              </p>
+              {doluKategoriler.length === 0 ? (
+                <p className="ap-baslat-modern-bos px-2 py-4 text-center text-xs leading-relaxed">
+                  Henüz favori yok. Aksiyon çubuğundan yıldız ile ekleyin.
+                </p>
+              ) : (
+                <div className="ap-baslat-modern-kategori-kutular">
+                  {doluKategoriler.map((kategori) => {
+                    const adet = kaynakModuller.filter((m) => m.kategori === kategori).length;
+                    const aktif = seciliKategori === kategori;
+                    return (
+                      <button
+                        key={kategori}
+                        type="button"
+                        className={`ap-baslat-modern-kategori-kutu${aktif ? ' ap-baslat-modern-kategori-kutu-aktif' : ''}`}
+                        onClick={() => seciliKategoriAyarla(kategori)}
+                        aria-pressed={aktif}
+                      >
+                        <span className="ap-baslat-modern-kategori-kutu-ikon" aria-hidden>
+                          <AdminIkon ad={KATEGORI_IKON[kategori] ?? 'belge'} />
+                        </span>
+                        <span className="ap-baslat-modern-kategori-kutu-ad">
+                          {t(`kategori.${kategori}`, kategori)}
+                        </span>
+                        <span className="ap-baslat-modern-kategori-kutu-sayi">{adet}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </aside>
 
             <div className="ap-baslat-modern-modul-sutun ap-scroll flex min-w-0 flex-1 flex-col overflow-y-auto">
-              {seciliKategori ? (
+              {favoriModu && kaynakModuller.length === 0 ? (
+                <p className="ap-baslat-modern-bos my-auto">
+                  Henüz favori yok. Aksiyon çubuğundan yıldız ile ekleyin.
+                </p>
+              ) : seciliKategori ? (
                 <>
                   <p className="ap-baslat-modern-sutun-baslik">
                     {t(`kategori.${seciliKategori}`, seciliKategori)}
@@ -188,7 +265,7 @@ function ModulKutuGrid({
           title={t(`modul.${modul.id}`, modul.baslik)}
         >
           <span className="ap-baslat-modern-modul-kutu-ikon" aria-hidden>
-            {modul.ikon}
+            <AdminIkon ad={modul.ikon} />
           </span>
           <span className="ap-baslat-modern-modul-kutu-ad">{t(`modul.${modul.id}`, modul.baslik)}</span>
         </button>

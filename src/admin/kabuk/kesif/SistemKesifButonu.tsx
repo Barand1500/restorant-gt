@@ -1,4 +1,5 @@
 import { useSistemKesif } from '@/baglamlar/SistemKesifContext';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 export function SistemKesifButonu() {
   const { modalAc, turAktif } = useSistemKesif();
@@ -12,7 +13,7 @@ export function SistemKesifButonu() {
       data-ap-kesif="kesif-buton"
     >
       <span className="ap-kesif-baslat-parilti" aria-hidden="true" />
-      ✨ Sistemi Keşfet
+      <AdminIkon ad="parilti" boyut={13} className="mr-1" /> Sistemi Keşfet
     </button>
   );
 }

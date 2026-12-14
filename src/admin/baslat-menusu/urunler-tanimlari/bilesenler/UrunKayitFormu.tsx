@@ -1,4 +1,5 @@
-import { formInputSinifi, formSelectSinifi, FormAlani } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi, FormAlani } from '@/formlar/FormAlani';
 import { AdminAnahtarDugme } from '@/admin/ortak/AdminFormBilesenleri';
 import { FiyatTanimlariButonu } from '@/admin/baslat-menusu/urunler-tanimlari/bilesenler/FiyatTanimlariModal';
 import {
@@ -148,56 +149,36 @@ export function UrunKayitFormu({ urun, onDegistir, kirli }: UrunKayitFormuProps)
           <h3 className="ap-urun-kart-bolum-baslik">Sınıflandırma</h3>
           <div className="ap-urun-kart-grid">
             <FormAlani etiket="Ürün Grubu">
-              <select
-                className={formSelectSinifi}
+              <FormAcilirSecim
                 value={urun.urunGrubu}
-                onChange={(e) => alanGuncelle('urunGrubu', e.target.value)}
-              >
-                {URUN_GRUPLARI.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => alanGuncelle('urunGrubu', v)}
+                aria-label="Ürün Grubu"
+                secenekler={URUN_GRUPLARI.map((g) => ({ value: g, label: g }))}
+              />
             </FormAlani>
             <FormAlani etiket="Ürün Tipi">
-              <select
-                className={formSelectSinifi}
+              <FormAcilirSecim
                 value={urun.urunTipi}
-                onChange={(e) => alanGuncelle('urunTipi', e.target.value as UrunTanimi['urunTipi'])}
-              >
-                {URUN_TIPLERI.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => alanGuncelle('urunTipi', v as UrunTanimi['urunTipi'])}
+                aria-label="Ürün Tipi"
+                secenekler={URUN_TIPLERI.map((t) => ({ value: t, label: t }))}
+              />
             </FormAlani>
             <FormAlani etiket="Fatura Grubu">
-              <select
-                className={formSelectSinifi}
+              <FormAcilirSecim
                 value={urun.faturaGrubu}
-                onChange={(e) => alanGuncelle('faturaGrubu', e.target.value)}
-              >
-                {FATURA_GRUPLARI.map((f) => (
-                  <option key={f} value={f}>
-                    {f}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => alanGuncelle('faturaGrubu', v)}
+                aria-label="Fatura Grubu"
+                secenekler={FATURA_GRUPLARI.map((f) => ({ value: f, label: f }))}
+              />
             </FormAlani>
             <FormAlani etiket="Favoriler">
-              <select
-                className={formSelectSinifi}
+              <FormAcilirSecim
                 value={urun.favori}
-                onChange={(e) => alanGuncelle('favori', e.target.value)}
-              >
-                {FAVORI_SECENEKLERI.map((f) => (
-                  <option key={f} value={f}>
-                    {f}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => alanGuncelle('favori', v)}
+                aria-label="Favoriler"
+                secenekler={FAVORI_SECENEKLERI.map((f) => ({ value: f, label: f }))}
+              />
             </FormAlani>
           </div>
         </div>

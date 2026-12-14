@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { TelefonAlani } from '@/admin/baslat-menusu/master/bilesenler/MasterFormAlanlari';
 import type { KullaniciFormGirdi, MasterKullanici } from '@/admin/baslat-menusu/master/kullanicilar/api';
 import { kullaniciTipiHesapla, KULLANICI_TIP_ETIKET } from '@/admin/baslat-menusu/master/kullanicilar/api';
@@ -7,6 +8,7 @@ import type { MasterBayi } from '@/admin/baslat-menusu/master/bayiler/api';
 import type { MasterFirma } from '@/admin/baslat-menusu/master/firmalar/api';
 import type { MasterSube } from '@/admin/baslat-menusu/master/subeler/api';
 import { SistemModal } from '@/admin/ortak/SistemModal';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface KullaniciKayitModalProps {
   acik: boolean;
@@ -119,7 +121,7 @@ export function KullaniciKayitModal({
       onKapat={onKapat}
       baslik={duzenlenen ? 'Kullanıcı Düzenle' : 'Yeni Kullanıcı Ekle'}
       altBaslik="Restoran paneline giriş yapacak kullanıcıyı bayi, firma ve şube ile eşleştirin"
-      ikon="👤"
+      ikon="kullanici"
       genislik="firma"
       baslikId="kullanici-kayit-baslik"
       kapatmaDevreDisi={kaydediliyor}
@@ -141,7 +143,7 @@ export function KullaniciKayitModal({
     >
       <div className="ap-sistem-modal-bilgi-kutu">
         <span className="ap-sistem-modal-bilgi-ikon" aria-hidden>
-          ℹ️
+          <AdminIkon ad="bilgi" boyut={15} />
         </span>
         <p>
           Bayi → firma → şube sırasıyla seçim yapın. Kullanıcı tipi otomatik belirlenir (
@@ -191,28 +193,24 @@ export function KullaniciKayitModal({
         </div>
         <div>
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">Rol</label>
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
             value={form.rol}
-            onChange={(e) => setForm((f) => ({ ...f, rol: e.target.value }))}
-          >
-            {roller.map((r) => (
-              <option key={r.kod} value={r.kod}>
-                {r.baslik}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, rol: v }))}
+            aria-label="Rol"
+            secenekler={roller.map((r) => ({ value: r.kod, label: r.baslik }))}
+          />
         </div>
         <div>
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">Durum</label>
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
             value={form.aktif === false ? 'false' : 'true'}
-            onChange={(e) => setForm((f) => ({ ...f, aktif: e.target.value === 'true' }))}
-          >
-            <option value="true">Aktif</option>
-            <option value="false">Pasif</option>
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, aktif: v === 'true' }))}
+            aria-label="Durum"
+            secenekler={[
+              { value: 'true', label: 'Aktif' },
+              { value: 'false', label: 'Pasif' },
+            ]}
+          />
         </div>
 
         <div className="sm:col-span-2 ap-master-modal-bolum-baslik">
@@ -221,65 +219,54 @@ export function KullaniciKayitModal({
 
         <div>
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">Bayi</label>
-          <select
-            className={formSelectSinifi}
-            value={form.bayiId ?? ''}
-            onChange={(e) =>
+          <FormAcilirSecim
+            value={form.bayiId != null ? String(form.bayiId) : ''}
+            onChange={(v) =>
               setForm((f) => ({
                 ...f,
-                bayiId: e.target.value ? Number(e.target.value) : null,
+                bayiId: v ? Number(v) : null,
                 firmaId: null,
                 subeId: null,
               }))
             }
-          >
-            <option value="">Seçin</option>
-            {aktifBayiler.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.unvan}
-              </option>
-            ))}
-          </select>
+            aria-label="Bayi"
+            secenekler={[
+              { value: '', label: 'Seçin' },
+              ...aktifBayiler.map((b) => ({ value: String(b.id), label: b.unvan })),
+            ]}
+          />
         </div>
         <div>
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">Firma</label>
-          <select
-            className={formSelectSinifi}
-            value={form.firmaId ?? ''}
-            onChange={(e) =>
+          <FormAcilirSecim
+            value={form.firmaId != null ? String(form.firmaId) : ''}
+            onChange={(v) =>
               setForm((f) => ({
                 ...f,
-                firmaId: e.target.value ? Number(e.target.value) : null,
+                firmaId: v ? Number(v) : null,
                 subeId: null,
               }))
             }
             disabled={!form.bayiId}
-          >
-            <option value="">{form.bayiId ? 'Seçin' : 'Önce bayi seçin'}</option>
-            {filtreFirmalar.map((fr) => (
-              <option key={fr.id} value={fr.id}>
-                {fr.tabelaAdi ?? fr.unvan}
-              </option>
-            ))}
-          </select>
+            aria-label="Firma"
+            secenekler={[
+              { value: '', label: form.bayiId ? 'Seçin' : 'Önce bayi seçin' },
+              ...filtreFirmalar.map((fr) => ({ value: String(fr.id), label: fr.tabelaAdi ?? fr.unvan })),
+            ]}
+          />
         </div>
         <div>
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">Şube</label>
-          <select
-            className={formSelectSinifi}
-            value={form.subeId ?? ''}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, subeId: e.target.value ? Number(e.target.value) : null }))
-            }
+          <FormAcilirSecim
+            value={form.subeId != null ? String(form.subeId) : ''}
+            onChange={(v) => setForm((f) => ({ ...f, subeId: v ? Number(v) : null }))}
             disabled={!form.firmaId}
-          >
-            <option value="">{form.firmaId ? 'Seçin' : 'Önce firma seçin'}</option>
-            {filtreSubeler.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.subeAdi}
-              </option>
-            ))}
-          </select>
+            aria-label="Şube"
+            secenekler={[
+              { value: '', label: form.firmaId ? 'Seçin' : 'Önce firma seçin' },
+              ...filtreSubeler.map((s) => ({ value: String(s.id), label: s.subeAdi })),
+            ]}
+          />
         </div>
         <div>
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">İskonto %</label>

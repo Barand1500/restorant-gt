@@ -1,5 +1,6 @@
 import { LoglarSayfasi } from '@/admin/gizli-moduller/loglar/sayfa';
 import { VeriYedeklemeSayfasi } from '@/admin/gizli-moduller/veri-yedekleme/sayfa';
+import { YapilacaklarSayfasi } from '@/admin/gizli-moduller/yapilacaklar/sayfa';
 import { MasterSayfasi } from '@/admin/baslat-menusu/master/sayfa';
 import { SistemAyarlariSayfasi } from '@/admin/baslat-menusu/sistem/ayarlar/sayfa';
 import { KullanicilarSayfasi } from '@/admin/baslat-menusu/musteri-ajans/kullanicilar/sayfa';
@@ -44,6 +45,7 @@ import { PsEskiTahsilatTaramaSayfasi } from '@/admin/baslat-menusu/paket-servisi
 import { PsSatisToplamlariSayfasi } from '@/admin/baslat-menusu/paket-servisi-raporlari/ps-satis-toplamlari/sayfa';
 import { PsSatisRaporuSayfasi } from '@/admin/baslat-menusu/paket-servisi-raporlari/ps-satis-raporu/sayfa';
 import { ModulKabuk } from '@/baglamlar/ModulKabukContext';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface AdminModulIcerikProps {
   modulId: string;
@@ -182,6 +184,8 @@ function AdminModulGovde({ modulId }: AdminModulIcerikProps) {
       return <LoglarSayfasi />;
     case 'veri-yedekleme':
       return <VeriYedeklemeSayfasi />;
+    case 'yapilacaklar':
+      return <YapilacaklarSayfasi />;
     case 'master':
       return <MasterSayfasi />;
     case 'ayarlar':
@@ -197,7 +201,9 @@ function AdminModulGovde({ modulId }: AdminModulIcerikProps) {
     default:
       return (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <p className="text-4xl">🚧</p>
+          <p className="ap-muted text-4xl">
+            <AdminIkon ad="insaat" />
+          </p>
           <h1 className="ap-heading mt-4 text-xl font-bold">{modulId}</h1>
           <p className="ap-muted mt-2 text-sm">Bu modül bu projede tanımlı değil.</p>
         </div>

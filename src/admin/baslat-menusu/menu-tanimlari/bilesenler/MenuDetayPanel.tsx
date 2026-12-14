@@ -1,5 +1,6 @@
 import { useId, useRef, type ChangeEvent } from 'react';
 import { formInputSinifi } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { MetinSayiAlani } from '@/admin/baslat-menusu/menu-tanimlari/bilesenler/MetinSayiAlani';
 import type { MenuTanim } from '@/admin/baslat-menusu/menu-tanimlari/tipler';
 
@@ -78,7 +79,9 @@ export function MenuDetayPanel({ menu, duzenlenebilir, onDegistir }: MenuDetayPa
             {menu.resimUrl ? (
               <img src={menu.resimUrl} alt="" />
             ) : (
-              <span className="ap-menu-tanim-resim-placeholder">✕</span>
+              <span className="ap-menu-tanim-resim-placeholder">
+                <AdminIkon ad="kapat" boyut={14} />
+              </span>
             )}
           </div>
         </div>

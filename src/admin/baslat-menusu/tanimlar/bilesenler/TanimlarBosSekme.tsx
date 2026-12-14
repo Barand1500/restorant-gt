@@ -1,5 +1,6 @@
 import type { TanimlarSekmeId } from '@/admin/baslat-menusu/tanimlar/tipler';
 import { tanimlarSekmeBul } from '@/admin/baslat-menusu/tanimlar/tipler';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
 
 interface TanimlarBosSekmeProps {
@@ -22,8 +23,8 @@ export function TanimlarBosSekme({ sekme }: TanimlarBosSekmeProps) {
 
   return (
     <div className="ap-master-bos-durum py-10">
-      <p className="text-4xl" aria-hidden>
-        {tanim.ikon}
+      <p className="ap-muted text-4xl" aria-hidden>
+        <AdminIkon ad={tanim.ikon} />
       </p>
       <p className="ap-heading mt-4 text-sm font-semibold">{tanim.ad}</p>
       <p className="ap-muted mt-2 max-w-md text-sm">

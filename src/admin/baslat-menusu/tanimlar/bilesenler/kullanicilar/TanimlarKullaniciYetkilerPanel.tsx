@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { TanimlarPanelGeriTusu } from '@/admin/baslat-menusu/tanimlar/bilesenler/TanimlarPanelGeriTusu';
 import type { TanimlarKullanici } from '@/admin/baslat-menusu/tanimlar/kullanicilar/tipler';
 import {
@@ -112,7 +114,7 @@ export function TanimlarKullaniciYetkilerPanel({
                     onClick={() => yetkiDegistir(y.id, !acik)}
                   >
                     <span className="ap-tanimlar-yetki-kart-durum" aria-hidden>
-                      {acik ? '✓' : '−'}
+                      {acik ? <AdminIkon ad="onay" boyut={13} /> : '−'}
                     </span>
                     <span className="ap-tanimlar-yetki-kart-etiket">{y.etiket}</span>
                   </button>
@@ -126,18 +128,15 @@ export function TanimlarKullaniciYetkilerPanel({
       <footer className="ap-tanimlar-yetki-alt-cubuk">
         <label className="ap-tanimlar-yetki-kopya">
           <span>Kopyalanacak personel</span>
-          <select
-            className={formSelectSinifi}
-            value={kopyaKaynakId}
-            onChange={(e) => setKopyaKaynakId(e.target.value ? Number(e.target.value) : '')}
-          >
-            <option value="">Seçin…</option>
-            {digerKullanicilar.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.kullaniciAdi}
-              </option>
-            ))}
-          </select>
+          <FormAcilirSecim
+            value={kopyaKaynakId === '' ? '' : String(kopyaKaynakId)}
+            onChange={(v) => setKopyaKaynakId(v ? Number(v) : '')}
+            aria-label="Kopyalanacak personel"
+            secenekler={[
+              { value: '', label: 'Seçin…' },
+              ...digerKullanicilar.map((k) => ({ value: String(k.id), label: k.kullaniciAdi })),
+            ]}
+          />
         </label>
         <button
           type="button"

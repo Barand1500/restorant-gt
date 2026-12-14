@@ -1,4 +1,5 @@
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import {
   ESLESTIRME_DURUMLARI,
   PLATFORM_GRUPLARI,
@@ -48,42 +49,30 @@ export function UrunEslestirArama({
 
         <label className="ap-urun-eslestir-etiket">
           Eşleştirme
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
             value={filtre.eslestirme}
-            onChange={(e) =>
-              onFiltreDegistir({ ...filtre, eslestirme: e.target.value as EslestirmeDurumu })
-            }
+            onChange={(v) => onFiltreDegistir({ ...filtre, eslestirme: v as EslestirmeDurumu })}
             aria-label="Eşleştirme durumu"
-          >
-            {ESLESTIRME_DURUMLARI.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.etiket}
-              </option>
-            ))}
-          </select>
+            secenekler={ESLESTIRME_DURUMLARI.map((d) => ({ value: d.id, label: d.etiket }))}
+          />
         </label>
 
         <label className="ap-urun-eslestir-etiket">
           Platform
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
             value={filtre.platform}
-            onChange={(e) =>
+            onChange={(v) =>
               onFiltreDegistir({
                 ...filtre,
-                platform: e.target.value as UrunEslestirFiltre['platform'],
+                platform: v as UrunEslestirFiltre['platform'],
               })
             }
             aria-label="Platform grubu"
-          >
-            <option value="Tümü">Tümü</option>
-            {PLATFORM_GRUPLARI.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </select>
+            secenekler={[
+              { value: 'Tümü', label: 'Tümü' },
+              ...PLATFORM_GRUPLARI.map((g) => ({ value: g, label: g })),
+            ]}
+          />
         </label>
       </div>
 

@@ -132,3 +132,19 @@ export async function tercihlerKaydet(tercihler: KullaniciTercihleri): Promise<A
   hizliErisimKaydetLocal(mevcut.id, tercihler.dashboardHizliErisim ?? []);
   return kullaniciTercihleriEkle(mevcut);
 }
+
+export async function sifreSifirlamaKoduGonder(email: string): Promise<void> {
+  const hedef = email.trim();
+  if (!hedef) throw new Error('Lütfen geçerli bir e-posta adresi girin.');
+  if (BACKEND_YOK) return;
+
+  const yanit = await fetch(`${API_URL}/admin/auth/sifre-sifirla-kod`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ email: hedef }),
+  });
+
+  if (yanit.status === 404) return;
+  const veri = await jsonYanitOku<{ mesaj?: string }>(yanit).catch(() => ({} as { mesaj?: string }));
+  if (!yanit.ok) throw new Error(veri.mesaj ?? 'Sıfırlama kodu gönderilemedi');
+}

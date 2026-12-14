@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { iskontoGoster, iskontoIfadesiHesapla } from '@/araclar/iskontoYardimci';
 import { DurumAnahtari } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemSekmeCubugu';
 import {
@@ -141,25 +142,19 @@ function UstBayiHucre({
 
   if (duzenlemeAktif) {
     return (
-      <select
-        className={`${formSelectSinifi} ap-master-excel-input`}
-        value={ustId ?? ''}
-        onChange={(e) => {
-          onSec(e.target.value ? Number(e.target.value) : null);
-          onBitir();
-        }}
-        onBlur={onBitir}
+      <FormAcilirSecim
+        className="ap-master-excel-input"
+        value={ustId !== null ? String(ustId) : ''}
+        baslangicAcik
+        onChange={(v) => onSec(v ? Number(v) : null)}
+        onKapat={onBitir}
         onClick={(e) => e.stopPropagation()}
-        autoFocus
         aria-label="Üst bayi"
-      >
-        <option value="">Bağımsız (ana bayi)</option>
-        {uygunSecenekler.map((b) => (
-          <option key={b.id} value={b.id}>
-            {b.unvan}
-          </option>
-        ))}
-      </select>
+        secenekler={[
+          { value: '', label: 'Bağımsız (ana bayi)' },
+          ...uygunSecenekler.map((b) => ({ value: String(b.id), label: b.unvan })),
+        ]}
+      />
     );
   }
 

@@ -88,18 +88,20 @@ export function RaporYazdirSayfa({
         <p className="ap-rapor-yazdir-ozet ap-muted text-xs">{bilgiMetni}</p>
 
         <div className="ap-rapor-yazdir-layout">
-          <AdminPanelKarti baslik={panelBaslik} altBaslik={panelAltBaslik}>
-            <RaporYazdirPanel
-              raporTipi={raporTipi}
-              ayar={ayar}
-              sablonYenile={sablonYenile}
-              onAyarDegistir={ayarGuncelle}
-              onYeniRapor={yeniRapor}
-              onDuzenle={duzenle}
-              onOnizleme={onizlemeAc}
-              onTamam={yazdir}
-            />
-          </AdminPanelKarti>
+          <div className="ap-rapor-yazdir-sol-kart">
+            <AdminPanelKarti baslik={panelBaslik} altBaslik={panelAltBaslik}>
+              <RaporYazdirPanel
+                raporTipi={raporTipi}
+                ayar={ayar}
+                sablonYenile={sablonYenile}
+                onAyarDegistir={ayarGuncelle}
+                onYeniRapor={yeniRapor}
+                onDuzenle={duzenle}
+                onOnizleme={onizlemeAc}
+                onTamam={yazdir}
+              />
+            </AdminPanelKarti>
+          </div>
 
           <AdminPanelKarti baslik="Hızlı önizleme" altBaslik="Yazdırmadan önce içeriği kontrol edin">
             <div className="ap-rapor-yazdir-mini-onizleme ap-scroll">{onizlemeIcerik}</div>

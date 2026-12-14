@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 const CIZGI_KALINLIK = 5;
+const CIZGI_YARISI = CIZGI_KALINLIK / 2;
 const PANEL_YARICAP = 10;
 
 function ustCizgiYoluOlustur(
@@ -11,19 +12,20 @@ function ustCizgiYoluOlustur(
   pTop: number
 ) {
   const panelGenislik = pRight - pLeft;
-  const r = Math.min(PANEL_YARICAP, panelGenislik / 4, lineY / 3);
+  const r = Math.min(PANEL_YARICAP, panelGenislik / 4, Math.max(0, (lineY - pTop) / 3));
   const guvenliR = Math.max(r, 4);
   const l = Math.round(pLeft);
   const rr = Math.round(pRight);
   const ly = Math.round(lineY);
+  const pt = Math.round(pTop * 10) / 10;
 
   return [
     `M 0 ${ly}`,
     `H ${Math.max(0, l)}`,
-    `V ${pTop + guvenliR}`,
-    `Q ${l} ${pTop} ${l + guvenliR} ${pTop}`,
+    `V ${pt + guvenliR}`,
+    `Q ${l} ${pt} ${l + guvenliR} ${pt}`,
     `H ${rr - guvenliR}`,
-    `Q ${rr} ${pTop} ${rr} ${pTop + guvenliR}`,
+    `Q ${rr} ${pt} ${rr} ${pt + guvenliR}`,
     `V ${ly}`,
     `H ${Math.round(footerGenislik)}`,
   ].join(' ');
@@ -77,15 +79,15 @@ export function AksiyonCubuguUstCizgi({ footerRef, panelEl, panelAktif }: Aksiyo
       const pr = panelEl.getBoundingClientRect();
       const pLeft = pr.left - fr.left;
       const pRight = pr.right - fr.left;
-      const footerLineY = fr.top - pr.top + CIZGI_KALINLIK / 2;
-      const yukseklik = footerLineY + CIZGI_KALINLIK + 2;
-      const yol = ustCizgiYoluOlustur(fr.width, footerLineY, pLeft, pRight, 0);
+      const footerLineY = fr.top - pr.top + CIZGI_KALINLIK;
+      const yukseklik = footerLineY + CIZGI_KALINLIK;
+      const yol = ustCizgiYoluOlustur(fr.width, footerLineY, pLeft, pRight, CIZGI_YARISI);
 
       setGeometri({
         yol,
         genislik: fr.width,
         yukseklik,
-        ustOfset: pr.top - fr.top,
+        ustOfset: pr.top - fr.top - CIZGI_YARISI,
       });
     };
 

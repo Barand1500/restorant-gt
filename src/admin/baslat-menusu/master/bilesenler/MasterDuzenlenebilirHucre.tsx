@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 
 export interface HucreSecenek {
   value: string | number;
@@ -40,20 +41,19 @@ export function MasterDuzenlenebilirHucre({
   className = '',
 }: MasterDuzenlenebilirHucreProps) {
   const kapsayiciRef = useRef<HTMLTableCellElement>(null);
-  const inputRef = useRef<HTMLInputElement | HTMLSelectElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!duzenleniyor) return;
     inputRef.current?.focus();
-    if (inputRef.current instanceof HTMLInputElement) {
-      inputRef.current.select();
-    }
+    inputRef.current?.select();
   }, [duzenleniyor]);
 
   useEffect(() => {
     if (!duzenleniyor) return;
     function disariTik(e: MouseEvent) {
-      if (kapsayiciRef.current?.contains(e.target as Node)) return;
+      const hedef = e.target as HTMLElement | null;
+      if (kapsayiciRef.current?.contains(hedef) || hedef?.closest?.('[data-ap-acilir-portal]')) return;
       onKaydet();
     }
     function tus(e: KeyboardEvent) {
@@ -86,26 +86,20 @@ export function MasterDuzenlenebilirHucre({
     return (
       <td ref={kapsayiciRef} className={`ap-master-excel-hucre ap-master-excel-hucre-duzenle ${className}`}>
         {tip === 'select' && secenekler ? (
-          <select
-            ref={inputRef as React.RefObject<HTMLSelectElement>}
-            className={`${formSelectSinifi} ap-master-excel-input`}
+          <FormAcilirSecim
+            className="ap-master-excel-input"
             value={taslak}
             disabled={kaydediliyor}
-            onChange={(e) => {
-              const v = e.target.value;
+            baslangicAcik
+            secenekler={secenekler.map((s) => ({ value: String(s.value), label: s.label }))}
+            onChange={(v) => {
               onTaslakDegistir(v);
               onKaydet(v);
             }}
-          >
-            {secenekler.map((s) => (
-              <option key={String(s.value)} value={String(s.value)}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+          />
         ) : (
           <input
-            ref={inputRef as React.RefObject<HTMLInputElement>}
+            ref={inputRef}
             type={
               tip === 'email'
                 ? 'email'

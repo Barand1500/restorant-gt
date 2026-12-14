@@ -4,7 +4,9 @@ import { logMesaj } from '@/admin/ortak/logMesajiYardimci';
 import { useAdminAksiyon } from '@/baglamlar/AdminAksiyonContext';
 import { useAdminSayfaBildirimi } from '@/kancalar/useAdminSayfaBildirimi';
 import { usePanelDil } from '@/baglamlar/PanelDilContext';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { SistemSekmeCubugu } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemSekmeCubugu';
+import { SistemGorunumSekme } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemGorunumSekme';
 import {
   PanelDilSekme,
   SistemBakimSekme,
@@ -12,7 +14,6 @@ import {
 } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemSekmeleri';
 import {
   Sistem404Sekme,
-  SistemBilgiPaneli,
   SistemGuvenlikSekme,
 } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/Sistem404VeGuvenlik';
 import { SistemScriptSekme } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemScriptSekme';
@@ -25,7 +26,13 @@ import {
 import { adminSayfalariGetir, type AdminSayfa } from '@/admin/ortak/api/sayfaApi';
 import { sistemAyarlariGetir, sistemAyarlariGuncelle } from '@/admin/baslat-menusu/sistem/ayarlar/api';
 import { kenarlikAyariNormalize, kenarlikRenkYayinla } from '@/admin/baslat-menusu/sistem/ayarlar/kenarlikRenkYardimci';
-import { bosSistemForm, sistemdenForm, type SistemAyarlariForm, type SistemSekmeId } from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
+import {
+  SISTEM_SEKMELER,
+  bosSistemForm,
+  sistemdenForm,
+  type SistemAyarlariForm,
+  type SistemSekmeId,
+} from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
 import { SagTikPaneliYonetimSekme } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SagTikPaneliYonetimSekme';
 import { sagTikAyarlariYayinla } from '@/admin/baslat-menusu/sistem/ayarlar/yardimci-sag-tik';
 import { siteVerisiGuncellendiYayinla } from '@/araclar/siteVerisiOlaylari';
@@ -38,8 +45,6 @@ export function SistemAyarlariSayfasi() {
   const [form, setForm] = useState<SistemAyarlariForm>(bosSistemForm);
   const [sayfalar, setSayfalar] = useState<AdminSayfa[]>([]);
   const [siteAdi, setSiteAdi] = useState('');
-  const [siteSlug, setSiteSlug] = useState('');
-  const [surum, setSurum] = useState('');
   const [sekme, setSekme] = useState<SistemSekmeId>('genel');
   const [yukleniyor, setYukleniyor] = useState(true);
   const [kaydediliyor, setKaydediliyor] = useState(false);
@@ -56,8 +61,6 @@ export function SistemAyarlariSayfasi() {
       const veri = await sistemAyarlariGuncelle(form);
       basariBildir('Sistem ayarları kaydedildi.');
       setSiteAdi(veri.site.ad);
-      setSiteSlug(veri.site.slug);
-      setSurum(veri.surum);
       const yeniForm = sistemdenForm(veri.site, veri.sistem);
       setForm(yeniForm);
       setSonKayitliForm(yeniForm);
@@ -87,10 +90,9 @@ export function SistemAyarlariSayfasi() {
         basariBildir(aktif ? 'Site yayına alındı.' : 'Site kapatıldı. Ziyaretçiler erişemez.');
         aksiyonGeriBildirimiGoster('kaydet');
         setSiteAdi(veri.site.ad);
-        setSiteSlug(veri.site.slug);
-        setSurum(veri.surum);
         const yeniForm = sistemdenForm(veri.site, veri.sistem);
         setForm(yeniForm);
+        setSonKayitliForm(yeniForm);
         dilAyarla(yeniForm.panelDili);
         cevirileriAyarla(yeniForm.panelCeviriler);
         siteVerisiGuncellendiYayinla();
@@ -105,35 +107,6 @@ export function SistemAyarlariSayfasi() {
     [form, dilAyarla, cevirileriAyarla, basariBildir, hataBildir, aksiyonGeriBildirimiGoster]
   );
 
-  const bakimModuToggle = useCallback(async () => {
-    const yeniBakim = !form.bakimModu;
-    const guncel = { ...form, bakimModu: yeniBakim };
-    setForm(guncel);
-    if (yeniBakim) setSekme('bakim');
-
-    setKaydediliyor(true);
-    try {
-      const veri = await sistemAyarlariGuncelle(guncel);
-      basariBildir(yeniBakim ? 'Bakım modu açıldı.' : 'Bakım modu kapatıldı.');
-      aksiyonGeriBildirimiGoster('kaydet');
-      setSiteAdi(veri.site.ad);
-      setSiteSlug(veri.site.slug);
-      setSurum(veri.surum);
-      const yeniForm = sistemdenForm(veri.site, veri.sistem);
-      setForm(yeniForm);
-      setSonKayitliForm(yeniForm);
-      dilAyarla(yeniForm.panelDili);
-      cevirileriAyarla(yeniForm.panelCeviriler);
-      siteVerisiGuncellendiYayinla();
-      sagTikAyarlariYayinla();
-    } catch (err) {
-      setForm(form);
-      hataBildir(err instanceof Error ? err.message : 'Bakım modu güncellenemedi');
-    } finally {
-      setKaydediliyor(false);
-    }
-  }, [form, dilAyarla, cevirileriAyarla, basariBildir, hataBildir, aksiyonGeriBildirimiGoster]);
-
   useEffect(() => {
     void (async () => {
       try {
@@ -143,8 +116,6 @@ export function SistemAyarlariSayfasi() {
         ]);
         setSayfalar(sayfaListesi);
         setSiteAdi(veri.site.ad);
-        setSiteSlug(veri.site.slug);
-        setSurum(veri.surum);
         const yuklenen = sistemdenForm(veri.site, veri.sistem);
         setForm(yuklenen);
         setSonKayitliForm(yuklenen);
@@ -165,29 +136,19 @@ export function SistemAyarlariSayfasi() {
 
   if (yukleniyor) return <YukleniyorDurumu mesaj="Sistem ayarları yükleniyor..." />;
 
+  const aktifSekmeBilgi = SISTEM_SEKMELER.find((s) => s.id === sekme) ?? SISTEM_SEKMELER[0];
+
   return (
     <AdminModulKabuk baslik="Sistem Ayarları" aciklama={`${siteAdi} — site durumu, bakım, 404 ve panel tercihleri`}>
-
       <div className="ap-sistem-yonetimi">
         <div className="ap-sistem-layout">
-          <aside className="ap-sistem-sol">
-            <SistemSekmeCubugu aktif={sekme} onDegistir={setSekme} />
-            <div className="mt-4">
-              <SistemBilgiPaneli
-                siteSlug={siteSlug}
-                surum={surum}
-                siteAdi={siteAdi}
-                form={form}
-                onBakimToggle={bakimModuToggle}
-                bakimIslemYukleniyor={kaydediliyor}
-              />
-            </div>
-          </aside>
+          <SistemSekmeCubugu aktif={sekme} onDegistir={setSekme} />
 
-          <div className="ap-sistem-icerik">
+          <div key={sekme} className="ap-sistem-icerik">
             <AdminPanelKarti
               baslik={SEKME_BASLIK[sekme]}
               altBaslik={SEKME_ALT[sekme]}
+              ikon={<AdminIkon ad={aktifSekmeBilgi.ikon} boyut={16} />}
             >
               {sekme === 'genel' && (
                 <SistemGenelSekme
@@ -197,6 +158,7 @@ export function SistemAyarlariSayfasi() {
                   siteAktifIslemde={kaydediliyor}
                 />
               )}
+              {sekme === 'gorunum' && <SistemGorunumSekme form={form} onChange={setForm} />}
               {sekme === 'bakim' && <SistemBakimSekme form={form} onChange={setForm} siteAdi={siteAdi} />}
               {sekme === 'sayfa404' && <Sistem404Sekme form={form} sayfalar={sayfalar} onChange={setForm} />}
               {sekme === 'dil' && <PanelDilSekme form={form} onChange={setForm} />}
@@ -214,6 +176,7 @@ export function SistemAyarlariSayfasi() {
 
 const SEKME_BASLIK: Record<SistemSekmeId, string> = {
   genel: 'Genel Ayarlar',
+  gorunum: 'Görünüm',
   bakim: 'Bakım Modu',
   sayfa404: '404 Sayfası',
   dil: 'Panel Dili & Çeviriler',
@@ -224,12 +187,13 @@ const SEKME_BASLIK: Record<SistemSekmeId, string> = {
 };
 
 const SEKME_ALT: Record<SistemSekmeId, string> = {
-  genel: 'Yayın durumu ve domain',
-  bakim: 'Bakım ekranı ve görsel',
-  sayfa404: 'Menü ve içerik yapılandırması',
-  dil: 'JSON çeviri editörü',
-  guvenlik: 'HTTP güvenlik başlıkları ve arama motoru ayarları',
-  script: 'Google Analytics ve özel script kodları',
+  genel: 'Site durumu, domain ve log saklama',
+  gorunum: 'Tema, renkler ve sekme davranışları',
+  bakim: 'Ziyaretçilere gösterilecek bakım ekranı ve erişim kuralları',
+  sayfa404: 'Bulunamayan sayfa görünümü ve yönlendirme',
+  dil: 'Admin panel dili ve çeviri dosyaları',
+  guvenlik: 'Oturum, erişim ve güvenlik politikaları',
+  script: 'Head ve body script enjeksiyonları',
   eklentiler: 'Site eklentilerini kur, etkinleştir veya kaldır',
-  sagTik: 'Admin panel sağ tık menüsü öğeleri ve modül listesi',
+  sagTik: 'Sağ tık menüsü öğeleri ve davranışı',
 };

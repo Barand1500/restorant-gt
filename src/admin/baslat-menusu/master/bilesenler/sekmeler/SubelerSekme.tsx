@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { iskontoGoster, iskontoIfadesiHesapla } from '@/araclar/iskontoYardimci';
 import { DurumAnahtari } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemSekmeCubugu';
 import { DuzenleIkonu } from '@/admin/baslat-menusu/master/bilesenler/DuzenleIkonu';
@@ -145,24 +146,19 @@ function FirmaHucre({ firmaId, gosterim, secenekler, duzenlemeAktif, onBasla, on
 
   if (duzenlemeAktif) {
     return (
-      <select
-        className={`${formSelectSinifi} ap-master-excel-input`}
-        value={firmaId || ''}
-        onChange={(e) => {
-          onSec(Number(e.target.value));
-          onBitir();
-        }}
-        onBlur={onBitir}
+      <FormAcilirSecim
+        className="ap-master-excel-input"
+        value={firmaId ? String(firmaId) : ''}
+        baslangicAcik
+        onChange={(v) => onSec(Number(v))}
+        onKapat={onBitir}
         onClick={(e) => e.stopPropagation()}
-        autoFocus
         aria-label="Firma"
-      >
-        {aktifFirmalar.map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.tabelaAdi ?? f.unvan}
-          </option>
-        ))}
-      </select>
+        secenekler={aktifFirmalar.map((f) => ({
+          value: String(f.id),
+          label: f.tabelaAdi ?? f.unvan,
+        }))}
+      />
     );
   }
 
@@ -191,24 +187,16 @@ interface SubeTipiHucreProps {
 function SubeTipiHucre({ subeTipi, duzenlemeAktif, onBasla, onSec, onBitir }: SubeTipiHucreProps) {
   if (duzenlemeAktif) {
     return (
-      <select
-        className={`${formSelectSinifi} ap-master-excel-input`}
+      <FormAcilirSecim
+        className="ap-master-excel-input"
         value={subeTipi}
-        onChange={(e) => {
-          onSec(e.target.value as SubeTipi);
-          onBitir();
-        }}
-        onBlur={onBitir}
+        baslangicAcik
+        onChange={(v) => onSec(v as SubeTipi)}
+        onKapat={onBitir}
         onClick={(e) => e.stopPropagation()}
-        autoFocus
         aria-label="Şube tipi"
-      >
-        {SUBE_TIP_SECENEKLERI.map((t) => (
-          <option key={t.kod} value={t.kod}>
-            {t.etiket}
-          </option>
-        ))}
-      </select>
+        secenekler={SUBE_TIP_SECENEKLERI.map((t) => ({ value: t.kod, label: t.etiket }))}
+      />
     );
   }
 
@@ -696,19 +684,17 @@ export function SubelerSekme({ gorunum = 'tablo' }: { gorunum?: MasterGorunum })
         placeholder="Şube, firma, il veya vergi no ara…"
         sag={
           <>
-            <select
-              className={`${formSelectSinifi} ap-master-ikincil-filtre`}
-              value={firmaFiltre}
-              onChange={(e) => setFirmaFiltre(e.target.value ? Number(e.target.value) : '')}
+            <FormAcilirSecim
+              className="ap-master-ikincil-filtre"
+              kapsayiciSinif="w-auto"
+              value={firmaFiltre === '' ? '' : String(firmaFiltre)}
+              onChange={(v) => setFirmaFiltre(v ? Number(v) : '')}
               aria-label="Firma filtresi"
-            >
-              <option value="">Tüm firmalar</option>
-              {firmalar.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.tabelaAdi ?? f.unvan}
-                </option>
-              ))}
-            </select>
+              secenekler={[
+                { value: '', label: 'Tüm firmalar' },
+                ...firmalar.map((f) => ({ value: String(f.id), label: f.tabelaAdi ?? f.unvan })),
+              ]}
+            />
             <MasterTabloSutunAyarlari
               baslik="Şube tablosu sütunları"
               sutunlar={SUBE_TABLO_SUTUNLARI}

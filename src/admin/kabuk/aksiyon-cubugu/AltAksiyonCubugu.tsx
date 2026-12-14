@@ -1,8 +1,11 @@
 import { useRef, useState, type RefObject } from 'react';
+import { Calculator, ClipboardCheck, Star } from 'lucide-react';
 import type { AksiyonButonu, AdminModul } from '@/admin/ortak/tipler/admin';
 import { AksiyonCubuguButon } from './AksiyonCubuguButon';
 import { GorevCubuguTray } from './GorevCubuguTray';
 import { CubukModulArama } from './CubukModulArama';
+import { FavoriSayfalarPaneli } from './FavoriSayfalarPaneli';
+import { HesapMakinesiPaneli } from './HesapMakinesiPaneli';
 import { SaatTakvimWidget } from '../alt-panel/SaatTakvimWidget';
 import { modulRehberBul } from '@/admin/veri/adminModulRehberleri';
 import { BildirimPaneli, useBildirimSayaci } from '../alt-panel/BildirimPaneli';
@@ -10,6 +13,7 @@ import { LogPaneli } from '../alt-panel/LogPaneli';
 import { YedeklemeHizliPaneli } from '../alt-panel/YedeklemeHizliPaneli';
 import { useAdminAksiyon } from '@/baglamlar/AdminAksiyonContext';
 import { useAdminTema } from '@/baglamlar/AdminTemaContext';
+import { useFavoriSayfalar } from '@/admin/ortak/favoriSayfalarYardimci';
 import { kisayolAyarlariOku } from '@/admin/baslat-menusu/sistem/kisayol-ayarlari/yardimci';
 import { AksiyonCubuguPanelProvider, AksiyonCubuguUstCizgiSlot, useAksiyonCubuguPanelAcik } from './AksiyonCubuguPanelContext';
 
@@ -23,7 +27,7 @@ interface AltAksiyonCubuguProps {
   onRehberAc?: () => void;
 }
 
-type AcikPanel = 'bildirim' | 'log' | 'yedek' | null;
+type AcikPanel = 'bildirim' | 'log' | 'yedek' | 'favori' | 'hesap' | null;
 
 function AltAksiyonCubuguGovde({
   footerRef,
@@ -31,7 +35,6 @@ function AltAksiyonCubuguGovde({
   onAksiyon,
   onModulAc,
   onModulSec,
-  modulAramaAktif,
   focusModulId,
   onRehberAc,
 }: AltAksiyonCubuguProps & { footerRef: RefObject<HTMLElement | null> }) {
@@ -43,6 +46,8 @@ function AltAksiyonCubuguGovde({
   const { okunmamisSayi, yenile } = useBildirimSayaci();
   const { aksiyonGeriBildirim } = useAdminAksiyon();
   const { temaDegistir, koyuMu } = useAdminTema();
+  const { favoriIdler } = useFavoriSayfalar();
+  const aktifFavoride = Boolean(focusModulId && favoriIdler.includes(focusModulId));
 
   function panelAc(panel: AcikPanel) {
     setAcikPanel((onceki) => (onceki === panel ? null : panel));
@@ -74,8 +79,27 @@ function AltAksiyonCubuguGovde({
           })}
         </div>
 
-        <div className="ap-aksiyon-cubugu-sag relative flex shrink-0 items-center gap-2 border-l border-[var(--ap-border)] pl-3">
-          {modulAramaAktif && onModulSec && <CubukModulArama onModulSec={onModulSec} />}
+        <div className="ap-aksiyon-cubugu-sag relative flex shrink-0 items-center gap-2">
+          {onModulSec && <CubukModulArama onModulSec={onModulSec} />}
+          <div className="relative flex self-stretch items-center">
+            <button
+              type="button"
+              onClick={() => panelAc('favori')}
+              className={`ap-tray-ikon ap-favori-cubuk-btn${acikPanel === 'favori' ? ' ap-tray-ikon-aktif' : ''}${aktifFavoride ? ' ap-favori-cubuk-btn--yildizli' : ''}`}
+              title="Favori Sayfalar"
+              aria-label="Favori Sayfalar"
+              aria-expanded={acikPanel === 'favori'}
+            >
+              <Star size={15} fill={aktifFavoride || acikPanel === 'favori' ? 'currentColor' : 'none'} />
+            </button>
+            <FavoriSayfalarPaneli
+              acik={acikPanel === 'favori'}
+              focusModulId={focusModulId}
+              onKapat={() => setAcikPanel(null)}
+              onModulSec={onModulSec}
+            />
+          </div>
+          <span className="mx-0.5 h-5 w-px shrink-0 bg-[var(--ap-border)]" aria-hidden />
           <button
             type="button"
             onClick={temaDegistir}
@@ -94,6 +118,22 @@ function AltAksiyonCubuguGovde({
               </svg>
             )}
           </button>
+          <div className="relative flex self-stretch items-center">
+            <button
+              type="button"
+              onClick={() => panelAc('hesap')}
+              className={`ap-tray-ikon${acikPanel === 'hesap' ? ' ap-tray-ikon-aktif' : ''}`}
+              title="Hesap Makinesi"
+              aria-label="Hesap Makinesi"
+              aria-expanded={acikPanel === 'hesap'}
+            >
+              <Calculator size={15} />
+            </button>
+            <HesapMakinesiPaneli
+              acik={acikPanel === 'hesap'}
+              onKapat={() => setAcikPanel(null)}
+            />
+          </div>
           <button
             type="button"
             onClick={onRehberAc}
@@ -121,10 +161,22 @@ function AltAksiyonCubuguGovde({
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .53-.21 1.04-.59 1.4L4 17h5m6 0a3 3 0 11-6 0" />
             </svg>
             {okunmamisSayi > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+              <span className="ap-bildirim-rozet">
                 {okunmamisSayi > 9 ? '9+' : okunmamisSayi}
               </span>
             )}
+          </button>
+          <button
+            type="button"
+            className={`ap-tray-ikon${focusModulId === 'yapilacaklar' ? ' ap-tray-ikon-aktif' : ''}`}
+            title="Yapılacaklar"
+            aria-label="Yapılacaklar"
+            onClick={() => {
+              setAcikPanel(null);
+              onModulAc?.('yapilacaklar');
+            }}
+          >
+            <ClipboardCheck size={15} />
           </button>
           <BildirimPaneli
             acik={acikPanel === 'bildirim'}

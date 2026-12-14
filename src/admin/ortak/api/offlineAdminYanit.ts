@@ -16,6 +16,8 @@ const OFFLINE_SUBE_ANAHTAR = 'restorant-offline-subeler';
 const OFFLINE_PAKET_ANAHTAR = 'restorant-offline-paketler';
 const OFFLINE_LISANS_ANAHTAR = 'restorant-offline-lisanslar';
 const OFFLINE_KULLANICI_ANAHTAR = 'restorant-offline-kullanicilar';
+const OFFLINE_ADMIN_KULLANICI_ANAHTAR = 'restorant-offline-admin-kullanicilar';
+const OFFLINE_ROLLER_ANAHTAR = 'restorant-offline-roller';
 const OFFLINE_LOG_ANAHTAR = 'restorant-offline-loglar';
 const OFFLINE_LOG_LIMIT = 500;
 
@@ -227,11 +229,14 @@ export function offlineAdminYanit(path: string, method: string, body?: BodyInit 
   const p = path.split('?')[0];
 
   if (m !== 'GET') {
-    if (p.includes('/kullanicilar')) {
+    if (p.includes('/kullanicilar/master')) {
       return offlineKullaniciYaz(body, m, p);
     }
+    if (p.includes('/kullanicilar')) {
+      return offlineAdminKullaniciYaz(body, m, p);
+    }
     if (p.includes('/roller')) {
-      return { roller: OFFLINE_ROLLER, yetkiler: [...OFFLINE_YETKILER] };
+      return offlineRollerYaz(body);
     }
     if (p.includes('/sistem-ayarlari')) {
       if (m === 'PUT' && typeof body === 'string') {
@@ -281,11 +286,11 @@ export function offlineAdminYanit(path: string, method: string, body?: BodyInit 
 
   if (p.includes('/kullanicilar/siteler')) return { siteler: [] };
   if (p.includes('/kullanicilar/master')) return offlineMasterKullaniciListe();
-  if (p.includes('/kullanicilar')) return { kullanicilar: [] };
+  if (p.includes('/kullanicilar')) return offlineAdminKullaniciListe();
   if (p.includes('/sayfalar') || p.endsWith('/menu')) return { sayfalar: [] };
   if (p.includes('/roller/yetkiler')) return { yetkiler: [] };
   if (p.includes('/roller')) {
-    return { roller: OFFLINE_ROLLER, yetkiler: [...OFFLINE_YETKILER] };
+    return { roller: offlineRollerOku(), yetkiler: [...OFFLINE_YETKILER] };
   }
   if (p.includes('/loglar')) return offlineLogListe();
   if (p.includes('/yedek/varsayilan-dosya-adi')) return { dosyaAdi: 'restorant-yedek.json' };
@@ -1289,6 +1294,138 @@ function offlineKullaniciYaz(body: BodyInit | null | undefined, method: string, 
 
 function offlineMasterKullaniciListe() {
   return { kullanicilar: offlineKullaniciOku() };
+}
+
+interface OfflineAdminKullaniciKayit {
+  id: string;
+  email: string;
+  ad: string;
+  rol: string;
+  aktif: boolean;
+  olusturma: string;
+  guncelleme: string;
+}
+
+function offlineRollerOku() {
+  try {
+    const ham = localStorage.getItem(OFFLINE_ROLLER_ANAHTAR);
+    if (ham) {
+      const veri = JSON.parse(ham) as unknown;
+      if (Array.isArray(veri) && veri.length > 0) return veri;
+    }
+  } catch {
+    /* bozuk kayıt */
+  }
+  return OFFLINE_ROLLER;
+}
+
+function offlineRollerYaz(body: BodyInit | null | undefined) {
+  let roller = offlineRollerOku();
+  if (typeof body === 'string') {
+    try {
+      const veri = JSON.parse(body) as { roller?: typeof OFFLINE_ROLLER };
+      if (Array.isArray(veri.roller)) {
+        roller = veri.roller;
+        localStorage.setItem(OFFLINE_ROLLER_ANAHTAR, JSON.stringify(roller));
+      }
+    } catch {
+      /* geçersiz gövde */
+    }
+  }
+  return { roller, yetkiler: [...OFFLINE_YETKILER] };
+}
+
+function offlineAdminKullaniciOku(): OfflineAdminKullaniciKayit[] {
+  try {
+    const ham = localStorage.getItem(OFFLINE_ADMIN_KULLANICI_ANAHTAR);
+    if (ham !== null) {
+      const parsed = JSON.parse(ham) as unknown;
+      if (Array.isArray(parsed)) return parsed as OfflineAdminKullaniciKayit[];
+    }
+  } catch {
+    /* bozuk kayıt */
+  }
+
+  const oturum = offlineKullanici();
+  const simdi = new Date().toISOString();
+  const baslangic: OfflineAdminKullaniciKayit[] = [
+    {
+      id: String(oturum.id),
+      email: oturum.email,
+      ad: oturum.ad,
+      rol: oturum.rol,
+      aktif: true,
+      olusturma: simdi,
+      guncelleme: simdi,
+    },
+  ];
+  localStorage.setItem(OFFLINE_ADMIN_KULLANICI_ANAHTAR, JSON.stringify(baslangic));
+  return baslangic;
+}
+
+function offlineAdminKullaniciKaydetStorage(liste: OfflineAdminKullaniciKayit[]) {
+  localStorage.setItem(OFFLINE_ADMIN_KULLANICI_ANAHTAR, JSON.stringify(liste));
+}
+
+function offlineAdminKullaniciListe() {
+  return { kullanicilar: offlineAdminKullaniciOku() };
+}
+
+function offlineAdminKullaniciYaz(body: BodyInit | null | undefined, method: string, path: string) {
+  const liste = offlineAdminKullaniciOku();
+  const idEslesme = path.match(/\/kullanicilar\/([^/?]+)$/);
+  const hedefId = idEslesme ? decodeURIComponent(idEslesme[1]) : null;
+  const simdi = new Date().toISOString();
+
+  if (method === 'DELETE' && hedefId) {
+    offlineAdminKullaniciKaydetStorage(liste.filter((k) => k.id !== hedefId));
+    return { mesaj: 'Silindi' };
+  }
+
+  const girdi = typeof body === 'string' ? (JSON.parse(body) as Record<string, unknown>) : {};
+
+  if (method === 'PUT' && hedefId) {
+    let guncel: OfflineAdminKullaniciKayit | null = null;
+    const yeniListe = liste.map((k) => {
+      if (k.id !== hedefId) return k;
+      guncel = {
+        ...k,
+        ad: girdi.ad !== undefined ? String(girdi.ad).trim() : k.ad,
+        email: girdi.email !== undefined ? String(girdi.email).trim() : k.email,
+        rol: girdi.rol !== undefined ? String(girdi.rol).trim() : k.rol,
+        aktif: girdi.aktif !== undefined ? Boolean(girdi.aktif) : k.aktif,
+        guncelleme: simdi,
+      };
+      return guncel;
+    });
+    if (!guncel) throw new Error('Kullanıcı bulunamadı');
+    offlineAdminKullaniciKaydetStorage(yeniListe);
+    return { kullanici: guncel };
+  }
+
+  if (method === 'POST') {
+    const ad = String(girdi.ad ?? '').trim();
+    const email = String(girdi.email ?? '').trim();
+    const rol = String(girdi.rol ?? 'EDITOR').trim();
+    if (!ad || !email) throw new Error('Ad soyad ve e-posta zorunludur');
+    if (liste.some((k) => k.email.toLocaleLowerCase('tr') === email.toLocaleLowerCase('tr'))) {
+      throw new Error('Bu e-posta adresi ile kayıtlı kullanıcı zaten var');
+    }
+
+    const yeni: OfflineAdminKullaniciKayit = {
+      id: `kul-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      ad,
+      email,
+      rol,
+      aktif: girdi.aktif !== undefined ? Boolean(girdi.aktif) : true,
+      olusturma: simdi,
+      guncelleme: simdi,
+    };
+    offlineAdminKullaniciKaydetStorage([...liste, yeni]);
+    return { kullanici: yeni };
+  }
+
+  return { kullanici: null };
 }
 
 interface OfflineLogKayit {

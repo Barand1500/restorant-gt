@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
 import {
   LisansKayitPanel,
   BOS_LISANS_PANEL,
@@ -327,19 +327,17 @@ export function LisanslarSekme({ gorunum = 'tablo' }: { gorunum?: MasterGorunum 
         placeholder="Firma veya paket ara…"
         sag={
           <>
-            <select
-              className={`${formSelectSinifi} ap-master-ikincil-filtre`}
-              value={firmaFiltre}
-              onChange={(e) => setFirmaFiltre(e.target.value ? Number(e.target.value) : '')}
+            <FormAcilirSecim
+              kapsayiciSinif="w-auto"
+              className="ap-master-ikincil-filtre"
+              value={firmaFiltre === '' ? '' : String(firmaFiltre)}
+              onChange={(v) => setFirmaFiltre(v ? Number(v) : '')}
               aria-label="Firma filtresi"
-            >
-              <option value="">Tüm firmalar</option>
-              {firmalar.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.tabelaAdi ?? f.unvan}
-                </option>
-              ))}
-            </select>
+              secenekler={[
+                { value: '', label: 'Tüm firmalar' },
+                ...firmalar.map((f) => ({ value: String(f.id), label: f.tabelaAdi ?? f.unvan })),
+              ]}
+            />
             {gorunum === 'tablo' && (
               <MasterTabloSutunAyarlari
                 baslik="Lisans tablosu sütunları"

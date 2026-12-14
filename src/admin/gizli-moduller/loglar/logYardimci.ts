@@ -57,11 +57,11 @@ const ISLEM_ETIKET: Record<LogIslemTuru, string> = {
 };
 
 const ISLEM_IKON: Record<LogIslemTuru, string> = {
-  kaydet: '💾',
-  ekle: '➕',
-  sil: '🗑️',
-  guncelle: '🔄',
-  diger: '📋',
+  kaydet: 'kaydet',
+  ekle: 'ekle',
+  sil: 'sil',
+  guncelle: 'yenile',
+  diger: 'pano',
 };
 
 export function logIslemEtiket(tur: LogIslemTuru): string {

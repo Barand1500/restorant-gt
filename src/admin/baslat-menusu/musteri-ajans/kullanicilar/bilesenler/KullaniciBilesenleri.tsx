@@ -1,6 +1,7 @@
 import type { AdminKullanici, KullaniciFormDegeri } from '@/admin/baslat-menusu/musteri-ajans/kullanicilar/api';
-import { formInputSinifi } from '@/formlar/FormAlani';
-import { AdminAnahtarDugme } from '@/admin/ortak/AdminFormBilesenleri';
+import { AdminPanelKarti } from '@/admin/ortak/AdminBilesenleri';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 
 export interface AtanabilirRol {
   kod: string;
@@ -15,34 +16,39 @@ interface KullaniciListesiProps {
 }
 
 export function KullaniciListesi({ kullanicilar, seciliId, rolBasliklari, onSec }: KullaniciListesiProps) {
-  return (
-    <aside className="ap-sidebar-panel">
-      <div className="ap-sidebar-baslik">
-        <h2 className="ap-heading text-sm font-semibold">Kullanıcılar ({kullanicilar.length})</h2>
+  if (kullanicilar.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-[var(--ap-border)] py-10 text-center text-sm ap-muted">
+        Henüz kullanıcı yok
       </div>
-      <ul className="ap-scroll ap-sidebar-icerik max-h-[520px] overflow-y-auto p-2">
-        {kullanicilar.length === 0 ? (
-          <li className="ap-muted px-2 py-4 text-center text-sm">Henüz kullanıcı yok</li>
-        ) : (
-          kullanicilar.map((k) => (
-            <li key={k.id}>
-              <button
-                type="button"
-                onClick={() => onSec(k)}
-                className={`ap-liste-oge ${seciliId === k.id ? 'ap-liste-oge-secili' : ''}`}
-              >
-                <span className="ap-heading font-medium">{k.ad}</span>
-                <span className="ap-muted mt-0.5 block text-xs">{k.email}</span>
-                <span className="mt-1 flex flex-wrap gap-2 text-[10px]">
-                  <span className="ap-etiket ap-etiket-gri">{rolBasliklari[k.rol] ?? k.rol}</span>
-                  {!k.aktif && <span className="text-red-400">Pasif</span>}
-                </span>
-              </button>
-            </li>
-          ))
-        )}
-      </ul>
-    </aside>
+    );
+  }
+
+  return (
+    <div className="ap-kullanici-kart-grid">
+      {kullanicilar.map((k) => {
+        const secili = seciliId === k.id;
+        const basHarf = k.ad.trim().charAt(0).toUpperCase() || '?';
+        return (
+          <button
+            key={k.id}
+            type="button"
+            onClick={() => onSec(k)}
+            className={`ap-kullanici-kart${secili ? ' ap-kullanici-kart--secili' : ''}`}
+          >
+            <span className="ap-kullanici-kart-avatar" aria-hidden>
+              {basHarf}
+            </span>
+            <span className="ap-kullanici-kart-ad">{k.ad}</span>
+            <span className="ap-kullanici-kart-email">{k.email}</span>
+            <div className="ap-kullanici-kart-rozetler">
+              <span className="ap-kullanici-kart-rol">{rolBasliklari[k.rol] ?? k.rol}</span>
+              {!k.aktif && <span className="ap-kullanici-kart-pasif">Pasif</span>}
+            </div>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -52,6 +58,7 @@ interface KullaniciDuzenleFormuProps {
   atanabilirRoller: AtanabilirRol[];
   onSifreDegisti: (v: boolean) => void;
   onChange: (form: KullaniciFormDegeri) => void;
+  onKaydet?: () => void;
 }
 
 export function KullaniciDuzenleFormu({
@@ -60,62 +67,88 @@ export function KullaniciDuzenleFormu({
   atanabilirRoller,
   onSifreDegisti,
   onChange,
+  onKaydet,
 }: KullaniciDuzenleFormuProps) {
   return (
-    <div className="ap-editor-panel">
-      <div className="ap-editor-baslik">
-        <h2 className="ap-heading text-base font-semibold">{seciliId ? 'Kullanıcı Düzenle' : 'Yeni Kullanıcı'}</h2>
-      </div>
-      <div className="ap-editor-icerik space-y-3">
-        <input
-          className={formInputSinifi}
-          placeholder="Ad Soyad"
-          value={form.ad}
-          onChange={(e) => onChange({ ...form, ad: e.target.value })}
-          required
-          autoComplete="name"
-        />
-        <input
-          className={formInputSinifi}
-          type="email"
-          placeholder="E-posta"
-          value={form.email}
-          onChange={(e) => onChange({ ...form, email: e.target.value })}
-          required
-          autoComplete="email"
-        />
-        <input
-          className={formInputSinifi}
-          type="password"
-          placeholder={seciliId ? 'Yeni şifre (boş bırak = değişmez)' : 'Şifre (min 6 karakter)'}
-          value={form.sifre}
-          onChange={(e) => {
-            onChange({ ...form, sifre: e.target.value });
-            onSifreDegisti(true);
-          }}
-          required={!seciliId}
-          minLength={seciliId ? undefined : 6}
-          autoComplete={seciliId ? 'new-password' : 'new-password'}
-        />
+    <AdminPanelKarti
+      baslik={seciliId ? 'Kullanıcı düzenle' : 'Yeni kullanıcı'}
+      altBaslik={seciliId ? 'Bilgileri güncelleyip Kaydet ile uygulayın' : 'Formu doldurup Kaydet ile oluşturun'}
+    >
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          onKaydet?.();
+        }}
+        className="grid items-center gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto]"
+      >
+        <FormAlani etiket="Ad Soyad *">
+          <input
+            className={formInputSinifi}
+            value={form.ad}
+            onChange={(e) => onChange({ ...form, ad: e.target.value })}
+            required
+            autoComplete="name"
+          />
+        </FormAlani>
 
-        <select
-          className={formInputSinifi}
-          value={form.rol}
-          onChange={(e) => onChange({ ...form, rol: e.target.value })}
-        >
-          {atanabilirRoller.map((r) => (
-            <option key={r.kod} value={r.kod}>
-              {r.baslik}
-            </option>
-          ))}
-        </select>
+        <FormAlani etiket="E-posta *">
+          <input
+            className={formInputSinifi}
+            type="email"
+            value={form.email}
+            onChange={(e) => onChange({ ...form, email: e.target.value })}
+            required
+            autoComplete="email"
+          />
+        </FormAlani>
 
-        <AdminAnahtarDugme
-          etiket="Aktif kullanıcı"
-          acik={form.aktif}
-          onDegistir={(aktif) => onChange({ ...form, aktif })}
-        />
-      </div>
-    </div>
+        <FormAlani etiket={seciliId ? 'Yeni Şifre' : 'Şifre *'}>
+          <input
+            className={formInputSinifi}
+            type="password"
+            placeholder={seciliId ? 'Değişmeyecekse boş bırakın' : ''}
+            value={form.sifre}
+            onChange={(e) => {
+              onChange({ ...form, sifre: e.target.value });
+              onSifreDegisti(true);
+            }}
+            required={!seciliId}
+            minLength={seciliId ? undefined : 6}
+            autoComplete="new-password"
+          />
+        </FormAlani>
+
+        <FormAlani etiket="Rol *">
+          <FormAcilirSecim
+            value={form.rol}
+            onChange={(rol) => onChange({ ...form, rol })}
+            aria-label="Rol"
+            placeholder="Seçiniz"
+            secenekler={atanabilirRoller.map((r) => ({ value: r.kod, label: r.baslik }))}
+          />
+        </FormAlani>
+
+        <fieldset className="ap-form-fieldset ap-kullanici-durum-kutu">
+          <legend className="ap-form-legend">Durum</legend>
+          <div className="flex items-center justify-between gap-3 py-0.5">
+            <span className={`text-xs font-semibold ${form.aktif ? 'text-[var(--ap-accent)]' : 'ap-muted'}`}>
+              {form.aktif ? 'Aktif' : 'Pasif'}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={form.aktif}
+              aria-label="Kullanıcı durumu"
+              onClick={() => onChange({ ...form, aktif: !form.aktif })}
+              className={`ap-toggle ${form.aktif ? 'ap-toggle-on' : ''}`}
+            >
+              <span className="ap-toggle-thumb" />
+            </button>
+          </div>
+        </fieldset>
+        <button type="submit" className="hidden" tabIndex={-1} aria-hidden />
+      </form>
+    </AdminPanelKarti>
   );
 }

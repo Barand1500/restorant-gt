@@ -173,6 +173,7 @@ export function LisansAyarlariSayfasi() {
                     duzenleme={duzenleme}
                     onKayitDegistir={setTaslak}
                     onGeri={listeGorunumuneDon}
+                    onKaydet={lisansKaydet}
                   />
                 )}
               </div>

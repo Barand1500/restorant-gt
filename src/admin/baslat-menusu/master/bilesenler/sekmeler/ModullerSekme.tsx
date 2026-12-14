@@ -18,6 +18,7 @@ import {
   type MasterModul,
 } from '@/admin/baslat-menusu/master/moduller/api';
 import { HataDurumu, YukleniyorDurumu } from '@/admin/ortak/AdminBilesenleri';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { modulKatalogYenile } from '@/baglamlar/ModulKatalogContext';
 import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
 import { useAdminSayfaBildirimi } from '@/kancalar/useAdminSayfaBildirimi';
@@ -218,7 +219,9 @@ export function ModullerSekme() {
               }}
             >
               <div className="ap-master-kart-ust">
-                <span className="ap-master-kart-ikon">🧩</span>
+                <span className="ap-master-kart-ikon">
+                  <AdminIkon ad="eklenti" />
+                </span>
                 <span className={`ap-master-durum ${m.aktif ? 'ap-master-durum-aktif' : ''}`}>
                   {m.aktif ? 'Aktif' : 'Pasif'}
                 </span>

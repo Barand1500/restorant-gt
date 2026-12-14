@@ -9,17 +9,17 @@ import {
 } from './baslatMenuKategoriDurumu';
 
 export const KATEGORI_IKON: Record<string, string> = {
-  Master: '🗄️',
-  'Hızlı Erişim': '⚡',
-  'Site Yönetimi': '🏠',
-  'İçerik Yönetimi': '📝',
-  'Müşteri / Ajans': '👥',
-  Tanımlar: '📋',
-  Raporlar: '📊',
-  'Paket Servisi Raporları': '📦',
-  'Rezervasyon Raporları': '📆',
-  Ayarlar: '⚙️',
-  Sistem: '⚙️',
+  Master: 'veritabani',
+  'Hızlı Erişim': 'yildirim',
+  'Site Yönetimi': 'ev',
+  'İçerik Yönetimi': 'not',
+  'Müşteri / Ajans': 'kullanicilar',
+  Tanımlar: 'pano',
+  Raporlar: 'grafik',
+  'Paket Servisi Raporları': 'paket',
+  'Rezervasyon Raporları': 'takvim',
+  Ayarlar: 'ayarlar',
+  Sistem: 'ayarlar',
 };
 
 export type BaslatMenuDurumu = ReturnType<typeof useBaslatMenuDurumu>;

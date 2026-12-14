@@ -79,7 +79,7 @@ export function SubeAgacGorunumu({ subeler, firmalar, arama, filtre, firmaFiltre
               id={id}
               acik={acikMi(id)}
               onToggle={() => toggle(id)}
-              ikon="🏢"
+              ikon="bina"
               baslik={grup.firmaUnvan}
               altMetin={grup.firmaAlt && grup.firmaAlt !== grup.firmaUnvan ? grup.firmaAlt : undefined}
               sayacEtiket={`${grup.subeler.length} Şube`}
@@ -92,7 +92,7 @@ export function SubeAgacGorunumu({ subeler, firmalar, arama, filtre, firmaFiltre
                   {grup.subeler.map((s) => (
                     <MasterAgacDugum
                       key={s.id}
-                      ikon="📍"
+                      ikon="konum"
                       baslik={s.subeAdi}
                       altMetin={`${subeTipEtiketi(s.subeTipi)}${s.il ? ` · ${s.il}` : ''}${s.eposta ? ` · ${s.eposta}` : ''}`}
                       aktif={s.aktif}

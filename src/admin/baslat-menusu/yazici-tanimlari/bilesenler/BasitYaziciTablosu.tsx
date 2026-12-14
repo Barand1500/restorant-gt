@@ -4,6 +4,7 @@ import {
   type BasitYaziciKurali,
 } from '@/admin/baslat-menusu/yazici-tanimlari/tipler';
 import { TumuAlanInput } from '@/admin/baslat-menusu/yazici-tanimlari/bilesenler/TumuAlanInput';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface BasitYaziciTablosuProps {
   aciklama: string;
@@ -86,7 +87,7 @@ export function BasitYaziciTablosu({
                 title="Kuralı sil"
                 aria-label="Kuralı sil"
               >
-                🗑
+                <AdminIkon ad="sil" boyut={15} />
               </button>
             </li>
           ))}

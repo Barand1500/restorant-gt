@@ -1,4 +1,6 @@
-import { formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani } from '@/formlar/FormAlani';
+import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 import { SATIS_DEPARTMANLAR, SATIS_SUBELER } from '@/admin/baslat-menusu/raporlar/satis-ortak/varsayilanVeri';
 import type { SatisRaporFiltre } from '@/admin/baslat-menusu/raporlar/satis-ortak/tipler';
 
@@ -21,12 +23,13 @@ export function SubeDepartmanModal({
 
   return (
     <div className="ap-satis-rapor-modal-arka" role="presentation" onClick={onKapat}>
-      <div
-        className="ap-satis-rapor-modal"
-        role="dialog"
-        aria-labelledby="satis-sube-baslik"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="ap-modal-donen-wrap ap-modal-donen-wrap--sube" onClick={(e) => e.stopPropagation()}>
+        <RehberDonenKenarlik />
+        <div
+          className="ap-satis-rapor-modal"
+          role="dialog"
+          aria-labelledby="satis-sube-baslik"
+        >
         <header className="ap-satis-rapor-modal-baslik">
           <h3 id="satis-sube-baslik">Şube / Departman</h3>
           <button type="button" className="ap-btn-ghost ap-satis-rapor-modal-kapat" onClick={onKapat}>
@@ -35,42 +38,23 @@ export function SubeDepartmanModal({
         </header>
 
         <div className="ap-satis-rapor-modal-icerik">
-          <label className="ap-satis-rapor-etiket">
-            <span>Şube</span>
-            <select
-              className={formSelectSinifi}
+          <FormAlani etiket="Şube">
+            <FormAcilirSecim
               value={filtre.sube || 'Tümü'}
-              onChange={(e) =>
-                onChange({ ...filtre, sube: e.target.value === 'Tümü' ? '' : e.target.value })
-              }
-            >
-              {SATIS_SUBELER.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={(v) => onChange({ ...filtre, sube: v === 'Tümü' ? '' : v })}
+              aria-label="Şube"
+              secenekler={SATIS_SUBELER.map((s) => ({ value: s, label: s }))}
+            />
+          </FormAlani>
 
-          <label className="ap-satis-rapor-etiket">
-            <span>Departman</span>
-            <select
-              className={formSelectSinifi}
+          <FormAlani etiket="Departman">
+            <FormAcilirSecim
               value={filtre.departman || 'Tümü'}
-              onChange={(e) =>
-                onChange({
-                  ...filtre,
-                  departman: e.target.value === 'Tümü' ? '' : e.target.value,
-                })
-              }
-            >
-              {SATIS_DEPARTMANLAR.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={(v) => onChange({ ...filtre, departman: v === 'Tümü' ? '' : v })}
+              aria-label="Departman"
+              secenekler={SATIS_DEPARTMANLAR.map((d) => ({ value: d, label: d }))}
+            />
+          </FormAlani>
         </div>
 
         <footer className="ap-satis-rapor-modal-alt">
@@ -85,6 +69,7 @@ export function SubeDepartmanModal({
             Uygula
           </button>
         </footer>
+        </div>
       </div>
     </div>
   );

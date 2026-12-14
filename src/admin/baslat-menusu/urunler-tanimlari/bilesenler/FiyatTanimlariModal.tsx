@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formInputSinifi } from '@/formlar/FormAlani';
 import { SistemModal, SistemModalAksiyonlar } from '@/admin/ortak/SistemModal';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import {
   fiyatListesiHazirla,
   fiyatListesiKaydet,
@@ -61,7 +62,7 @@ export function FiyatTanimlariModal({
       onKapat={onKapat}
       baslik={baslik}
       altBaslik={altBaslik ?? 'Fiyat listesine göre özel fiyat tanımlayın'}
-      ikon="💰"
+      ikon="para"
       genislik="sm"
       baslikId="fiyat-tanimlari-modal"
       footer={
@@ -104,7 +105,7 @@ export function FiyatTanimlariModal({
                 title="Listeyi kaldır"
                 aria-label={`${satir.listeAdi} listesini kaldır`}
               >
-                ✕
+                <AdminIkon ad="kapat" boyut={13} />
               </button>
             </div>
           ))}

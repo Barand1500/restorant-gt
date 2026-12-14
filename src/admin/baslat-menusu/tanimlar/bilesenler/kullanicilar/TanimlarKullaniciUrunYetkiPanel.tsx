@@ -1,5 +1,6 @@
 import { type DragEvent, useMemo, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { TanimlarPanelGeriTusu } from '@/admin/baslat-menusu/tanimlar/bilesenler/TanimlarPanelGeriTusu';
 import type { TanimlarKullanici } from '@/admin/baslat-menusu/tanimlar/kullanicilar/tipler';
 import {
@@ -184,17 +185,12 @@ export function TanimlarKullaniciUrunYetkiPanel({
       <div className="ap-tanimlar-urun-filtre-satir">
         <label className="ap-tanimlar-urun-filtre">
           <span>Ürün grubu</span>
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
             value={grupFiltre}
-            onChange={(e) => setGrupFiltre(e.target.value)}
-          >
-            {TANIMLAR_URUN_GRUPLARI.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </select>
+            onChange={setGrupFiltre}
+            aria-label="Ürün grubu"
+            secenekler={TANIMLAR_URUN_GRUPLARI.map((g) => ({ value: g, label: g }))}
+          />
         </label>
         <input
           type="search"
@@ -282,18 +278,15 @@ export function TanimlarKullaniciUrunYetkiPanel({
       <footer className="ap-tanimlar-yetki-alt-cubuk">
         <label className="ap-tanimlar-yetki-kopya">
           <span>Kopyalanacak personel</span>
-          <select
-            className={formSelectSinifi}
-            value={kopyaKaynakId}
-            onChange={(e) => setKopyaKaynakId(e.target.value ? Number(e.target.value) : '')}
-          >
-            <option value="">Seçin…</option>
-            {digerKullanicilar.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.kullaniciAdi}
-              </option>
-            ))}
-          </select>
+          <FormAcilirSecim
+            value={kopyaKaynakId === '' ? '' : String(kopyaKaynakId)}
+            onChange={(v) => setKopyaKaynakId(v ? Number(v) : '')}
+            aria-label="Kopyalanacak personel"
+            secenekler={[
+              { value: '', label: 'Seçin…' },
+              ...digerKullanicilar.map((k) => ({ value: String(k.id), label: k.kullaniciAdi })),
+            ]}
+          />
         </label>
         <button
           type="button"

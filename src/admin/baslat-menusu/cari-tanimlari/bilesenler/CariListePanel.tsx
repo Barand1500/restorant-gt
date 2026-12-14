@@ -1,4 +1,5 @@
 import type { CariTanim } from '@/admin/baslat-menusu/cari-tanimlari/tipler';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface CariListePanelProps {
   cariler: CariTanim[];
@@ -28,7 +29,7 @@ export function CariListePanel({
       <div className="ap-cari-filtre-satir">
         <button type="button" className="ap-cari-filtre-etiket" onClick={onFiltreAlaniTikla}>
           <span className="ap-cari-filtre-ikon" aria-hidden>
-            ⌨
+            <AdminIkon ad="klavye" boyut={15} />
           </span>
           <span>Filtre girin yada müşteri kartını okutun:</span>
         </button>

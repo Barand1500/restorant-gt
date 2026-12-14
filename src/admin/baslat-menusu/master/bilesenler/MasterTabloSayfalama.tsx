@@ -1,3 +1,5 @@
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+
 interface MasterTabloSayfalamaProps {
   toplam: number;
   sayfa: number;
@@ -27,21 +29,17 @@ export function MasterTabloSayfalama({
         </span>
         <label className="ap-master-tablo-sayfalama-boyut">
           <span className="ap-muted text-xs">Sayfa</span>
-          <select
+          <FormAcilirSecim
+            kapsayiciSinif="w-auto"
             className="ap-master-tablo-sayfalama-select"
-            value={sayfaBoyutu}
-            onChange={(e) => {
-              onSayfaBoyutuDegistir(Number(e.target.value));
+            value={String(sayfaBoyutu)}
+            onChange={(v) => {
+              onSayfaBoyutuDegistir(Number(v));
               onSayfaDegistir(0);
             }}
             aria-label="Sayfa başına kayıt"
-          >
-            {boyutSecenekleri.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
+            secenekler={boyutSecenekleri.map((n) => ({ value: String(n), label: String(n) }))}
+          />
         </label>
       </div>
       <div className="ap-seo-sayfalama">

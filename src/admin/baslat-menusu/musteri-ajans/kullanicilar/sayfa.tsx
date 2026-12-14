@@ -4,6 +4,8 @@ import { useAuth } from '@/baglamlar/AuthContext';
 import { useModulAksiyonlari, useAdminLogMesaji } from '@/kancalar/useModulAksiyonlari';
 import { logMesaj } from '@/admin/ortak/logMesajiYardimci';
 import { useYetkiler } from '@/kancalar/useYetkiler';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+import { SilOnayModal } from '@/admin/ortak/SilOnayModal';
 import { adminRolleriGetir } from '@/admin/baslat-menusu/musteri-ajans/roller/api';
 import {
   adminKullaniciGuncelle,
@@ -44,6 +46,7 @@ export function KullanicilarSayfasi() {
   const [yukleniyor, setYukleniyor] = useState(true);
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [hata, setHata] = useState('');
+  const [silModalAcik, setSilModalAcik] = useState(false);
   const [tumRoller, setTumRoller] = useState<AtanabilirRol[]>([]);
   const [rolBasliklari, setRolBasliklari] = useState<Record<string, string>>(VARSAYILAN_ROL_ETIKETLERI);
 
@@ -63,6 +66,11 @@ export function KullanicilarSayfasi() {
       const roller = rolVeri.roller.map((r) => ({ kod: r.kod, baslik: r.baslik }));
       setTumRoller(roller);
       setRolBasliklari(Object.fromEntries(rolVeri.roller.map((r) => [r.kod, r.baslik])));
+      setForm((onceki) =>
+        roller.some((r) => r.kod === onceki.rol)
+          ? onceki
+          : { ...onceki, rol: roller[0]?.kod ?? onceki.rol }
+      );
     } catch (err) {
       setHata(err instanceof Error ? err.message : 'Kullanıcılar alınamadı');
     } finally {
@@ -107,9 +115,15 @@ export function KullanicilarSayfasi() {
     }
   }, [form, seciliId, sifreDegisti, yeniBaslat, logMesajiAyarla]);
 
-  const sil = useCallback(async () => {
-    if (!seciliId || !confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?')) return;
+  const silIste = useCallback(() => {
+    if (!seciliId) return;
+    setSilModalAcik(true);
+  }, [seciliId]);
+
+  const silOnayla = useCallback(async () => {
+    if (!seciliId) return;
     const silinen = kullanicilar.find((k) => k.id === seciliId);
+    setSilModalAcik(false);
     setKaydediliyor(true);
     try {
       await adminKullaniciSil(seciliId);
@@ -147,7 +161,7 @@ export function KullanicilarSayfasi() {
   }, [seciliKullanici, form, sifreDegisti]);
 
   useModulAksiyonlari(
-    { kaydet, ekle: yeniBaslat, sil },
+    { kaydet, ekle: yeniBaslat, sil: silIste },
     {
       kaydet: kirli && !kaydediliyor,
       ekle: true,
@@ -159,7 +173,9 @@ export function KullanicilarSayfasi() {
   if (!yetkili) {
     return (
       <div className="py-16 text-center">
-        <p className="text-4xl">🔒</p>
+        <p className="text-4xl text-slate-400">
+          <AdminIkon ad="kilit" />
+        </p>
         <h1 className="mt-4 text-xl font-bold text-white">Yetkisiz Erişim</h1>
         <p className="mt-2 text-sm text-slate-400">
           Kullanıcı yönetimi için Kullanıcı Yönetimi yetkisi gerekir.
@@ -170,36 +186,45 @@ export function KullanicilarSayfasi() {
 
   return (
     <div>
-      <h1 className="text-xl font-bold text-white">Kullanıcılar</h1>
-      <p className="mt-1 text-sm text-slate-400">
-        Panel kullanıcılarını oluşturun, rollerini atayın ve erişimlerini yönetin.
-      </p>
-      {hata && <p className="mt-4 text-sm text-red-400">{hata}</p>}
-      {kaydediliyor && <p className="mt-4 text-sm text-slate-400">İşlem yapılıyor...</p>}
+      {hata && <p className="mb-3 text-sm text-red-400">{hata}</p>}
+      {kaydediliyor && <p className="mb-3 text-sm text-slate-400">İşlem yapılıyor...</p>}
 
       {yukleniyor ? (
-        <p className="mt-6 text-sm text-slate-400">Yükleniyor...</p>
+        <p className="text-sm ap-muted">Yükleniyor...</p>
       ) : (
-        <div className="mt-6 grid gap-4 lg:grid-cols-[320px_1fr]">
-          <KullaniciListesi
-            kullanicilar={kullanicilar}
-            seciliId={seciliId}
-            rolBasliklari={rolBasliklari}
-            onSec={(k) => {
-              setSeciliId(k.id);
-              setForm(kullanicidanForm(k));
-              setSifreDegisti(false);
-            }}
-          />
+        <div className="space-y-4">
           <KullaniciDuzenleFormu
             form={form}
             seciliId={seciliId}
             atanabilirRoller={atanabilirRoller}
             onSifreDegisti={setSifreDegisti}
             onChange={setForm}
+            onKaydet={() => void kaydet()}
+          />
+          <KullaniciListesi
+            kullanicilar={kullanicilar}
+            seciliId={seciliId}
+            rolBasliklari={rolBasliklari}
+            onSec={(k) => {
+              if (seciliId === k.id) {
+                yeniBaslat();
+                return;
+              }
+              setSeciliId(k.id);
+              setForm(kullanicidanForm(k));
+              setSifreDegisti(false);
+            }}
           />
         </div>
       )}
+
+      <SilOnayModal
+        acik={silModalAcik && !!seciliKullanici}
+        baslik="Bu kullanıcıyı silmek istiyor musunuz?"
+        vurguMetin={seciliKullanici ? `${seciliKullanici.ad} (${seciliKullanici.email})` : ''}
+        onKapat={() => setSilModalAcik(false)}
+        onOnayla={() => void silOnayla()}
+      />
     </div>
   );
 }

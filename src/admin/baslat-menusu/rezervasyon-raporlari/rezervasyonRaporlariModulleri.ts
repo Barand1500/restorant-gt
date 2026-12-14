@@ -13,7 +13,7 @@ export const REZERVASYON_RAPORLARI_MODUL_TANIMLARI: RezervasyonRaporlariModulTan
   {
     id: 'rezervasyon-listesi',
     baslik: 'Rezervasyon Listesi',
-    ikon: '📅',
+    ikon: 'takvim',
     aciklama: 'Rezervasyon kayıtlarını tarih aralığına göre listeleyin ve yazdırın',
   },
 ];

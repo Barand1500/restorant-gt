@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formInputSinifi } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { RestoranVardiyaSaatSecici } from '@/admin/baslat-menusu/tanimlar/bilesenler/restoran-durumu/RestoranVardiyaSaatSecici';
 import {
   RESTORAN_DURUMU_VARSAYILAN,
@@ -10,9 +11,9 @@ import { useAdminSayfaBildirimi } from '@/kancalar/useAdminSayfaBildirimi';
 import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
 
 const VARDIYA_ALANLARI: { alan: RestoranDurumuAlan; baslik: string; ikon: string }[] = [
-  { alan: 'sabah', baslik: 'Sabah', ikon: '🌅' },
-  { alan: 'ogle', baslik: 'Öğle', ikon: '☀️' },
-  { alan: 'aksam', baslik: 'Akşam', ikon: '🌙' },
+  { alan: 'sabah', baslik: 'Sabah', ikon: 'gun-dogumu' },
+  { alan: 'ogle', baslik: 'Öğle', ikon: 'gunes' },
+  { alan: 'aksam', baslik: 'Akşam', ikon: 'ay' },
 ];
 
 export function TanimlarRestoranDurumuSekme({ onKirliDegisti }: { onKirliDegisti?: (kirli: boolean) => void }) {
@@ -65,7 +66,10 @@ export function TanimlarRestoranDurumuSekme({ onKirliDegisti }: { onKirliDegisti
           {VARDIYA_ALANLARI.map(({ alan, baslik, ikon }) => (
             <div key={alan} className="ap-tanimlar-restoran-alan">
               <span className="ap-tanimlar-restoran-alan-baslik">
-                <span aria-hidden>{ikon}</span> {baslik}
+                <span aria-hidden>
+                  <AdminIkon ad={ikon} boyut={15} />
+                </span>{' '}
+                {baslik}
               </span>
               <RestoranVardiyaSaatSecici
                 baslik={baslik}
@@ -81,7 +85,10 @@ export function TanimlarRestoranDurumuSekme({ onKirliDegisti }: { onKirliDegisti
       <div className="ap-tanimlar-restoran-kart ap-tanimlar-restoran-kart-dar">
         <label className="ap-tanimlar-restoran-alan">
           <span className="ap-tanimlar-restoran-alan-baslik">
-            <span aria-hidden>⏱️</span> Rezervasyon Uyarı Süresi
+            <span aria-hidden>
+              <AdminIkon ad="kronometre" boyut={15} />
+            </span>{' '}
+            Rezervasyon Uyarı Süresi
           </span>
           <div className="ap-tanimlar-restoran-dakika-wrap">
             <input

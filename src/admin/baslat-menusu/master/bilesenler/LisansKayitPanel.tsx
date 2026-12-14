@@ -1,4 +1,6 @@
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani } from '@/formlar/FormAlani';
+import { FormTarihSecici } from '@/formlar/FormTarihSecici';
 import { DurumAnahtari } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemSekmeCubugu';
 import type { MasterFirma } from '@/admin/baslat-menusu/master/firmalar/api';
 import type { LisansFormGirdi, MasterLisans } from '@/admin/baslat-menusu/master/lisanslar/api';
@@ -111,67 +113,49 @@ export function LisansKayitPanel({
       </div>
 
       <div className="ap-master-lisans-ekle-grid">
-        <div className="sm:col-span-2">
-          <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Firma *</label>
-          <select
-            className={formSelectSinifi}
-            value={form.firmaId || ''}
+        <FormAlani etiket="Firma *" className="sm:col-span-2">
+          <FormAcilirSecim
+            value={form.firmaId ? String(form.firmaId) : ''}
             disabled={kaydediliyor || aktifFirmalar.length === 0}
-            onChange={(e) => setForm((f) => ({ ...f, firmaId: Number(e.target.value) }))}
-          >
-            <option value="" disabled>
-              Firma seçin
-            </option>
-            {aktifFirmalar.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.tabelaAdi ?? f.unvan}
-              </option>
-            ))}
-          </select>
-        </div>
+            onChange={(v) => setForm((f) => ({ ...f, firmaId: Number(v) }))}
+            placeholder="Firma seçin"
+            aria-label="Firma"
+            secenekler={aktifFirmalar.map((f) => ({ value: String(f.id), label: f.tabelaAdi ?? f.unvan }))}
+          />
+        </FormAlani>
 
-        <div className="sm:col-span-2">
-          <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Paket *</label>
-          <select
-            className={formSelectSinifi}
-            value={form.paketId || ''}
+        <FormAlani etiket="Paket *" className="sm:col-span-2">
+          <FormAcilirSecim
+            value={form.paketId ? String(form.paketId) : ''}
             disabled={kaydediliyor || aktifPaketler.length === 0}
-            onChange={(e) => setForm((f) => ({ ...f, paketId: Number(e.target.value) }))}
-          >
-            <option value="" disabled>
-              Paket seçin
-            </option>
-            {aktifPaketler.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.paketAdi} — {paketParaBirimiSembol(p.paraBirimi)}
-                {p.fiyat}
-              </option>
-            ))}
-          </select>
-        </div>
+            onChange={(v) => setForm((f) => ({ ...f, paketId: Number(v) }))}
+            placeholder="Paket seçin"
+            aria-label="Paket"
+            secenekler={aktifPaketler.map((p) => ({
+              value: String(p.id),
+              label: `${p.paketAdi} — ${paketParaBirimiSembol(p.paraBirimi)}${p.fiyat}`,
+            }))}
+          />
+        </FormAlani>
 
-        <div>
-          <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Başlangıç</label>
-          <input
-            type="date"
-            className={formInputSinifi}
+        <FormAlani etiket="Başlangıç">
+          <FormTarihSecici
             value={form.baslangicTarihi}
             disabled={kaydediliyor}
             autoFocus={yeniKayit}
-            onChange={(e) => setForm((f) => ({ ...f, baslangicTarihi: e.target.value }))}
+            onChange={(baslangicTarihi) => setForm((f) => ({ ...f, baslangicTarihi }))}
+            aria-label="Başlangıç"
           />
-        </div>
+        </FormAlani>
 
-        <div>
-          <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Bitiş (opsiyonel)</label>
-          <input
-            type="date"
-            className={formInputSinifi}
+        <FormAlani etiket="Bitiş (opsiyonel)">
+          <FormTarihSecici
             value={form.bitisTarihi}
             disabled={kaydediliyor}
-            onChange={(e) => setForm((f) => ({ ...f, bitisTarihi: e.target.value }))}
+            onChange={(bitisTarihi) => setForm((f) => ({ ...f, bitisTarihi }))}
+            aria-label="Bitiş (opsiyonel)"
           />
-        </div>
+        </FormAlani>
       </div>
 
       <p className="ap-muted mt-2 text-xs">Kaydetmek için alttaki Kaydet düğmesini kullanın.</p>

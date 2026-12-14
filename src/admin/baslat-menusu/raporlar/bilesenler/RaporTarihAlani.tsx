@@ -1,6 +1,4 @@
-import { useRef } from 'react';
-import { formInputSinifi } from '@/formlar/FormAlani';
-import { tarihTrGoster } from '@/admin/baslat-menusu/raporlar/yardimci';
+import { FormTarihSecici } from '@/formlar/FormTarihSecici';
 
 interface RaporTarihAlaniProps {
   deger: string;
@@ -9,38 +7,13 @@ interface RaporTarihAlaniProps {
 }
 
 export function RaporTarihAlani({ deger, onDegistir, ariaLabel }: RaporTarihAlaniProps) {
-  const gizliRef = useRef<HTMLInputElement>(null);
-
-  const takvimAc = () => {
-    const el = gizliRef.current;
-    if (!el) return;
-    if (typeof el.showPicker === 'function') el.showPicker();
-    else el.click();
-  };
-
   return (
-    <div className="ap-rapor-tarih-alan">
-      <input
-        type="text"
-        readOnly
-        className={`${formInputSinifi} ap-rapor-tarih-girdi`}
-        value={tarihTrGoster(deger)}
-        aria-label={ariaLabel}
-      />
-      <div className="ap-rapor-tarih-tus-sarmal">
-        <button type="button" className="ap-rapor-tarih-tus" onClick={takvimAc} title="Tarih seç" aria-label="Tarih seç">
-          <span aria-hidden>📅</span>
-        </button>
-        <input
-          ref={gizliRef}
-          type="date"
-          className="ap-rapor-tarih-gizli"
-          tabIndex={-1}
-          aria-hidden
-          value={deger}
-          onChange={(e) => onDegistir(e.target.value)}
-        />
-      </div>
-    </div>
+    <FormTarihSecici
+      value={deger}
+      onChange={onDegistir}
+      aria-label={ariaLabel}
+      temizlenebilir={false}
+      kapsayiciSinif="ap-rapor-tarih-alan-secici"
+    />
   );
 }

@@ -36,7 +36,7 @@ export function BaslatMenuKenarlikAnimasyon({ butonRef, menuRef }: BaslatMenuKen
   const [yol, setYol] = useState('');
   const [animBitti, setAnimBitti] = useState(false);
   const pathRef = useRef<SVGPathElement>(null);
-  const animAktifRef = useRef(true);
+  const sonYolRef = useRef('');
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
@@ -49,34 +49,26 @@ export function BaslatMenuKenarlikAnimasyon({ butonRef, menuRef }: BaslatMenuKen
       if (!b || !m) return;
 
       const yeniYol = kenarlikYoluOlustur(b.getBoundingClientRect(), m.getBoundingClientRect());
-
-      if (pathRef.current && !animAktifRef.current) {
-        pathRef.current.setAttribute('d', yeniYol);
-        return;
+      if (yeniYol !== sonYolRef.current) {
+        sonYolRef.current = yeniYol;
+        setYol(yeniYol);
       }
-
-      setYol(yeniYol);
     };
 
     const raf1 = requestAnimationFrame(() => {
       requestAnimationFrame(guncelle);
     });
 
-    const ro = new ResizeObserver(() => {
-      if (!animAktifRef.current) guncelle();
-    });
+    const ro = new ResizeObserver(guncelle);
     ro.observe(menu);
     ro.observe(btn);
 
-    const resizeHandler = () => {
-      if (!animAktifRef.current) guncelle();
-    };
-    window.addEventListener('resize', resizeHandler);
+    window.addEventListener('resize', guncelle);
 
     return () => {
       cancelAnimationFrame(raf1);
       ro.disconnect();
-      window.removeEventListener('resize', resizeHandler);
+      window.removeEventListener('resize', guncelle);
     };
   }, [butonRef, menuRef]);
 
@@ -92,8 +84,16 @@ export function BaslatMenuKenarlikAnimasyon({ butonRef, menuRef }: BaslatMenuKen
         fill="none"
         vectorEffect="non-scaling-stroke"
         onAnimationEnd={() => {
-          animAktifRef.current = false;
           setAnimBitti(true);
+          const b = butonRef.current;
+          const m = menuRef.current;
+          if (b && m) {
+            const sonYol = kenarlikYoluOlustur(b.getBoundingClientRect(), m.getBoundingClientRect());
+            if (sonYol !== sonYolRef.current) {
+              sonYolRef.current = sonYol;
+              setYol(sonYol);
+            }
+          }
         }}
       />
     </svg>

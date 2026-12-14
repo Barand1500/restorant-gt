@@ -1,4 +1,5 @@
 import { adminModulleri } from '@/admin/veri/adminMenuYapisi';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { SAG_TIK_OGE_TANIMLARI } from '@/admin/baslat-menusu/sistem/ayarlar/veri-sag-tik';
 import { DurumAnahtari } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemSekmeCubugu';
 import type { SistemAyarlariForm } from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
@@ -54,7 +55,7 @@ export function SagTikPaneliYonetimSekme({ form, onChange }: SagTikPaneliYonetim
         aciklama="Admin panelde herhangi bir yere sağ tıklayınca özel menü açılır."
         acik={panel.aktif}
         onChange={(aktif) => panelGuncelle({ aktif })}
-        ikon="🖱️"
+        ikon="fare"
         renk="mavi"
       />
 
@@ -73,7 +74,9 @@ export function SagTikPaneliYonetimSekme({ form, onChange }: SagTikPaneliYonetim
                     checked={oge.aktif}
                     onChange={(e) => ogeToggle(oge.id, e.target.checked)}
                   />
-                  <span className="ap-sag-tik-oge-ikon">{tanim.ikon}</span>
+                  <span className="ap-sag-tik-oge-ikon">
+                    <AdminIkon ad={tanim.ikon} />
+                  </span>
                   <span>
                     <strong>{tanim.etiket}</strong>
                     <small>{tanim.aciklama}</small>
@@ -109,7 +112,9 @@ export function SagTikPaneliYonetimSekme({ form, onChange }: SagTikPaneliYonetim
                 checked={panel.modulIdler.includes(modul.id)}
                 onChange={() => modulToggle(modul.id)}
               />
-              <span>{modul.ikon}</span>
+              <span>
+                <AdminIkon ad={modul.ikon} />
+              </span>
               <span>{modul.baslik}</span>
             </label>
           ))}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
 import {
   SMS_SABLON_DEGISKENLERI,
@@ -69,10 +69,7 @@ export function TanimlarSmsAyarlariSekme({ onKirliDegisti }: TanimlarSmsAyarlari
 
       <div className={`ap-tanimlar-sms-icerik${aktif ? '' : ' ap-tanimlar-sms-icerik-pasif'}`}>
         <div className="ap-tanimlar-sms-alanlar">
-          <div className="ap-tanimlar-sms-alan">
-            <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase" htmlFor="sms-mesaj-basligi">
-              Mesaj Başlığı (Gönderen Kimliği)
-            </label>
+          <FormAlani etiket="Mesaj Başlığı (Gönderen Kimliği)">
             <input
               id="sms-mesaj-basligi"
               type="text"
@@ -81,12 +78,9 @@ export function TanimlarSmsAyarlariSekme({ onKirliDegisti }: TanimlarSmsAyarlari
               onChange={(e) => alanGuncelle('mesajBasligi', e.target.value)}
               disabled={!aktif}
             />
-          </div>
+          </FormAlani>
 
-          <div className="ap-tanimlar-sms-alan">
-            <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase" htmlFor="sms-kullanici-adi">
-              Kullanıcı Adı
-            </label>
+          <FormAlani etiket="Kullanıcı Adı">
             <input
               id="sms-kullanici-adi"
               type="text"
@@ -96,12 +90,9 @@ export function TanimlarSmsAyarlariSekme({ onKirliDegisti }: TanimlarSmsAyarlari
               disabled={!aktif}
               autoComplete="off"
             />
-          </div>
+          </FormAlani>
 
-          <div className="ap-tanimlar-sms-alan">
-            <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase" htmlFor="sms-parola">
-              Parola
-            </label>
+          <FormAlani etiket="Parola">
             <div className="ap-tanimlar-sifre-sarmal">
               <input
                 id="sms-parola"
@@ -134,7 +125,7 @@ export function TanimlarSmsAyarlariSekme({ onKirliDegisti }: TanimlarSmsAyarlari
                 )}
               </button>
             </div>
-          </div>
+          </FormAlani>
 
           <div className="ap-tanimlar-sms-sablon-bolum">
             <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase" htmlFor="sms-sablonu">

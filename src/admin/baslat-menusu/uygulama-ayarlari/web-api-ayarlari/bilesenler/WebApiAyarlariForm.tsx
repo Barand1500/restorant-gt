@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import type { WebApiKayit } from '@/admin/baslat-menusu/uygulama-ayarlari/web-api-ayarlari/tipler';
 
 interface WebApiAyarlariFormProps {
   kayit: WebApiKayit;
   onKayitDegistir: (kayit: WebApiKayit) => void;
+  onKaydet?: () => void;
 }
 
 function metinAlani(etiket: string, deger: string, onChange: (v: string) => void) {
   return (
-    <label className="ap-web-api-alan">
-      <span className="ap-web-api-etiket">{etiket}</span>
+    <FormAlani etiket={etiket}>
       <input
         type="text"
         className={formInputSinifi}
@@ -18,7 +19,7 @@ function metinAlani(etiket: string, deger: string, onChange: (v: string) => void
         onChange={(e) => onChange(e.target.value)}
         autoComplete="on"
       />
-    </label>
+    </FormAlani>
   );
 }
 
@@ -44,15 +45,22 @@ function secenek(
   );
 }
 
-export function WebApiAyarlariForm({ kayit, onKayitDegistir }: WebApiAyarlariFormProps) {
+export function WebApiAyarlariForm({ kayit, onKayitDegistir, onKaydet }: WebApiAyarlariFormProps) {
   const [parolaGoster, setParolaGoster] = useState(false);
   const guncelle = (parcalar: Partial<WebApiKayit>) => onKayitDegistir({ ...kayit, ...parcalar });
 
   return (
-    <div className="ap-web-api-form">
+    <form
+      noValidate
+      className="ap-web-api-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onKaydet?.();
+      }}
+    >
       <header className="ap-web-api-baslik">
         <span className="ap-web-api-baslik-ikon" aria-hidden>
-          🌐
+          <AdminIkon ad="dunya" />
         </span>
         <div>
           <h2 className="ap-web-api-baslik-metin">Web Api Ayarları</h2>
@@ -69,8 +77,7 @@ export function WebApiAyarlariForm({ kayit, onKayitDegistir }: WebApiAyarlariFor
           </div>
           <div className="ap-web-api-satir">
             {metinAlani('Kullanıcı Adı', kayit.kullaniciAdi, (v) => guncelle({ kullaniciAdi: v }))}
-            <label className="ap-web-api-alan">
-              <span className="ap-web-api-etiket">Kullanıcı Parola</span>
+            <FormAlani etiket="Kullanıcı Parola">
               <div className="ap-web-api-parola-sarmal">
                 <input
                   type={parolaGoster ? 'text' : 'password'}
@@ -87,10 +94,10 @@ export function WebApiAyarlariForm({ kayit, onKayitDegistir }: WebApiAyarlariFor
                   aria-pressed={parolaGoster}
                   title={parolaGoster ? 'Parolayı gizle' : 'Parolayı göster'}
                 >
-                  {parolaGoster ? '🐵' : '🙈'}
+                  <AdminIkon ad={parolaGoster ? 'goster' : 'gizle'} boyut={15} />
                 </button>
               </div>
-            </label>
+            </FormAlani>
           </div>
         </div>
       </section>
@@ -137,6 +144,7 @@ export function WebApiAyarlariForm({ kayit, onKayitDegistir }: WebApiAyarlariFor
           )}
         </div>
       </section>
-    </div>
+      <button type="submit" className="hidden" tabIndex={-1} aria-hidden />
+    </form>
   );
 }

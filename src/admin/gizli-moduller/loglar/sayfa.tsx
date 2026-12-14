@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani } from '@/formlar/FormAlani';
 import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
 import { adminLogApi, type AdminLogKayit } from '@/admin/ortak/api/adminSistemApi';
 import {
@@ -104,13 +107,7 @@ export function LoglarSayfasi() {
   return (
     <div className="ap-log-sayfa">
       <div className="ap-log-ust">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="ap-heading text-xl font-bold">Log Takibi</h1>
-            <p className="ap-muted mt-1 text-sm">
-              Kimin hangi modülde ne yaptığını buradan takip edin.
-            </p>
-          </div>
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={() => void yukle()}
@@ -141,42 +138,42 @@ export function LoglarSayfasi() {
       </div>
 
       <section className="ap-card ap-log-filtre-kart rounded-xl border p-4">
-        <div className="grid gap-3 lg:grid-cols-[1fr_auto_auto]">
-          <div className="ap-log-arama-wrap">
-            <span className="ap-log-arama-ikon" aria-hidden>
-              ⌕
-            </span>
-            <input
-              type="search"
-              value={arama}
-              onChange={(e) => setArama(e.target.value)}
-              placeholder="Kullanıcı, modül veya işlem ara..."
-              className="ap-log-arama-input"
+        <div className="grid items-center gap-3 lg:grid-cols-[1fr_auto_auto]">
+          <FormAlani etiket="Arama">
+            <div className="ap-log-arama-wrap">
+              <span className="ap-log-arama-ikon" aria-hidden>
+                <AdminIkon ad="arama" boyut={14} />
+              </span>
+              <input
+                type="text"
+                value={arama}
+                onChange={(e) => setArama(e.target.value)}
+                placeholder="Kullanıcı, modül veya işlem ara..."
+                className="ap-log-arama-input !border-0 !bg-transparent !py-1.5 !shadow-none"
+              />
+            </div>
+          </FormAlani>
+          <FormAlani etiket="İşlem" className="min-w-[165px]">
+            <FormAcilirSecim
+              className="!border-0 !bg-transparent !shadow-none"
+              value={islemFiltre}
+              onChange={(v) => setIslemFiltre(v as LogIslemTuru | 'tumu')}
+              aria-label="İşlem filtresi"
+              secenekler={ISLEM_FILTRELERI.map((f) => ({ value: f.id, label: f.ad }))}
             />
-          </div>
-          <select
-            className="ap-log-select"
-            value={islemFiltre}
-            onChange={(e) => setIslemFiltre(e.target.value as LogIslemTuru | 'tumu')}
-          >
-            {ISLEM_FILTRELERI.map((f) => (
-              <option key={f.id} value={f.id}>
-                İşlem: {f.ad}
-              </option>
-            ))}
-          </select>
-          <select
-            className="ap-log-select"
-            value={kullaniciFiltre}
-            onChange={(e) => setKullaniciFiltre(e.target.value)}
-          >
-            <option value="tumu">Kullanıcı: Tümü</option>
-            {kullanicilar.map(([id, ad]) => (
-              <option key={id} value={id}>
-                {ad}
-              </option>
-            ))}
-          </select>
+          </FormAlani>
+          <FormAlani etiket="Kullanıcı" className="min-w-[180px]">
+            <FormAcilirSecim
+              className="!border-0 !bg-transparent !shadow-none"
+              value={kullaniciFiltre}
+              onChange={setKullaniciFiltre}
+              aria-label="Kullanıcı filtresi"
+              secenekler={[
+                { value: 'tumu', label: 'Tümü' },
+                ...kullanicilar.map(([id, ad]) => ({ value: id, label: ad })),
+              ]}
+            />
+          </FormAlani>
         </div>
       </section>
       </div>
@@ -193,8 +190,8 @@ export function LoglarSayfasi() {
         </div>
       ) : filtrelenmis.length === 0 ? (
         <div className="ap-log-bos-durum ap-log-bos-durum-tam ap-card rounded-xl border">
-          <span className="text-4xl" aria-hidden>
-            📜
+          <span className="ap-muted text-4xl" aria-hidden>
+            <AdminIkon ad="log" />
           </span>
           <p className="ap-heading mt-3 font-medium">
             {loglar.length === 0 ? 'Henüz log kaydı yok' : 'Filtreye uygun kayıt bulunamadı'}
@@ -234,7 +231,7 @@ function LogKayitSatiri({ log }: { log: AdminLogKayit }) {
   return (
     <article className="ap-log-kayit">
       <div className={`ap-log-kayit-ikon ${logIslemSinif(tur)}`} aria-hidden>
-        {logIslemIkon(tur)}
+        <AdminIkon ad={logIslemIkon(tur)} boyut={16} />
       </div>
 
       <div className="ap-log-kayit-govde">

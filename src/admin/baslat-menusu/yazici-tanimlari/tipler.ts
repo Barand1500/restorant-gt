@@ -3,9 +3,9 @@ export const YAZICI_TUMU = '*';
 export type YaziciSekme = 'mutfak' | 'pusula' | 'resmi-adisyon';
 
 export const YAZICI_SEKMELER: { id: YaziciSekme; etiket: string; ikon: string }[] = [
-  { id: 'mutfak', etiket: 'Mutfak Çıktıları', ikon: '🍳' },
-  { id: 'pusula', etiket: 'Pusula Çıktıları', ikon: '🧾' },
-  { id: 'resmi-adisyon', etiket: 'Resmi Adisyon', ikon: '📄' },
+  { id: 'mutfak', etiket: 'Mutfak Çıktıları', ikon: 'mutfak' },
+  { id: 'pusula', etiket: 'Pusula Çıktıları', ikon: 'fis' },
+  { id: 'resmi-adisyon', etiket: 'Resmi Adisyon', ikon: 'belge' },
 ];
 
 export const YAZICI_ONERILERI = ['MUTFAK', 'PUSULA', 'BAR', 'KASA', 'IZGARA'] as const;

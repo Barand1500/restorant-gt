@@ -41,12 +41,24 @@ export function gecerliYetkiMi(kod: string): kod is YetkiKodu {
 }
 
 export function rollerTemizle(roller: RolTanimi[]): RolTanimi[] {
-  return roller.map((rol) => ({
-    ...rol,
-    yetkiler: rol.yetkiler.filter(
-      (y) => !KALDIRILAN_YETKILER.has(y) && gecerliYetkiMi(y)
-    ),
-  }));
+  return roller.map((rol) => {
+    let temizSayfalar: Record<string, YetkiKodu[]> | undefined;
+    if (rol.sayfaYetkileri) {
+      temizSayfalar = {};
+      for (const [sayfaId, liste] of Object.entries(rol.sayfaYetkileri)) {
+        temizSayfalar[sayfaId] = (liste ?? []).filter(
+          (y) => !KALDIRILAN_YETKILER.has(y) && gecerliYetkiMi(y)
+        );
+      }
+    }
+    return {
+      ...rol,
+      yetkiler: rol.yetkiler.filter(
+        (y) => !KALDIRILAN_YETKILER.has(y) && gecerliYetkiMi(y)
+      ),
+      ...(temizSayfalar ? { sayfaYetkileri: temizSayfalar } : {}),
+    };
+  });
 }
 
 export interface RolTanimi {
@@ -54,7 +66,33 @@ export interface RolTanimi {
   baslik: string;
   aciklama: string;
   yetkiler: YetkiKodu[];
+  sayfaYetkileri?: Record<string, YetkiKodu[]>;
   sistemRolu?: boolean;
+}
+
+const SAYFA_YETKILERI_STORAGE_KEY = 'gt_admin_rol_sayfa_yetkileri';
+
+export function sayfaYetkileriYukle(): Record<string, Record<string, YetkiKodu[]>> {
+  try {
+    const ham = localStorage.getItem(SAYFA_YETKILERI_STORAGE_KEY);
+    if (!ham) return {};
+    const veri = JSON.parse(ham) as unknown;
+    return veri && typeof veri === 'object' ? (veri as Record<string, Record<string, YetkiKodu[]>>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function sayfaYetkileriSakla(roller: RolTanimi[]) {
+  try {
+    const harita: Record<string, Record<string, YetkiKodu[]>> = {};
+    for (const r of roller) {
+      if (r.sayfaYetkileri) harita[r.kod] = r.sayfaYetkileri;
+    }
+    localStorage.setItem(SAYFA_YETKILERI_STORAGE_KEY, JSON.stringify(harita));
+  } catch {
+    // depolama hatası akışı bozmasın
+  }
 }
 
 export interface YetkiTanimi {

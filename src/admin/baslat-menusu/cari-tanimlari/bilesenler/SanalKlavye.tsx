@@ -1,3 +1,5 @@
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+
 interface SanalKlavyeProps {
   acik: boolean;
   onKapat: () => void;
@@ -54,7 +56,7 @@ export function SanalKlavye({ acik, onKapat, onTus, onSil, onTemizle, onEnter }:
             ENTER
           </button>
           <button type="button" className="ap-cari-sanal-klavye-kapat" onClick={onKapat} aria-label="Kapat">
-            ✕
+            <AdminIkon ad="kapat" boyut={15} />
           </button>
         </div>
       </div>

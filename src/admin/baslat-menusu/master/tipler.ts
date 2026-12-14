@@ -21,7 +21,7 @@ export const MASTER_SEKMELER: MasterSekmeTanim[] = [
   {
     id: 'bayiler',
     ad: 'Bayiler',
-    ikon: '🤝',
+    ikon: 'bayi',
     baslik: 'Bayi Ağı',
     altBaslik: 'Distribütör ve alt bayi hiyerarşisi',
     baglam: 'Bayi → Firma → Şube zincirinin kökü',
@@ -29,7 +29,7 @@ export const MASTER_SEKMELER: MasterSekmeTanim[] = [
   {
     id: 'firmalar',
     ad: 'Firmalar',
-    ikon: '🏢',
+    ikon: 'bina',
     baslik: 'Müşteri Firmalar',
     altBaslik: 'Bayiye bağlı müşteri / tabela kayıtları',
     baglam: 'Her firmanın bir veya daha fazla şubesi olabilir',
@@ -37,7 +37,7 @@ export const MASTER_SEKMELER: MasterSekmeTanim[] = [
   {
     id: 'subeler',
     ad: 'Şubeler',
-    ikon: '📍',
+    ikon: 'konum',
     baslik: 'Şube Lokasyonları',
     altBaslik: 'Restoran, kafe ve diğer işletme noktaları',
     baglam: 'Şube tipi ve lisans bilgisi burada yönetilir',
@@ -45,7 +45,7 @@ export const MASTER_SEKMELER: MasterSekmeTanim[] = [
   {
     id: 'kullanicilar',
     ad: 'Kullanıcılar',
-    ikon: '👥',
+    ikon: 'kullanicilar',
     baslik: 'Organizasyon Kullanıcıları',
     altBaslik: 'Merkez, bayi, firma ve şube kullanıcıları — özet görünüm',
     baglam: 'Tam düzenleme: Kullanıcılar modülü',
@@ -53,7 +53,7 @@ export const MASTER_SEKMELER: MasterSekmeTanim[] = [
   {
     id: 'paketler',
     ad: 'Paketler',
-    ikon: '📦',
+    ikon: 'paket',
     baslik: 'Lisans Paketleri',
     altBaslik: 'Satılabilir paket tanımları ve kota bilgileri',
     baglam: 'Şube, personel ve masa kotası pakete göre belirlenir',
@@ -61,7 +61,7 @@ export const MASTER_SEKMELER: MasterSekmeTanim[] = [
   {
     id: 'lisanslar',
     ad: 'Lisanslar',
-    ikon: '🎫',
+    ikon: 'lisans',
     baslik: 'Firma Lisansları',
     altBaslik: 'Firmaya atanan paket ve geçerlilik süresi',
     baglam: 'Paket + firma eşleşmesi',
@@ -69,7 +69,7 @@ export const MASTER_SEKMELER: MasterSekmeTanim[] = [
   {
     id: 'moduller',
     ad: 'Modüller',
-    ikon: '🧩',
+    ikon: 'eklenti',
     baslik: 'Modül Kataloğu',
     altBaslik: 'Panele bağlı yazılım modülleri ve prefix tanımları',
     baglam: 'Her modülün kendi rol seti vardır',

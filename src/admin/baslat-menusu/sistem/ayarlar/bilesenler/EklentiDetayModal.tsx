@@ -1,4 +1,6 @@
 import type { EklentiKart } from '@/admin/ortak/tipler/eklenti';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 
 interface EklentiDetayModalProps {
   eklenti: EklentiKart | null;
@@ -10,16 +12,17 @@ export function EklentiDetayModal({ eklenti, onKapat }: EklentiDetayModalProps) 
 
   return (
     <div className="ap-sistem-modal-arka" role="presentation" onClick={onKapat}>
-      <div
-        className="ap-eklenti-detay-modal"
-        role="dialog"
-        aria-modal
-        aria-labelledby="eklenti-detay-baslik"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="ap-modal-donen-wrap ap-modal-donen-wrap--eklenti" onClick={(e) => e.stopPropagation()}>
+        <RehberDonenKenarlik />
+        <div
+          className="ap-eklenti-detay-modal"
+          role="dialog"
+          aria-modal
+          aria-labelledby="eklenti-detay-baslik"
+        >
         <div className="ap-eklenti-detay-baslik">
           <span className="ap-eklenti-kart-ikon" aria-hidden>
-            {eklenti.ikon}
+            <AdminIkon ad={eklenti.ikon} />
           </span>
           <div>
             <h3 id="eklenti-detay-baslik" className="ap-heading text-lg font-semibold">
@@ -28,7 +31,7 @@ export function EklentiDetayModal({ eklenti, onKapat }: EklentiDetayModalProps) 
             <p className="ap-muted text-sm">Sürüm {eklenti.surum} — {eklenti.gelistirici}</p>
           </div>
           <button type="button" className="ap-eklenti-detay-kapat" onClick={onKapat} aria-label="Kapat">
-            ×
+            <AdminIkon ad="kapat" boyut={14} />
           </button>
         </div>
         <div className="ap-eklenti-detay-icerik">
@@ -58,6 +61,7 @@ export function EklentiDetayModal({ eklenti, onKapat }: EklentiDetayModalProps) 
               </div>
             )}
           </dl>
+        </div>
         </div>
       </div>
     </div>

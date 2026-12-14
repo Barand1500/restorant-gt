@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { IlIlceArama, TelefonAlani } from '@/admin/baslat-menusu/master/bilesenler/MasterFormAlanlari';
 import {
   SUBE_TIP_SECENEKLERI,
@@ -115,7 +116,7 @@ export function SubeKayitModal({
       acik={acik}
       onKapat={onKapat}
       baslik={duzenlenen ? 'Şube Düzenle' : 'Yeni Şube Ekle'}
-      ikon="🍽️"
+      ikon="restoran"
       genislik="firma"
       baslikId="sube-kayit-baslik"
       kapatmaDevreDisi={kaydediliyor}
@@ -149,20 +150,13 @@ export function SubeKayitModal({
       <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Firma *</label>
-            <select
-              className={formSelectSinifi}
-              value={form.firmaId || ''}
-              onChange={(e) => setForm({ ...form, firmaId: Number(e.target.value) })}
-            >
-              <option value="" disabled>
-                Firma seçin
-              </option>
-              {aktifFirmalar.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.tabelaAdi ?? f.unvan}
-                </option>
-              ))}
-            </select>
+            <FormAcilirSecim
+              value={form.firmaId ? String(form.firmaId) : ''}
+              onChange={(v) => setForm({ ...form, firmaId: Number(v) })}
+              placeholder="Firma seçin"
+              aria-label="Firma"
+              secenekler={aktifFirmalar.map((f) => ({ value: String(f.id), label: f.tabelaAdi ?? f.unvan }))}
+            />
           </div>
           <div>
             <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Şube adı *</label>
@@ -176,17 +170,12 @@ export function SubeKayitModal({
           </div>
           <div>
             <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Şube tipi</label>
-            <select
-              className={formSelectSinifi}
+            <FormAcilirSecim
               value={form.subeTipi ?? 'restoran'}
-              onChange={(e) => setForm({ ...form, subeTipi: e.target.value as SubeFormGirdi['subeTipi'] })}
-            >
-              {SUBE_TIP_SECENEKLERI.map((t) => (
-                <option key={t.kod} value={t.kod}>
-                  {t.etiket}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setForm({ ...form, subeTipi: v as SubeFormGirdi['subeTipi'] })}
+              aria-label="Şube tipi"
+              secenekler={SUBE_TIP_SECENEKLERI.map((t) => ({ value: t.kod, label: t.etiket }))}
+            />
           </div>
           <IlIlceArama
             il={form.il ?? ''}

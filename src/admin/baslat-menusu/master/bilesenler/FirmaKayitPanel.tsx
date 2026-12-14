@@ -1,4 +1,5 @@
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { iskontoIfadesiHesapla } from '@/araclar/iskontoYardimci';
 import {
   EpostaOneriAlani,
@@ -146,21 +147,14 @@ export function FirmaKayitPanel({
       <div className="ap-master-firma-ekle-grid">
         <div className="sm:col-span-2">
           <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Bayi *</label>
-          <select
-            className={formSelectSinifi}
-            value={form.bayiId || ''}
+          <FormAcilirSecim
+            value={form.bayiId ? String(form.bayiId) : ''}
             disabled={kaydediliyor || aktifBayiler.length === 0}
-            onChange={(e) => setForm((f) => ({ ...f, bayiId: Number(e.target.value) }))}
-          >
-            <option value="" disabled>
-              Bayi seçin
-            </option>
-            {aktifBayiler.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.unvan}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, bayiId: Number(v) }))}
+            placeholder="Bayi seçin"
+            aria-label="Bayi"
+            secenekler={aktifBayiler.map((b) => ({ value: String(b.id), label: b.unvan }))}
+          />
         </div>
 
         <div>

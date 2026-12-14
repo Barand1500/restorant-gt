@@ -106,7 +106,7 @@ router.post('/yukle', yukleme.single('dosya'), async (req: AuthRequest, res: Res
       ad,
       aciklama: 'Kullanici tarafindan yuklendi',
       gelistirici: 'Ozel',
-      ikon: '🧩',
+      ikon: 'eklenti',
       kategori: 'onerilen',
       surum: '1.0.0',
       puan: 0,

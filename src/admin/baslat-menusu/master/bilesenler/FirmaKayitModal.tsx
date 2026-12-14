@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { IlIlceArama, TelefonAlani } from '@/admin/baslat-menusu/master/bilesenler/MasterFormAlanlari';
 import type { FirmaFormGirdi, MasterFirma } from '@/admin/baslat-menusu/master/firmalar/api';
 import type { MasterBayi } from '@/admin/baslat-menusu/master/bayiler/api';
 import { SistemModal } from '@/admin/ortak/SistemModal';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface FirmaKayitModalProps {
   acik: boolean;
@@ -104,7 +106,7 @@ export function FirmaKayitModal({
       onKapat={onKapat}
       baslik={duzenlenen ? 'Firma Düzenle' : 'Yeni Firma Ekle'}
       altBaslik="Tüm alanları tek seferde doldurmak için bu formu kullanın"
-      ikon="🏪"
+      ikon="magaza"
       genislik="firma"
       baslikId="firma-kayit-baslik"
       kapatmaDevreDisi={kaydediliyor}
@@ -126,31 +128,24 @@ export function FirmaKayitModal({
     >
       <div className="ap-sistem-modal-bilgi-kutu">
         <span className="ap-sistem-modal-bilgi-ikon" aria-hidden>
-          ℹ️
+          <AdminIkon ad="bilgi" boyut={15} />
         </span>
         <p>
-          Tabloda hücreleri çift tıklayarak hızlı düzenleyebilirsiniz. Sütun görünürlüğünü tablo üstündeki ⚙️ ile
-          ayarlayın.
+          Tabloda hücreleri çift tıklayarak hızlı düzenleyebilirsiniz. Sütun görünürlüğünü tablo üstündeki{' '}
+          <AdminIkon ad="ayarlar" boyut={13} className="mx-0.5" /> ile ayarlayın.
         </p>
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">Bayi *</label>
-          <select
-            className={formSelectSinifi}
-            value={form.bayiId || ''}
-            onChange={(e) => setForm({ ...form, bayiId: Number(e.target.value) })}
-          >
-            <option value="" disabled>
-              Bayi seçin
-            </option>
-            {aktifBayiler.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.unvan}
-              </option>
-            ))}
-          </select>
+          <FormAcilirSecim
+            value={form.bayiId ? String(form.bayiId) : ''}
+            onChange={(v) => setForm({ ...form, bayiId: Number(v) })}
+            placeholder="Bayi seçin"
+            aria-label="Bayi"
+            secenekler={aktifBayiler.map((b) => ({ value: String(b.id), label: b.unvan }))}
+          />
         </div>
         <div>
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">Tabela adı</label>
@@ -213,14 +208,15 @@ export function FirmaKayitModal({
         </div>
         <div>
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">Durum</label>
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
             value={form.aktif === false ? 'false' : 'true'}
-            onChange={(e) => setForm({ ...form, aktif: e.target.value === 'true' })}
-          >
-            <option value="true">Aktif</option>
-            <option value="false">Pasif</option>
-          </select>
+            onChange={(v) => setForm({ ...form, aktif: v === 'true' })}
+            aria-label="Durum"
+            secenekler={[
+              { value: 'true', label: 'Aktif' },
+              { value: 'false', label: 'Pasif' },
+            ]}
+          />
         </div>
         <div>
           <label className="ap-muted mb-1.5 block text-xs font-semibold uppercase tracking-wide">E-posta</label>

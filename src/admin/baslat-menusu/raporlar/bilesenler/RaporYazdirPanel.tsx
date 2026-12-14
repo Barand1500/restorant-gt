@@ -1,5 +1,4 @@
 import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
-import { formSelectSinifi } from '@/formlar/FormAlani';
 import { TANIMLAR_TASARIM_DOSYALARI, TANIMLAR_YAZICI_SECENEKLERI } from '@/admin/baslat-menusu/tanimlar/genel/veri';
 import { TanimlarPanelGeriTusu } from '@/admin/baslat-menusu/tanimlar/bilesenler/TanimlarPanelGeriTusu';
 import type { RaporKayit } from '@/admin/baslat-menusu/raporlar/tipler';
@@ -35,17 +34,12 @@ export function RaporYazdirPanel({ kayit, onKayitDegistir, onGeri }: RaporYazdir
 
         <fieldset className="ap-tanimlar-print-alan">
           <legend className="ap-tanimlar-print-legend">Tasarım</legend>
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
+            aria-label="Tasarım"
             value={kayit.tasarim}
-            onChange={(e) => onKayitDegistir({ ...kayit, tasarim: e.target.value })}
-          >
-            {TANIMLAR_TASARIM_DOSYALARI.map((d) => (
-              <option key={d.value} value={d.value}>
-                {d.label}
-              </option>
-            ))}
-          </select>
+            onChange={(tasarim) => onKayitDegistir({ ...kayit, tasarim })}
+            secenekler={TANIMLAR_TASARIM_DOSYALARI}
+          />
           <div className="ap-tanimlar-print-aksiyonlar">
             <button
               type="button"

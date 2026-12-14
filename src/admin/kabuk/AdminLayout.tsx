@@ -11,6 +11,7 @@ import { AdminHeader } from './AdminHeader';
 import { AltAksiyonCubugu } from './aksiyon-cubugu/AltAksiyonCubugu';
 import { modulBul, modulYolundanBul } from '@/admin/veri/adminMenuYapisi';
 import { AdminModulIcerik } from './AdminModulIcerik';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { varsayilanLogMesaji } from '@/admin/ortak/logMesajiYardimci';
 import { adminLogApi } from '@/admin/ortak/api/adminSistemApi';
 import { adminBildirimleriYenile } from '@/araclar/adminBildirimOlaylari';
@@ -177,7 +178,26 @@ function AdminPanelGovde() {
     return () => window.removeEventListener('keydown', tusHandler);
   }, [aksiyonCalistir, focusModulId]);
 
+  function aktifSekmeyiOtomatikKaydet(hedefSekmeId?: string) {
+    if (!sekmeAyarlari.sekmeDegistirinceOtomatikKaydet) return;
+    const mevcutId = aktifSekmeIdRef.current;
+    if (!mevcutId || hedefSekmeId === mevcutId) return;
+    const mevcutSekme = sekmelerRef.current.find((s) => s.id === mevcutId);
+    if (!mevcutSekme?.kaydedilmedi || !modulAksiyonVarMi(mevcutSekme.modulId, 'kaydet')) return;
+
+    void Promise.resolve(aksiyonCalistirModul(mevcutSekme.modulId, 'kaydet')).then(() => {
+      kaydedilmediIsaretle(mevcutId, false);
+    });
+  }
+
   function modulAcHandler(modul: AdminModul) {
+    const mevcutAktif = sekmelerRef.current.find((s) => s.id === aktifSekmeIdRef.current);
+    const ayniSekmedeKalacak =
+      sekmeAyarlari.varsayilanAcilis === 'tek-sekme' && mevcutAktif?.modulId === modul.id;
+    if (!ayniSekmedeKalacak) {
+      aktifSekmeyiOtomatikKaydet();
+    }
+
     const hedefSekmeId = sekmeAc(modul);
     beklenenSekmeIdRef.current = hedefSekmeId;
     setFocusModulId(modul.id);
@@ -239,6 +259,10 @@ function AdminPanelGovde() {
     const sekme = sekmeler.find((s) => s.id === sekmeId);
     const modul = sekme ? modulBul(sekme.modulId) : undefined;
     if (!modul) return;
+
+    if (aktifSekmeId !== sekmeId) {
+      aktifSekmeyiOtomatikKaydet(sekmeId);
+    }
 
     if (sekmeAyarlari.hoverOnizleme && aktifSekmeId !== sekmeId) {
       void sekmeOnizlemeGuncelle(aktifSekmeId);
@@ -467,7 +491,7 @@ function AdminPanelGovde() {
           </div>
         )}
         <div
-          className="ap-modul-panel min-h-0 flex-1 overflow-y-auto p-6"
+          className="ap-modul-panel min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-4"
           data-ap-kesif="modul-icerik"
           data-ap-kesif-modul={sekme.modulId}
           data-ap-sekme-id={sekme.id}
@@ -533,8 +557,13 @@ function AdminPanelGovde() {
               <button type="button" className="text-xs text-blue-400 hover:underline" onClick={() => pencereDock(pencere.sekmeId)}>
                 Dock et
               </button>
-              <button type="button" className="text-xs text-slate-400 hover:text-white" onClick={() => pencereKapat(pencere.sekmeId)}>
-                ×
+              <button
+                type="button"
+                className="text-xs text-slate-400 hover:text-white"
+                onClick={() => pencereKapat(pencere.sekmeId)}
+                aria-label="Pencereyi kapat"
+              >
+                <AdminIkon ad="kapat" boyut={14} />
               </button>
             </div>
           </div>

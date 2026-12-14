@@ -81,9 +81,11 @@ export function OzelRaporOnizleme() {
         <tbody>
           {satirlar.map((s) => (
             <tr key={s.id}>
-              <td className="ap-master-excel-hucre ap-ozel-rapor-ad">
-                {s.ad}
-                {s.ozel && <span className="ap-ozel-rapor-etiket">Yeni</span>}
+              <td className="ap-master-excel-hucre">
+                <span className="ap-ozel-rapor-ad">
+                  {s.ad}
+                  {s.ozel && <span className="ap-ozel-rapor-etiket">Yeni</span>}
+                </span>
               </td>
               <td className="ap-master-excel-hucre ap-muted">{s.dosya}</td>
               <td className="ap-master-excel-hucre">{s.kategori}</td>

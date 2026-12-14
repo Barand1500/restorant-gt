@@ -1,4 +1,5 @@
 import { MetinSayiHucre } from '@/admin/baslat-menusu/menu-tanimlari/bilesenler/MetinSayiHucre';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { urunBul } from '@/admin/baslat-menusu/tanimlar/kullanicilar/urunYetkiTipler';
 import type { MenuUrunSatiri } from '@/admin/baslat-menusu/menu-tanimlari/tipler';
 
@@ -68,9 +69,10 @@ export function MenuUrunTablo({
                         type="button"
                         className="ap-menu-tanim-sil-btn"
                         title="Ürünü kaldır"
+                        aria-label="Ürünü kaldır"
                         onClick={() => onUrunSil(satir.id)}
                       >
-                        ✕
+                        <AdminIkon ad="kapat" boyut={13} />
                       </button>
                     ) : null}
                   </td>

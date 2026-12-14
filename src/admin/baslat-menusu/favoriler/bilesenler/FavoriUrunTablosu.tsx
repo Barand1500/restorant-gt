@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import {
   bosFavoriTabloFiltre,
   FAVORI_MENULERI,
@@ -88,18 +89,12 @@ export function FavoriUrunTablosu({ urunler, kayit, onKayitDegistir }: FavoriUru
         <div className="ap-favoriler-menu-satir">
           <label className="ap-favoriler-etiket">
             Favoriler Menüsü
-            <select
-              className={formSelectSinifi}
+            <FormAcilirSecim
               value={favoriMenu}
-              onChange={(e) => setFavoriMenu(e.target.value)}
+              onChange={setFavoriMenu}
               aria-label="Favoriler menüsü"
-            >
-              {FAVORI_MENULERI.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
+              secenekler={FAVORI_MENULERI.map((m) => ({ value: m, label: m }))}
+            />
           </label>
           <button
             type="button"
@@ -197,18 +192,13 @@ export function FavoriUrunTablosu({ urunler, kayit, onKayitDegistir }: FavoriUru
                     <td className="ap-master-excel-hucre">{u.urunGrubu}</td>
                     <td className="ap-master-excel-hucre">{u.faturaGrubu}</td>
                     <td className="ap-master-excel-hucre" onClick={(e) => e.stopPropagation()}>
-                      <select
+                      <FormAcilirSecim
                         className="ap-favoriler-hucre-select"
                         value={u.favori}
-                        onChange={(e) => favoriGuncelle(u.id, e.target.value)}
+                        onChange={(v) => favoriGuncelle(u.id, v)}
                         aria-label={`${u.ad} favori menüsü`}
-                      >
-                        {FAVORI_MENULERI.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </select>
+                        secenekler={FAVORI_MENULERI.map((m) => ({ value: m, label: m }))}
+                      />
                     </td>
                   </tr>
                 );

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminModulleri, modulBul } from '@/admin/veri/adminMenuYapisi';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { adminSayfalariGetir, type AdminSayfa } from '@/admin/ortak/api/sayfaApi';
 import { useSagTikPanel } from '@/baglamlar/SagTikPanelContext';
 import { sagTikOgeTanimBul } from '@/admin/baslat-menusu/sistem/ayarlar/veri-sag-tik';
@@ -176,7 +177,9 @@ export function AdminSagTikMenu({ aksiyonlar }: { aksiyonlar: AdminSagTikAksiyon
                 onMouseEnter={() => setFlyout('moduller')}
                 onClick={() => setFlyout((f) => (f === 'moduller' ? null : 'moduller'))}
               >
-                <span>{tanim.ikon}</span>
+                <span>
+                  <AdminIkon ad={tanim.ikon} />
+                </span>
                 <span>{tanim.etiket}</span>
                 <span className="ap-sag-tik-ok">›</span>
               </button>
@@ -193,7 +196,9 @@ export function AdminSagTikMenu({ aksiyonlar }: { aksiyonlar: AdminSagTikAksiyon
                           kapat();
                         }}
                       >
-                        <span>{m.ikon}</span>
+                        <span>
+                          <AdminIkon ad={m.ikon} />
+                        </span>
                         <span>{m.baslik}</span>
                       </button>
                     ) : null
@@ -213,7 +218,9 @@ export function AdminSagTikMenu({ aksiyonlar }: { aksiyonlar: AdminSagTikAksiyon
                 onMouseEnter={() => setFlyout('sayfalar')}
                 onClick={() => setFlyout((f) => (f === 'sayfalar' ? null : 'sayfalar'))}
               >
-                <span>{tanim.ikon}</span>
+                <span>
+                  <AdminIkon ad={tanim.ikon} />
+                </span>
                 <span>{tanim.etiket}</span>
                 <span className="ap-sag-tik-ok">›</span>
               </button>
@@ -244,7 +251,9 @@ export function AdminSagTikMenu({ aksiyonlar }: { aksiyonlar: AdminSagTikAksiyon
                           kapat();
                         }}
                       >
-                        <span>{s.yayinda ? '✅' : '📄'}</span>
+                        <span>
+                          <AdminIkon ad={s.yayinda ? 'onay-daire' : 'belge'} />
+                        </span>
                         <span>
                           <strong>{s.baslik}</strong>
                           <small>/{s.slug}</small>
@@ -266,7 +275,9 @@ export function AdminSagTikMenu({ aksiyonlar }: { aksiyonlar: AdminSagTikAksiyon
             disabled={ogeDevreDisi(oge.id)}
             onClick={() => void ogeCalistir(oge.id)}
           >
-            <span>{tanim.ikon}</span>
+            <span>
+              <AdminIkon ad={tanim.ikon} />
+            </span>
             <span>{tanim.etiket}</span>
           </button>
         );

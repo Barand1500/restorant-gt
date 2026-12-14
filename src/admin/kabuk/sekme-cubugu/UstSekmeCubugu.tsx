@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback, type DragEvent, type MouseEvent } from 'react';
 import type { AdminSekme } from '@/admin/ortak/tipler/admin';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { modulBul } from '@/admin/veri/adminMenuYapisi';
 import {
   sekmeAyarlariOku,
@@ -122,7 +123,7 @@ function SekmeButonu({
   const tasinan = surukleniyor === sekme.id;
   const hedef = dropHedef === sekme.id;
   const modul = modulBul(sekme.modulId);
-  const ikon = modul?.ikon ?? '📄';
+  const ikon = modul?.ikon ?? 'belge';
   const isimGoster = gorunumModu === 'isim' || gorunumModu === 'ikon-isim';
   const ikonGoster = gorunumModu === 'ikon' || gorunumModu === 'ikon-isim';
   const tabRef = useRef<HTMLDivElement>(null);
@@ -219,7 +220,9 @@ function SekmeButonu({
           />
         )}
         {ikonGoster && (
-          <span className={`shrink-0 leading-none ${kareMod ? 'ap-sekme-kare-tab-ikon' : 'text-sm'}`}>{ikon}</span>
+          <span className={`shrink-0 leading-none ${kareMod ? 'ap-sekme-kare-tab-ikon' : 'text-sm'}`}>
+            <AdminIkon ad={ikon} />
+          </span>
         )}
         {isimGoster && (
           <span className={kareMod ? 'ap-sekme-kare-tab-isim line-clamp-2 w-full leading-tight' : 'truncate'}>
@@ -477,9 +480,11 @@ export function UstSekmeCubugu({
   const sekmeSecAnim = useCallback(
     (id: string) => {
       onSekmeSec(id);
-      setKenarlikAnimKey((n) => n + 1);
+      if (id !== aktifSekmeId) {
+        setKenarlikAnimKey((n) => n + 1);
+      }
     },
-    [onSekmeSec]
+    [onSekmeSec, aktifSekmeId]
   );
 
   const ortakSekmeProps = {

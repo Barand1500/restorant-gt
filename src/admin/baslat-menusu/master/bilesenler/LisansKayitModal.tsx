@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani } from '@/formlar/FormAlani';
+import { FormTarihSecici } from '@/formlar/FormTarihSecici';
 import type { LisansFormGirdi, MasterLisans } from '@/admin/baslat-menusu/master/lisanslar/api';
 import type { MasterFirma } from '@/admin/baslat-menusu/master/firmalar/api';
 import type { MasterPaket } from '@/admin/baslat-menusu/master/paketler/api';
@@ -77,7 +79,7 @@ export function LisansKayitModal({
       acik={acik}
       onKapat={onKapat}
       baslik={duzenlenen ? 'Lisans Düzenle' : 'Lisans Ata'}
-      ikon="📜"
+      ikon="log"
       genislik="firma"
       baslikId="lisans-kayit-baslik"
       kapatmaDevreDisi={kaydediliyor}
@@ -98,60 +100,42 @@ export function LisansKayitModal({
       }
     >
       <div className="grid gap-3 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Firma *</label>
-            <select
-              className={formSelectSinifi}
-              value={form.firmaId || ''}
-              onChange={(e) => setForm((f) => ({ ...f, firmaId: Number(e.target.value) }))}
+          <FormAlani etiket="Firma *" className="sm:col-span-2">
+            <FormAcilirSecim
+              value={form.firmaId ? String(form.firmaId) : ''}
+              onChange={(v) => setForm((f) => ({ ...f, firmaId: Number(v) }))}
               disabled={!!duzenlenen}
-            >
-              <option value="" disabled>
-                Firma seçin
-              </option>
-              {aktifFirmalar.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.tabelaAdi ?? f.unvan}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="sm:col-span-2">
-            <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Paket *</label>
-            <select
-              className={formSelectSinifi}
-              value={form.paketId || ''}
-              onChange={(e) => setForm((f) => ({ ...f, paketId: Number(e.target.value) }))}
-            >
-              <option value="" disabled>
-                Paket seçin
-              </option>
-              {aktifPaketler.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.paketAdi} — {paketParaBirimiSembol(p.paraBirimi)}
-                  {p.fiyat}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Başlangıç</label>
-            <input
-              type="date"
-              className={formInputSinifi}
+              placeholder="Firma seçin"
+              aria-label="Firma"
+              secenekler={aktifFirmalar.map((f) => ({ value: String(f.id), label: f.tabelaAdi ?? f.unvan }))}
+            />
+          </FormAlani>
+          <FormAlani etiket="Paket *" className="sm:col-span-2">
+            <FormAcilirSecim
+              value={form.paketId ? String(form.paketId) : ''}
+              onChange={(v) => setForm((f) => ({ ...f, paketId: Number(v) }))}
+              placeholder="Paket seçin"
+              aria-label="Paket"
+              secenekler={aktifPaketler.map((p) => ({
+                value: String(p.id),
+                label: `${p.paketAdi} — ${paketParaBirimiSembol(p.paraBirimi)}${p.fiyat}`,
+              }))}
+            />
+          </FormAlani>
+          <FormAlani etiket="Başlangıç">
+            <FormTarihSecici
               value={form.baslangicTarihi ?? ''}
-              onChange={(e) => setForm((f) => ({ ...f, baslangicTarihi: e.target.value }))}
+              onChange={(baslangicTarihi) => setForm((f) => ({ ...f, baslangicTarihi }))}
+              aria-label="Başlangıç"
             />
-          </div>
-          <div>
-            <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Bitiş (opsiyonel)</label>
-            <input
-              type="date"
-              className={formInputSinifi}
+          </FormAlani>
+          <FormAlani etiket="Bitiş (opsiyonel)">
+            <FormTarihSecici
               value={form.bitisTarihi ?? ''}
-              onChange={(e) => setForm((f) => ({ ...f, bitisTarihi: e.target.value }))}
+              onChange={(bitisTarihi) => setForm((f) => ({ ...f, bitisTarihi }))}
+              aria-label="Bitiş (opsiyonel)"
             />
-          </div>
+          </FormAlani>
         </div>
 
       {hata && <p className="mt-3 text-sm text-red-400">{hata}</p>}

@@ -1,6 +1,7 @@
 import { AdminAnahtarDugme } from '@/admin/ortak/AdminFormBilesenleri';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormTarihSecici } from '@/formlar/FormTarihSecici';
 import { E_ARSIV_CARI_SECENEKLERI } from '@/admin/baslat-menusu/e-fatura-ayarlari/varsayilanVeri';
 import type { EFaturaFirmaBilgileri, EFaturaUstAyarlar } from '@/admin/baslat-menusu/e-fatura-ayarlari/tipler';
 import { useState } from 'react';
@@ -17,15 +18,14 @@ export function EFaturaFirmaPanel({ ust, firma, onUstDegistir, onFirmaDegistir, 
   const [okcGirdi, setOkcGirdi] = useState('');
 
   const firmaAlan = <K extends keyof EFaturaFirmaBilgileri>(alan: K, etiket: string, tip: 'text' | 'password' = 'text') => (
-    <label className="ap-efatura-alan">
-      <span className="ap-efatura-etiket">{etiket}</span>
+    <FormAlani etiket={etiket}>
       <input
         type={tip}
         className={formInputSinifi}
         value={String(firma[alan])}
         onChange={(e) => onFirmaDegistir({ ...firma, [alan]: e.target.value })}
       />
-    </label>
+    </FormAlani>
   );
 
   const okcEkle = () => {
@@ -64,42 +64,37 @@ export function EFaturaFirmaPanel({ ust, firma, onUstDegistir, onFirmaDegistir, 
           />
         </div>
         <div className="ap-efatura-form-grid">
-          <label className="ap-efatura-alan">
-            <span className="ap-efatura-etiket">E Fatura Seri</span>
+          <FormAlani etiket="E Fatura Seri">
             <input
               type="text"
               className={formInputSinifi}
               value={ust.eFaturaSeri}
               onChange={(e) => onUstDegistir({ ...ust, eFaturaSeri: e.target.value })}
             />
-          </label>
-          <label className="ap-efatura-alan">
-            <span className="ap-efatura-etiket">E Arşiv Seri</span>
+          </FormAlani>
+          <FormAlani etiket="E Arşiv Seri">
             <input
               type="text"
               className={formInputSinifi}
               value={ust.eArsivSeri}
               onChange={(e) => onUstDegistir({ ...ust, eArsivSeri: e.target.value })}
             />
-          </label>
-          <label className="ap-efatura-alan">
-            <span className="ap-efatura-etiket">E Adisyon Seri</span>
+          </FormAlani>
+          <FormAlani etiket="E Adisyon Seri">
             <input
               type="text"
               className={formInputSinifi}
               value={ust.eAdisyonSeri}
               onChange={(e) => onUstDegistir({ ...ust, eAdisyonSeri: e.target.value })}
             />
-          </label>
-          <label className="ap-efatura-alan">
-            <span className="ap-efatura-etiket">Geçiş Tarihi</span>
-            <input
-              type="date"
-              className={formInputSinifi}
+          </FormAlani>
+          <FormAlani etiket="Geçiş Tarihi">
+            <FormTarihSecici
               value={ust.gecisTarihi}
-              onChange={(e) => onUstDegistir({ ...ust, gecisTarihi: e.target.value })}
+              onChange={(gecisTarihi) => onUstDegistir({ ...ust, gecisTarihi })}
+              aria-label="Geçiş Tarihi"
             />
-          </label>
+          </FormAlani>
         </div>
         <button type="button" className="ap-efatura-ikincil-btn" onClick={onMukellefGuncelle}>
           Mükellef Bilgilerini Güncelle
@@ -109,15 +104,14 @@ export function EFaturaFirmaPanel({ ust, firma, onUstDegistir, onFirmaDegistir, 
       <section className="ap-efatura-panel ap-efatura-panel-sag">
         <h3 className="ap-efatura-panel-baslik">Firma Bilgileri</h3>
         <div className="ap-efatura-form-grid">
-          <label className="ap-efatura-alan ap-efatura-alan-tam">
-            <span className="ap-efatura-etiket">E Arşiv Cari Seçimi</span>
+          <FormAlani etiket="E Arşiv Cari Seçimi" className="ap-efatura-alan-tam">
             <FormAcilirSecim
               aria-label="E Arşiv cari seçimi"
               value={firma.eArsivCariSecimi}
               onChange={(v) => onFirmaDegistir({ ...firma, eArsivCariSecimi: v })}
               secenekler={E_ARSIV_CARI_SECENEKLERI}
             />
-          </label>
+          </FormAlani>
           {firmaAlan('firmaAdi', 'Firma Adı')}
           {firmaAlan('yetkiliAdi', 'Yetkili Adı')}
           {firmaAlan('yetkiliSoyadi', 'Yetkili Soyadı')}
@@ -147,8 +141,7 @@ export function EFaturaFirmaPanel({ ust, firma, onUstDegistir, onFirmaDegistir, 
               placeholder="ÖKC seri numarası yok"
             />
             <div className="ap-efatura-okc-ekle">
-              <label className="ap-efatura-alan">
-                <span className="ap-efatura-etiket">ÖKC Seri No</span>
+              <FormAlani etiket="ÖKC Seri No">
                 <input
                   type="text"
                   className={formInputSinifi}
@@ -156,7 +149,7 @@ export function EFaturaFirmaPanel({ ust, firma, onUstDegistir, onFirmaDegistir, 
                   onChange={(e) => setOkcGirdi(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), okcEkle())}
                 />
-              </label>
+              </FormAlani>
               <button type="button" className="ap-efatura-ikincil-btn" onClick={okcEkle}>
                 ÖKC Seri No Ekle
               </button>

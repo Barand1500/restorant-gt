@@ -76,7 +76,7 @@ export function ArctosDbAyarlariSayfasi() {
       onizleGoster={false}
     >
       <AdminPanelKarti>
-        <ArctosDbBaglantiForm kayit={taslak} onKayitDegistir={setTaslak} />
+        <ArctosDbBaglantiForm kayit={taslak} onKayitDegistir={setTaslak} onKaydet={kaydet} />
       </AdminPanelKarti>
     </AdminModulKabuk>
   );

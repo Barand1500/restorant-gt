@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAksiyonCubuguPanelSync } from '@/admin/kabuk/aksiyon-cubugu/AksiyonCubuguPanelContext';
+import { ozelGunAnahtardanBul, ozelGunBul, useYilOzelGunleri } from '@/admin/ortak/ozelGunler';
 import {
   tarihAnahtari,
   tarihEtiketi,
@@ -34,6 +35,7 @@ export function SaatTakvimWidget() {
   });
   const [notlar, setNotlar] = useState<Record<string, TakvimNotu>>(() => takvimNotlariOku());
   const [notModu, setNotModu] = useState<NotModu | null>(null);
+  useYilOzelGunleri(gorunenAy.yil);
   const ref = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   useAksiyonCubuguPanelSync(acik, panelRef);
@@ -107,7 +109,7 @@ export function SaatTakvimWidget() {
 
     tekTikTimerRef.current = setTimeout(() => {
       tekTikTimerRef.current = null;
-      if (notlar[anahtar]) {
+      if (notlar[anahtar] || ozelGunAnahtardanBul(anahtar)) {
         setNotModu({ tur: 'oku', anahtar });
       } else {
         setNotModu(null);
@@ -173,6 +175,7 @@ export function SaatTakvimWidget() {
               }
               const anahtar = tarihAnahtari(gorunenAy.yil, gorunenAy.ay, gun);
               const notlu = Boolean(notlar[anahtar]);
+              const ozelGun = ozelGunBul(gorunenAy.yil, gorunenAy.ay, gun);
               const bugun = gun === bugunGun;
               const secili = notModu?.anahtar === anahtar;
 
@@ -184,12 +187,21 @@ export function SaatTakvimWidget() {
                     'ap-takvim-gun',
                     bugun ? 'ap-takvim-bugun' : '',
                     notlu ? 'ap-takvim-notlu' : '',
+                    ozelGun ? 'ap-takvim-ozel-gun' : '',
                     secili ? 'ap-takvim-secili' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
                   onClick={() => gunTikla(gun)}
-                  title={notlu ? 'Not var — okumak için tıkla, düzenlemek için çift tıkla' : 'Not eklemek için çift tıkla'}
+                  title={
+                    ozelGun
+                      ? notlu
+                        ? `${ozelGun.ad} · Not var — okumak için tıkla`
+                        : `${ozelGun.ad} — not eklemek için çift tıkla`
+                      : notlu
+                        ? 'Not var — okumak için tıkla, düzenlemek için çift tıkla'
+                        : 'Not eklemek için çift tıkla'
+                  }
                 >
                   {gun}
                 </button>
@@ -199,37 +211,63 @@ export function SaatTakvimWidget() {
 
           <p className="ap-takvim-ipucu">Çift tıkla: not ekle · Tek tıkla: notu oku</p>
 
-          {notModu?.tur === 'oku' && notlar[notModu.anahtar] && (
-            <div className="ap-takvim-not-kart">
-              <div className="ap-takvim-not-baslik">
-                <p className="ap-heading text-xs font-semibold">{tarihEtiketi(notModu.anahtar)}</p>
-                <p className="ap-muted text-[10px]">
-                  {notlar[notModu.anahtar].olusturma !== notlar[notModu.anahtar].guncelleme
-                    ? `Güncellendi: ${zamanEtiketi(notlar[notModu.anahtar].guncelleme)}`
-                    : `Eklendi: ${zamanEtiketi(notlar[notModu.anahtar].olusturma)}`}
-                </p>
+          {notModu?.tur === 'oku' && (() => {
+            const okunanNot = notlar[notModu.anahtar];
+            const okunanOzel = ozelGunAnahtardanBul(notModu.anahtar);
+            if (!okunanNot && !okunanOzel) return null;
+            return (
+              <div className="ap-takvim-not-kart">
+                <div className="ap-takvim-not-baslik">
+                  <p className="ap-heading text-xs font-semibold">{tarihEtiketi(notModu.anahtar)}</p>
+                  {okunanNot && (
+                    <p className="ap-muted text-[10px]">
+                      {okunanNot.olusturma !== okunanNot.guncelleme
+                        ? `Güncellendi: ${zamanEtiketi(okunanNot.guncelleme)}`
+                        : `Eklendi: ${zamanEtiketi(okunanNot.olusturma)}`}
+                    </p>
+                  )}
+                </div>
+                {okunanOzel && <p className="ap-takvim-ozel-bilgi">{okunanOzel.ad}</p>}
+                {okunanNot && <p className="ap-takvim-not-metin">{okunanNot.metin}</p>}
+                <div className="ap-takvim-not-aksiyonlar">
+                  {okunanNot ? (
+                    <>
+                      <button
+                        type="button"
+                        className="ap-takvim-not-tus"
+                        onClick={() =>
+                          setNotModu({
+                            tur: 'duzenle',
+                            anahtar: notModu.anahtar,
+                            metin: okunanNot.metin,
+                          })
+                        }
+                      >
+                        Düzenle
+                      </button>
+                      <button type="button" className="ap-takvim-not-tus ap-takvim-not-tus--sil" onClick={() => notSil(notModu.anahtar)}>
+                        Sil
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="ap-takvim-not-tus"
+                      onClick={() =>
+                        setNotModu({
+                          tur: 'duzenle',
+                          anahtar: notModu.anahtar,
+                          metin: '',
+                        })
+                      }
+                    >
+                      Not Ekle
+                    </button>
+                  )}
+                </div>
               </div>
-              <p className="ap-takvim-not-metin">{notlar[notModu.anahtar].metin}</p>
-              <div className="ap-takvim-not-aksiyonlar">
-                <button
-                  type="button"
-                  className="ap-takvim-not-tus"
-                  onClick={() =>
-                    setNotModu({
-                      tur: 'duzenle',
-                      anahtar: notModu.anahtar,
-                      metin: notlar[notModu.anahtar].metin,
-                    })
-                  }
-                >
-                  Düzenle
-                </button>
-                <button type="button" className="ap-takvim-not-tus ap-takvim-not-tus--sil" onClick={() => notSil(notModu.anahtar)}>
-                  Sil
-                </button>
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           {notModu?.tur === 'duzenle' && (
             <NotDuzenleyici
@@ -270,6 +308,15 @@ function NotDuzenleyici({
         ref={textareaRef}
         value={metin}
         onChange={(e) => setMetin(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            onKaydet(anahtar, metin);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            onIptal();
+          }
+        }}
         rows={3}
         placeholder="Bu gün için not yazın..."
         className="ap-takvim-not-textarea"

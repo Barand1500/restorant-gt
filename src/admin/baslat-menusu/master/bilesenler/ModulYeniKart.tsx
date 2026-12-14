@@ -1,4 +1,5 @@
 import { DurumAnahtari } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemSekmeCubugu';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { prefixNormalize, prefixUret } from '@/admin/baslat-menusu/master/moduller/api';
 
 export interface ModulYeniTaslak {
@@ -44,7 +45,9 @@ export function ModulYeniKart({
       aria-label="Yeni modül"
     >
       <div className="ap-master-kart-ust">
-        <span className="ap-master-kart-ikon">🧩</span>
+        <span className="ap-master-kart-ikon">
+          <AdminIkon ad="eklenti" />
+        </span>
         <span className={`ap-master-durum ${taslak.aktif ? 'ap-master-durum-aktif' : ''}`}>
           {taslak.aktif ? 'Aktif' : 'Pasif'}
         </span>

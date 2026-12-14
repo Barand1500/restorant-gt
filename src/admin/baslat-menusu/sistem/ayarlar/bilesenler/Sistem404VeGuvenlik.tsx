@@ -1,4 +1,5 @@
-import { FormAlani, formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import { GorselAlan } from '@/formlar/GorselAlan';
 import { AdminPanelKarti } from '@/admin/ortak/AdminBilesenleri';
 import { DurumAnahtari } from './SistemSekmeCubugu';
@@ -33,21 +34,18 @@ export function Sistem404Sekme({
                 onChange={(e) => guncelle({ baslik: e.target.value })}
               />
             </FormAlani>
-            <FormAlani etiket="Önerilen Sayfa" aciklama="Ziyaretçiye yönlendirilebilecek alternatif sayfa">
-              <select
-                className={formSelectSinifi}
+            <FormAlani etiket="Önerilen Sayfa">
+              <FormAcilirSecim
                 value={s404.oneriSayfaId ?? ''}
-                onChange={(e) => guncelle({ oneriSayfaId: e.target.value || null })}
-              >
-                <option value="">Seçilmedi</option>
-                {sayfalar
-                  .filter((s) => s.yayinda)
-                  .map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.baslik} (/{s.slug})
-                    </option>
-                  ))}
-              </select>
+                onChange={(v) => guncelle({ oneriSayfaId: v || null })}
+                aria-label="Önerilen Sayfa"
+                secenekler={[
+                  { value: '', label: 'Seçilmedi' },
+                  ...sayfalar
+                    .filter((s) => s.yayinda)
+                    .map((s) => ({ value: s.id, label: `${s.baslik} (/${s.slug})` })),
+                ]}
+              />
             </FormAlani>
           </div>
           <FormAlani etiket="Açıklama Mesajı">
@@ -64,7 +62,7 @@ export function Sistem404Sekme({
             acik={s404.anaSayfaButonu}
             onChange={(v) => guncelle({ anaSayfaButonu: v })}
             renk="mavi"
-            ikon="🏠"
+            ikon="ev"
           />
           <div className="ap-sistem-404-gorsel-alan">
             <GorselAlan
@@ -130,7 +128,7 @@ export function SistemGuvenlikSekme({
         aciklama="X-Frame-Options, X-Content-Type-Options gibi HTTP güvenlik başlıkları"
         acik={form.guvenlikBasliklari}
         onChange={(v) => onChange({ ...form, guvenlikBasliklari: v })}
-        ikon="🛡️"
+        ikon="kalkan"
       />
       <DurumAnahtari
         etiket="Arama Motorlarını Engelle"
@@ -138,7 +136,7 @@ export function SistemGuvenlikSekme({
         acik={form.robotsEngelle}
         onChange={(v) => onChange({ ...form, robotsEngelle: v })}
         renk="kirmizi"
-        ikon="🤖"
+        ikon="bot"
       />
     </div>
   );

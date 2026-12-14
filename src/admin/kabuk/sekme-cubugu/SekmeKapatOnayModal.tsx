@@ -28,7 +28,7 @@ export function SekmeKapatOnayModal({
       onKapat={onKapat}
       baslik="Kaydedilmemiş değişiklikler"
       altBaslik={metin}
-      ikon="⚠️"
+      ikon="uyari"
       genislik="sm"
       kapatmaDevreDisi={yukleniyor}
       footer={

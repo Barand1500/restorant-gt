@@ -86,7 +86,7 @@ export function FirmaAgacGorunumu({
               id={bayiId}
               acik={acikMi(bayiId)}
               onToggle={() => toggle(bayiId)}
-              ikon="🤝"
+              ikon="bayi"
               baslik={grup.bayiUnvan}
               altMetin={`${grup.firmalar.length} müşteri firma`}
               sayacEtiket={`${grup.firmalar.length} Firma`}
@@ -106,7 +106,7 @@ export function FirmaAgacGorunumu({
                           id={firmaId}
                           acik={acikMi(firmaId)}
                           onToggle={() => toggle(firmaId)}
-                          ikon="🏢"
+                          ikon="bina"
                           baslik={firmaEtiketi(firma)}
                           altMetin={firma.unvan !== firmaEtiketi(firma) ? firma.unvan : firma.eposta ?? undefined}
                           sayacEtiket={`${firmaSubeleri.length} Şube`}
@@ -132,7 +132,7 @@ export function FirmaAgacGorunumu({
                               {firmaSubeleri.map((s) => (
                                 <MasterAgacDugum
                                   key={s.id}
-                                  ikon="📍"
+                                  ikon="konum"
                                   baslik={s.subeAdi}
                                   altMetin={`${subeTipEtiketi(s.subeTipi)}${s.il ? ` · ${s.il}` : ''}`}
                                   aktif={s.aktif}

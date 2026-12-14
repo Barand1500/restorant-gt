@@ -13,31 +13,31 @@ export const PAKET_SERVISI_RAPORLARI_MODUL_TANIMLARI: PaketServisiRaporlariModul
   {
     id: 'ps-gun-sonu',
     baslik: 'Gün Sonu',
-    ikon: '🌙',
+    ikon: 'ay',
     aciklama: 'Paket servisi gün sonu kapanış ve kasa özeti',
   },
   {
     id: 'ps-eski-tahsilat-tarama',
     baslik: 'Eski Tahsilat Tarama',
-    ikon: '🔍',
+    ikon: 'arama',
     aciklama: 'Geçmiş tahsilat kayıtlarını tarama ve kontrol',
   },
   {
     id: 'ps-satis-raporu',
     baslik: 'Satış Raporu',
-    ikon: '🛒',
+    ikon: 'sepet',
     aciklama: 'Paket servisi satış hareketleri',
   },
   {
     id: 'ps-satis-toplamlari',
     baslik: 'Satış Toplamları',
-    ikon: '📊',
+    ikon: 'grafik',
     aciklama: 'Paket servisi satış toplam özetleri',
   },
   {
     id: 'ps-paket-restoran-birlesik-gun-sonu',
     baslik: 'Paket-Restoran Birleşik Gün Sonu',
-    ikon: '🍽️',
+    ikon: 'restoran',
     aciklama: 'Paket ve restoran birleşik gün sonu özeti',
   },
 ];

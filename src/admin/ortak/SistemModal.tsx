@@ -1,4 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 
 export type SistemModalGenislik = 'sm' | 'md' | 'bayi' | 'firma';
 
@@ -57,30 +59,36 @@ export function SistemModal({
   return (
     <div className="ap-sistem-modal-arka ap-sistem-modal-arka-sabit" role="dialog" aria-modal="true" aria-labelledby={baslikId}>
       <div
-        className={`ap-sistem-modal ap-sistem-modal-v2 ap-master-modal ${genislikSinifi}`.trim()}
+        className={`ap-modal-donen-wrap ap-modal-donen-wrap--sistem ${genislikSinifi}`.trim()}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="ap-sistem-modal-v2-ust-cizgi" aria-hidden />
-        <div className="ap-sistem-modal-baslik ap-sistem-modal-baslik-v2">
-          {ikon && <span className="ap-sistem-modal-ikon">{ikon}</span>}
-          <div className="min-w-0 flex-1">
-            <h2 id={baslikId} className="ap-heading text-base font-bold leading-tight">
-              {baslik}
-            </h2>
-            {altBaslik && <p className="ap-muted mt-1 text-sm leading-snug">{altBaslik}</p>}
+        <RehberDonenKenarlik />
+        <div className="ap-sistem-modal ap-sistem-modal-v2 ap-master-modal">
+          <div className="ap-sistem-modal-baslik ap-sistem-modal-baslik-v2">
+            {ikon && (
+              <span className="ap-sistem-modal-ikon">
+                <AdminIkon ad={ikon} />
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <h2 id={baslikId} className="ap-heading text-base font-bold leading-tight">
+                {baslik}
+              </h2>
+              {altBaslik && <p className="ap-muted mt-1 text-sm leading-snug">{altBaslik}</p>}
+            </div>
+            <button
+              type="button"
+              className="ap-sistem-modal-kapat ap-sistem-modal-kapat-v2"
+              onClick={onKapat}
+              disabled={kapatmaDevreDisi}
+              aria-label="Kapat"
+            >
+              <AdminIkon ad="kapat" boyut={15} />
+            </button>
           </div>
-          <button
-            type="button"
-            className="ap-sistem-modal-kapat ap-sistem-modal-kapat-v2"
-            onClick={onKapat}
-            disabled={kapatmaDevreDisi}
-            aria-label="Kapat"
-          >
-            ✕
-          </button>
+          <div className="ap-sistem-modal-govde ap-sistem-modal-govde-v2">{children}</div>
+          {footer && <div className="ap-sistem-modal-alt ap-sistem-modal-alt-v2 ap-master-modal-aksiyonlar">{footer}</div>}
         </div>
-        <div className="ap-sistem-modal-govde ap-sistem-modal-govde-v2">{children}</div>
-        {footer && <div className="ap-sistem-modal-alt ap-sistem-modal-alt-v2 ap-master-modal-aksiyonlar">{footer}</div>}
       </div>
     </div>
   );

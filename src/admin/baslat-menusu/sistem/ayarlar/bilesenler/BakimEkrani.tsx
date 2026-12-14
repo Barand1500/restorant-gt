@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { sistemAyarlariCoz, type SiteAyarlariOzet } from '@/admin/baslat-menusu/sistem/ayarlar/yardimci-sistem';
 
 export function BakimEkrani({
@@ -50,10 +51,10 @@ export function BakimEkrani({
             <img src={logoUrl} alt={siteAdi} className="h-12 w-auto object-contain" />
           ) : (
             <div
-              className="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl shadow-lg"
+              className="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl text-white shadow-lg"
               style={{ background: `linear-gradient(135deg, ${anaRenk}, ${ikincilRenk})` }}
             >
-              🔧
+              <AdminIkon ad="tamir" />
             </div>
           )}
         </div>
@@ -87,7 +88,9 @@ export function BakimEkrani({
             className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-orange-100"
             style={{ background: 'rgba(249, 115, 22, 0.18)', border: '1px solid rgba(249, 115, 22, 0.35)' }}
           >
-            <span aria-hidden>⏱</span>
+            <span aria-hidden>
+              <AdminIkon ad="kronometre" boyut={14} />
+            </span>
             Tahmini süre: {sistem.bakimTahminiSure}
           </p>
         )}
@@ -95,8 +98,16 @@ export function BakimEkrani({
         {(email || telefon) && !onizleme && (
           <div className="mt-8 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-left text-sm text-slate-300">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Acil iletişim</p>
-            {telefon && <p>📞 {telefon}</p>}
-            {email && <p className={telefon ? 'mt-1' : ''}>✉️ {email}</p>}
+            {telefon && (
+              <p className="flex items-center gap-2">
+                <AdminIkon ad="telefon" boyut={14} /> {telefon}
+              </p>
+            )}
+            {email && (
+              <p className={`flex items-center gap-2${telefon ? ' mt-1' : ''}`}>
+                <AdminIkon ad="eposta" boyut={14} /> {email}
+              </p>
+            )}
           </div>
         )}
 

@@ -4,7 +4,7 @@ import { AdminSiteOnizleLink } from '@/admin/kabuk/AdminSiteOnizleLink';
 import { adminIslemBildirimi } from '@/araclar/adminBildirimOlaylari';
 
 interface AdminModulKabukProps {
-  baslik: string;
+  baslik?: string;
   aciklama?: string;
   children: ReactNode;
   onizleGoster?: boolean;
@@ -12,25 +12,21 @@ interface AdminModulKabukProps {
 }
 
 export function AdminModulKabuk({
-  baslik,
-  aciklama,
   children,
   onizleGoster = true,
   ustAksiyon,
 }: AdminModulKabukProps) {
+  const ustBarGoster = Boolean(ustAksiyon || onizleGoster);
+
   return (
     <div className="ap-modul-kabuk w-full min-w-0" data-ap-kesif="modul-kabuk">
-      <div className="ap-modul-baslik">
-        <div>
-          <h1 className="ap-heading text-xl font-bold">{baslik}</h1>
-          {aciklama && <p className="ap-muted mt-1 text-sm">{aciklama}</p>}
-        </div>
-        <div className="flex items-center gap-2">
+      {ustBarGoster && (
+        <div className="mb-3 flex items-center justify-end gap-2">
           {ustAksiyon}
           {onizleGoster && <AdminSiteOnizleLink />}
         </div>
-      </div>
-      <div className="mt-6">{children}</div>
+      )}
+      {children}
     </div>
   );
 }
@@ -39,20 +35,29 @@ export function AdminPanelKarti({
   children,
   baslik,
   altBaslik,
+  ikon,
   ustAksiyon,
 }: {
   children: ReactNode;
   baslik?: string;
   altBaslik?: string;
+  ikon?: ReactNode;
   ustAksiyon?: ReactNode;
 }) {
   return (
     <div className="ap-panel-kart">
-      {(baslik || altBaslik || ustAksiyon) && (
+      {(baslik || altBaslik || ikon || ustAksiyon) && (
         <div className="ap-panel-kart-baslik ap-panel-kart-baslik--aksiyonlu">
-          <div className="min-w-0">
-            {baslik && <h2 className="ap-heading text-sm font-semibold">{baslik}</h2>}
-            {altBaslik && <p className="ap-muted text-xs">{altBaslik}</p>}
+          <div className="flex min-w-0 items-center gap-3">
+            {ikon && (
+              <span className="ap-panel-kart-baslik-ikon" aria-hidden>
+                {ikon}
+              </span>
+            )}
+            <div className="min-w-0">
+              {baslik && <h2 className="ap-heading text-sm font-semibold">{baslik}</h2>}
+              {altBaslik && <p className="ap-muted text-xs">{altBaslik}</p>}
+            </div>
           </div>
           {ustAksiyon && <div className="ap-panel-kart-ust-aksiyon shrink-0">{ustAksiyon}</div>}
         </div>
@@ -98,30 +103,19 @@ export function BildirimKutusu({
 }
 
 export function ModulBaslik({
-  baslik,
-  aciklama,
   onizleGoster = false,
 }: {
-  baslik: string;
-  aciklama: string;
+  baslik?: string;
+  aciklama?: string;
   onizleGoster?: boolean;
 }) {
   if (onizleGoster) {
     return (
-      <div className="ap-modul-baslik" data-ap-kesif="modul-kabuk">
-        <div>
-          <h1 className="ap-heading text-xl font-bold">{baslik}</h1>
-          <p className="ap-muted mt-1 text-sm">{aciklama}</p>
-        </div>
+      <div className="mb-3 flex items-center justify-end" data-ap-kesif="modul-kabuk">
         <AdminSiteOnizleLink />
       </div>
     );
   }
 
-  return (
-    <div data-ap-kesif="modul-kabuk">
-      <h1 className="ap-heading text-xl font-bold">{baslik}</h1>
-      <p className="ap-muted mt-1 text-sm">{aciklama}</p>
-    </div>
-  );
+  return null;
 }

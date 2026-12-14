@@ -1,12 +1,6 @@
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormTarihSecici } from '@/formlar/FormTarihSecici';
 import type { TahsilatTaramaModu } from '@/admin/baslat-menusu/paket-servisi-raporlari/ps-eski-tahsilat-tarama/tipler';
 import { TAHSILAT_TARAMA_MOD_ETIKET } from '@/admin/baslat-menusu/paket-servisi-raporlari/ps-eski-tahsilat-tarama/tipler';
-
-function tarihGoster(ymd: string) {
-  const d = new Date(`${ymd}T12:00:00`);
-  if (Number.isNaN(d.getTime())) return ymd;
-  return new Intl.DateTimeFormat('tr-TR').format(d);
-}
 
 interface TahsilatTarihAraligiPanelProps {
   mod: TahsilatTaramaModu;
@@ -45,35 +39,29 @@ export function TahsilatTarihAraligiPanel({
         </button>
 
         <div className="ap-tahsilat-tarama-tarih-alanlar">
-          <label className="ap-tahsilat-tarama-tarih-etiket">
+          <div className="ap-tahsilat-tarama-tarih-etiket">
             <span>Başlangıç</span>
-            <input
-              type="date"
-              className={formInputSinifi}
+            <FormTarihSecici
               value={baslangic}
-              onChange={(e) => onBaslangicDegistir(e.target.value)}
+              onChange={onBaslangicDegistir}
+              aria-label="Başlangıç tarihi"
+              temizlenebilir={false}
             />
-            <span className="ap-tahsilat-tarama-tarih-ozet" aria-hidden>
-              {tarihGoster(baslangic)}
-            </span>
-          </label>
+          </div>
 
           <span className="ap-tahsilat-tarama-tarih-ayrac" aria-hidden>
             —
           </span>
 
-          <label className="ap-tahsilat-tarama-tarih-etiket">
+          <div className="ap-tahsilat-tarama-tarih-etiket">
             <span>Bitiş</span>
-            <input
-              type="date"
-              className={formInputSinifi}
+            <FormTarihSecici
               value={bitis}
-              onChange={(e) => onBitisDegistir(e.target.value)}
+              onChange={onBitisDegistir}
+              aria-label="Bitiş tarihi"
+              temizlenebilir={false}
             />
-            <span className="ap-tahsilat-tarama-tarih-ozet" aria-hidden>
-              {tarihGoster(bitis)}
-            </span>
-          </label>
+          </div>
         </div>
 
         <button

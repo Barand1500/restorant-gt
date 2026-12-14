@@ -155,14 +155,6 @@ export function VeriYedeklemeSayfasi() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="ap-heading text-xl font-bold">Veri Yedekleme</h1>
-        <p className="ap-muted mt-1 text-sm">
-          Site verilerini seçtiğiniz formatta indirin, otomatik yedeklemeyi yönetin veya daha önce alınan
-          yedeği geri yükleyin.
-        </p>
-      </div>
-
       {sonKayit && (
         <div className="ap-card rounded-xl border px-4 py-3 text-sm">
           <span className="ap-muted">Son işlem: </span>
@@ -198,7 +190,7 @@ export function VeriYedeklemeSayfasi() {
               acik={sistemForm.otomatikYedekleme}
               onChange={otomatikYedeklemeDegistir}
               renk="mavi"
-              ikon="💾"
+              ikon="kaydet"
               devreDisi={ayarKaydediliyor}
             />
             {sistemForm.otomatikYedekleme && (
@@ -249,8 +241,8 @@ export function VeriYedeklemeSayfasi() {
                   onClick={() => formatDegistir(sec.deger)}
                   className={`rounded-lg border px-3 py-2 text-left transition ${
                     format === sec.deger
-                      ? 'border-blue-500 bg-blue-950/40 ring-1 ring-blue-500'
-                      : 'border-[var(--ap-border)] hover:border-blue-500/50'
+                      ? 'border-[var(--ap-accent)] bg-[color-mix(in_srgb,var(--ap-accent)_12%,var(--ap-surface))] ring-1 ring-[var(--ap-accent)]'
+                      : 'border-[var(--ap-border)] hover:border-[color-mix(in_srgb,var(--ap-accent)_55%,var(--ap-border))]'
                   }`}
                 >
                   <span className="ap-heading block text-sm font-semibold">{sec.ad}</span>
@@ -260,24 +252,22 @@ export function VeriYedeklemeSayfasi() {
             </div>
           </div>
 
-          <div>
-            <label className="ap-muted mb-1 block text-sm">Dosya adı</label>
+          <FormAlani etiket="Dosya adı" aciklama={`Otomatik format: site-adi-admin-tarih.${format}`}>
             <input
               type="text"
               value={indirDosyaAdi}
               onChange={(e) => setIndirDosyaAdi(e.target.value)}
               placeholder={`site-adi-admin-2026-06-13.${format}`}
-              className="ap-input w-full rounded border px-3 py-2 text-sm outline-none focus:border-blue-500"
+              className={formInputSinifi}
             />
-            <p className="ap-muted mt-1 text-xs">Otomatik format: site-adi-admin-tarih.{format}</p>
-          </div>
+          </FormAlani>
 
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={hizliSqlIndiriliyor || yukleniyor || ayarlarYukleniyor}
               onClick={() => void hizliSqlIndirHandler()}
-              className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+              className="rounded-lg bg-[var(--ap-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
             >
               {hizliSqlIndiriliyor ? 'Yedekleniyor...' : 'Hızlı SQL yedek al'}
             </button>
@@ -300,28 +290,23 @@ export function VeriYedeklemeSayfasi() {
             </p>
           </div>
 
-          <div>
-            <label className="ap-muted mb-1 block text-sm">Dosya adı (kayıt için)</label>
+          <FormAlani etiket="Dosya adı (kayıt için)">
             <input
               type="text"
               value={geriDosyaAdi}
               onChange={(e) => setGeriDosyaAdi(e.target.value)}
-              className="ap-input w-full rounded border px-3 py-2 text-sm outline-none focus:border-blue-500"
+              className={formInputSinifi}
             />
-          </div>
+          </FormAlani>
 
-          <div>
-            <label className="ap-muted mb-1 block text-sm">Yedek dosyası</label>
+          <FormAlani etiket="Yedek dosyası" aciklama={seciliDosya ? `Seçili: ${seciliDosya.name}` : undefined}>
             <input
               type="file"
               accept=".json,.sql,.zip,application/json,application/zip,text/plain"
               onChange={(e) => setSeciliDosya(e.target.files?.[0] ?? null)}
-              className="ap-input w-full rounded border px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-blue-600 file:px-3 file:py-1 file:text-xs file:text-white"
+              className={`${formInputSinifi} file:mr-3 file:rounded file:border-0 file:bg-[var(--ap-accent)] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white`}
             />
-            {seciliDosya && (
-              <p className="ap-muted mt-1 text-xs">Seçili: {seciliDosya.name}</p>
-            )}
-          </div>
+          </FormAlani>
 
           <button
             type="button"

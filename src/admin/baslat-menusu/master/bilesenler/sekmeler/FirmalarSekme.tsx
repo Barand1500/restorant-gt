@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
 import { iskontoIfadesiHesapla } from '@/araclar/iskontoYardimci';
 import { masterBayileriGetir, type MasterBayi } from '@/admin/baslat-menusu/master/bayiler/api';
 import {
@@ -354,19 +354,17 @@ export function FirmalarSekme({ gorunum = 'tablo' }: { gorunum?: MasterGorunum }
         placeholder="Tabela, unvan, bayi, il veya e-posta ara…"
         sag={
           <>
-            <select
-              className={`${formSelectSinifi} ap-master-ikincil-filtre`}
-              value={bayiFiltre}
-              onChange={(e) => setBayiFiltre(e.target.value ? Number(e.target.value) : '')}
+            <FormAcilirSecim
+              kapsayiciSinif="w-auto"
+              className="ap-master-ikincil-filtre"
+              value={bayiFiltre === '' ? '' : String(bayiFiltre)}
+              onChange={(v) => setBayiFiltre(v ? Number(v) : '')}
               aria-label="Bayi filtresi"
-            >
-              <option value="">Tüm bayiler</option>
-              {bayiler.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.unvan}
-                </option>
-              ))}
-            </select>
+              secenekler={[
+                { value: '', label: 'Tüm bayiler' },
+                ...bayiler.map((b) => ({ value: String(b.id), label: b.unvan })),
+              ]}
+            />
             <MasterTabloSutunAyarlari
               baslik="Firma tablosu sütunları"
               sutunlar={FIRMA_TABLO_SUTUNLARI}

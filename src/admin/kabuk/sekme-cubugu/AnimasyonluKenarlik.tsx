@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 interface AnimasyonluKenarlikProps {
   animasyonAnahtar: string | number;
@@ -35,11 +35,17 @@ export function AnimasyonluKenarlik({
   useLayoutEffect(() => {
     ilkAnimRef.current = true;
     setAnimBitti(false);
-    setYol('');
-    setBoyut({ w: 0, h: 0 });
   }, [animasyonAnahtar]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      ilkAnimRef.current = false;
+      setAnimBitti(true);
+    }, 750);
+    return () => window.clearTimeout(timer);
+  }, [animasyonAnahtar]);
+
+  useEffect(() => {
     const el = kapsayiciRef.current;
     if (!el) return;
 
@@ -58,12 +64,16 @@ export function AnimasyonluKenarlik({
     };
 
     guncelle();
-    const raf = requestAnimationFrame(() => requestAnimationFrame(guncelle));
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(guncelle);
+    });
     const ro = new ResizeObserver(guncelle);
     ro.observe(el);
     window.addEventListener('resize', guncelle);
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
       ro.disconnect();
       window.removeEventListener('resize', guncelle);
     };
@@ -79,6 +89,7 @@ export function AnimasyonluKenarlik({
       aria-hidden
     >
       <path
+        key={animasyonAnahtar}
         ref={pathRef}
         className={animBitti ? 'ap-kenarlik-anim-yol ap-kenarlik-anim-yol--sabit' : 'ap-kenarlik-anim-yol'}
         pathLength={1}

@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import type { FirmaDonemKayit } from '@/admin/baslat-menusu/uygulama-ayarlari/firma-donem-secimi/tipler';
 import {
   DEPO_SECENEKLERI,
@@ -33,33 +35,28 @@ export function FirmaDonemSecimForm({ kayit, onKayitDegistir }: FirmaDonemSecimF
     onChange?: (deger: string) => void,
     devreDisi?: boolean
   ) => (
-    <label className="ap-firma-donem-alan">
-      <span className="ap-firma-donem-etiket">{etiket}</span>
-      <select
-        className={formSelectSinifi}
+    <FormAlani etiket={etiket}>
+      <FormAcilirSecim
         value={kayit[alan]}
         disabled={devreDisi}
-        onChange={(e) => {
-          const deger = e.target.value;
+        onChange={(deger) => {
           if (onChange) onChange(deger);
           else onKayitDegistir({ ...kayit, [alan]: deger });
         }}
-      >
-        <option value="">Seçiniz</option>
-        {secenekler.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.ad}
-          </option>
-        ))}
-      </select>
-    </label>
+        aria-label={etiket}
+        secenekler={[
+          { value: '', label: 'Seçiniz' },
+          ...secenekler.map((s) => ({ value: s.id, label: s.ad })),
+        ]}
+      />
+    </FormAlani>
   );
 
   return (
     <div className="ap-firma-donem-form">
       <header className="ap-firma-donem-baslik">
         <span className="ap-firma-donem-baslik-ikon" aria-hidden>
-          🏢
+          <AdminIkon ad="bina" />
         </span>
         <div>
           <h2 className="ap-firma-donem-baslik-metin">Firma / Dönem / Depo Seçimi</h2>

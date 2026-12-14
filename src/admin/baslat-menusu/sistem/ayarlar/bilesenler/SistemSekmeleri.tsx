@@ -1,11 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
-import { FormAlani, formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import { GorselAlan } from '@/formlar/GorselAlan';
 import { BakimEkrani } from './BakimEkrani';
 import { AdminPanelKarti } from '@/admin/ortak/AdminBilesenleri';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 import { DurumAnahtari } from './SistemSekmeCubugu';
 import type { SistemAyarlariForm } from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
-import { KenarlikRenkSecici } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/KenarlikRenkSecici';
 import { PANEL_DILLERI } from '@/admin/baslat-menusu/sistem/ayarlar/tipler';
 import { panelJsonIceAktar, PANEL_VARSAYILAN_DILLER } from '@/dil/panelSozluk';
 
@@ -83,30 +85,31 @@ export function PanelDilSekme({ form, onChange }: PanelDilEditorProps) {
 
   return (
     <>
-      <div className="space-y-6">
-        <AdminPanelKarti baslik="Panel Dili" altBaslik="Admin arayüzünün görüntüleme dili">
+      <div className="ap-sistem-dil-grid">
+        <section className="ap-sistem-dil-kart">
+          <div className="mb-4">
+            <h3 className="ap-sistem-dil-kart-baslik">PANEL DİLİ</h3>
+            <p className="ap-sistem-dil-kart-alt">Admin arayüzünün görüntüleme dili</p>
+          </div>
+
           <div className="ap-sistem-dil-satir">
-            <FormAlani etiket="Aktif Dil" aciklama="Panel menüleri ve butonlar bu dilde gösterilir">
-              <div className="flex gap-2">
-                <select
-                  className={`${formSelectSinifi} flex-1`}
-                  value={form.panelDili}
-                  onChange={(e) => onChange({ ...form, panelDili: e.target.value })}
-                >
-                  {PANEL_DILLERI.map((d) => (
-                    <option key={d.kod} value={d.kod}>
-                      {d.ad} ({d.kod})
-                    </option>
-                  ))}
-                </select>
-                <button type="button" onClick={modalAc} className="ap-sistem-cark-btn" title="Çeviri ayarları">
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75">
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-                  </svg>
-                </button>
-              </div>
-            </FormAlani>
+            <label className="ap-heading block text-sm font-semibold">Aktif Dil</label>
+            <p className="ap-muted mb-2 mt-0.5 text-xs">Panel menüleri ve butonlar bu dilde gösterilir</p>
+            <div className="flex items-stretch gap-2">
+              <FormAcilirSecim
+                kapsayiciSinif="flex-1"
+                value={form.panelDili}
+                onChange={(panelDili) => onChange({ ...form, panelDili })}
+                aria-label="Aktif Dil"
+                secenekler={PANEL_DILLERI.map((d) => ({ value: d.kod, label: `${d.ad} (${d.kod})` }))}
+              />
+              <button type="button" onClick={modalAc} className="ap-sistem-cark-btn" title="Çeviri ayarları">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           <div className="ap-sistem-dil-bilgi">
@@ -126,40 +129,46 @@ export function PanelDilSekme({ form, onChange }: PanelDilEditorProps) {
               </span>
             </div>
           </div>
-        </AdminPanelKarti>
+        </section>
 
-        <AdminPanelKarti baslik="Hızlı İpuçları" altBaslik="Çeviri iş akışı">
+        <section className="ap-sistem-dil-kart">
+          <div className="mb-3">
+            <h3 className="ap-sistem-dil-kart-baslik">HIZLI İPUÇLARI</h3>
+            <p className="ap-sistem-dil-kart-alt">Çeviri iş akışı</p>
+          </div>
           <ul className="ap-sistem-ipucu-liste">
             <li>JSON dosyasını indirip çeviri aracında düzenleyin, sonra tekrar yükleyin.</li>
             <li>Anahtarları değiştirmeyin — sadece değerleri çevirin (ör. <code>modul.dashboard</code>).</li>
             <li>İngilizce için &quot;İngilizce şablon yükle&quot; butonunu kullanabilirsiniz.</li>
             <li>Özel dil kodu seçip tamamen kendi çevirinizi oluşturabilirsiniz.</li>
           </ul>
-        </AdminPanelKarti>
+        </section>
       </div>
 
       {modalAcik && (
         <div className="ap-sistem-modal-arka">
-          <div className="ap-sistem-modal">
+          <div className="ap-modal-donen-wrap ap-modal-donen-wrap--sistem">
+            <RehberDonenKenarlik />
+            <div className="ap-sistem-modal">
             <div className="ap-sistem-modal-baslik">
               <div>
                 <h3 className="ap-heading text-base font-bold">Çeviri Ayarları — {seciliDilAd}</h3>
                 <p className="ap-muted text-xs">Tüm panel metinleri JSON formatında</p>
               </div>
-              <button type="button" onClick={() => setModalAcik(false)} className="ap-sistem-modal-kapat">
-                ✕
+              <button type="button" onClick={() => setModalAcik(false)} className="ap-sistem-modal-kapat" aria-label="Kapat">
+                <AdminIkon ad="kapat" boyut={15} />
               </button>
             </div>
 
             <div className="ap-sistem-modal-aksiyonlar">
-              <button type="button" onClick={jsonIndir} className="ap-sistem-modal-btn">
-                📥 JSON İndir
+              <button type="button" onClick={jsonIndir} className="ap-sistem-modal-btn inline-flex items-center gap-1.5">
+                <AdminIkon ad="indir" boyut={14} /> JSON İndir
               </button>
-              <button type="button" onClick={() => dosyaRef.current?.click()} className="ap-sistem-modal-btn">
-                📤 JSON Yükle
+              <button type="button" onClick={() => dosyaRef.current?.click()} className="ap-sistem-modal-btn inline-flex items-center gap-1.5">
+                <AdminIkon ad="yukle" boyut={14} /> JSON Yükle
               </button>
-              <button type="button" onClick={ingilizceSablonYukle} className="ap-sistem-modal-btn">
-                🇬🇧 İngilizce Şablon
+              <button type="button" onClick={ingilizceSablonYukle} className="ap-sistem-modal-btn inline-flex items-center gap-1.5">
+                <AdminIkon ad="dunya" boyut={14} /> İngilizce Şablon
               </button>
               <button
                 type="button"
@@ -170,9 +179,9 @@ export function PanelDilSekme({ form, onChange }: PanelDilEditorProps) {
                   setJsonMetin(JSON.stringify(varsayilan, null, 2));
                   setJsonHata('');
                 }}
-                className="ap-sistem-modal-btn ap-sistem-modal-btn-tehlike"
+                className="ap-sistem-modal-btn ap-sistem-modal-btn-tehlike inline-flex items-center gap-1.5"
               >
-                ↺ Sıfırla
+                <AdminIkon ad="yenile" boyut={14} /> Sıfırla
               </button>
               <input ref={dosyaRef} type="file" accept=".json,application/json" className="hidden" onChange={jsonYukle} />
             </div>
@@ -196,6 +205,7 @@ export function PanelDilSekme({ form, onChange }: PanelDilEditorProps) {
               <button type="button" onClick={jsonKaydet} className="ap-sistem-modal-btn ap-sistem-modal-btn-birincil">
                 Çevirileri Uygula
               </button>
+            </div>
             </div>
           </div>
         </div>
@@ -221,6 +231,7 @@ export function SistemGenelSekme({
         etiket="Site Aktif"
         aciklama="Kapalıyken ziyaretçiler siteye erişemez. Admin paneli etkilenmez."
         acik={form.siteAktif}
+        renk="turuncu"
         devreDisi={siteAktifIslemde}
         onChange={(v) => {
           if (onSiteAktifDegis) {
@@ -229,7 +240,7 @@ export function SistemGenelSekme({
           }
           onChange({ ...form, siteAktif: v });
         }}
-        ikon="🌐"
+        ikon="dunya"
       />
       <FormAlani etiket="Özel Domain" aciklama="Canlı yayında kullanılacak alan adı">
         <input
@@ -247,22 +258,6 @@ export function SistemGenelSekme({
           className={formInputSinifi}
           value={form.logSaklamaGun}
           onChange={(e) => onChange({ ...form, logSaklamaGun: Number(e.target.value) || 90 })}
-        />
-      </FormAlani>
-      <FormAlani
-        etiket="Border rengi seçiniz"
-        aciklama="Sekme, menü ve aksiyon çubuğu kenarlık vurgu rengi (tasarım aynı kalır, yalnızca renk değişir)"
-      >
-        <KenarlikRenkSecici
-          kenarlikRenk={form.kenarlikRenk}
-          kenarlikNeon={form.kenarlikNeon}
-          onChange={(ayar) =>
-            onChange({
-              ...form,
-              kenarlikRenk: ayar.renk,
-              kenarlikNeon: ayar.neon,
-            })
-          }
         />
       </FormAlani>
     </div>
@@ -314,7 +309,7 @@ export function SistemBakimSekme({
         acik={form.bakimModu}
         onChange={(v) => onChange({ ...form, bakimModu: v })}
         renk="turuncu"
-        ikon="🔧"
+        ikon="tamir"
       />
 
       <div className="ap-sistem-bakim-detay space-y-5">

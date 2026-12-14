@@ -64,7 +64,7 @@ export function WebApiAyarlariSayfasi() {
       onizleGoster={false}
     >
       <AdminPanelKarti>
-        <WebApiAyarlariForm kayit={taslak} onKayitDegistir={setTaslak} />
+        <WebApiAyarlariForm kayit={taslak} onKayitDegistir={setTaslak} onKaydet={kaydetVeBaslat} />
       </AdminPanelKarti>
     </AdminModulKabuk>
   );

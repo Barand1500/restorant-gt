@@ -1,4 +1,5 @@
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { iskontoIfadesiHesapla } from '@/araclar/iskontoYardimci';
 import {
   EpostaOneriAlani,
@@ -162,68 +163,57 @@ export function KullaniciKayitPanel({
       <div className="ap-master-kullanici-ekle-grid">
         <div className="sm:col-span-2">
           <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Bayi</label>
-          <select
-            className={formSelectSinifi}
-            value={form.bayiId ?? ''}
+          <FormAcilirSecim
+            value={form.bayiId != null ? String(form.bayiId) : ''}
             disabled={kaydediliyor}
-            onChange={(e) =>
+            onChange={(v) =>
               setForm((f) => ({
                 ...f,
-                bayiId: e.target.value ? Number(e.target.value) : null,
+                bayiId: v ? Number(v) : null,
                 firmaId: null,
                 subeId: null,
               }))
             }
-          >
-            <option value="">Seçin</option>
-            {aktifBayiler.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.unvan}
-              </option>
-            ))}
-          </select>
+            aria-label="Bayi"
+            secenekler={[
+              { value: '', label: 'Seçin' },
+              ...aktifBayiler.map((b) => ({ value: String(b.id), label: b.unvan })),
+            ]}
+          />
         </div>
 
         <div>
           <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Firma</label>
-          <select
-            className={formSelectSinifi}
-            value={form.firmaId ?? ''}
+          <FormAcilirSecim
+            value={form.firmaId != null ? String(form.firmaId) : ''}
             disabled={kaydediliyor || !form.bayiId}
-            onChange={(e) =>
+            onChange={(v) =>
               setForm((f) => ({
                 ...f,
-                firmaId: e.target.value ? Number(e.target.value) : null,
+                firmaId: v ? Number(v) : null,
                 subeId: null,
               }))
             }
-          >
-            <option value="">{form.bayiId ? 'Seçin' : 'Önce bayi seçin'}</option>
-            {filtreFirmalar.map((fr) => (
-              <option key={fr.id} value={fr.id}>
-                {fr.tabelaAdi ?? fr.unvan}
-              </option>
-            ))}
-          </select>
+            aria-label="Firma"
+            secenekler={[
+              { value: '', label: form.bayiId ? 'Seçin' : 'Önce bayi seçin' },
+              ...filtreFirmalar.map((fr) => ({ value: String(fr.id), label: fr.tabelaAdi ?? fr.unvan })),
+            ]}
+          />
         </div>
 
         <div>
           <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Şube</label>
-          <select
-            className={formSelectSinifi}
-            value={form.subeId ?? ''}
+          <FormAcilirSecim
+            value={form.subeId != null ? String(form.subeId) : ''}
             disabled={kaydediliyor || !form.firmaId}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, subeId: e.target.value ? Number(e.target.value) : null }))
-            }
-          >
-            <option value="">{form.firmaId ? 'Seçin' : 'Önce firma seçin'}</option>
-            {filtreSubeler.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.subeAdi}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, subeId: v ? Number(v) : null }))}
+            aria-label="Şube"
+            secenekler={[
+              { value: '', label: form.firmaId ? 'Seçin' : 'Önce firma seçin' },
+              ...filtreSubeler.map((s) => ({ value: String(s.id), label: s.subeAdi })),
+            ]}
+          />
         </div>
 
         <div className="sm:col-span-2">
@@ -269,18 +259,13 @@ export function KullaniciKayitPanel({
 
         <div>
           <label className="ap-muted mb-1 block text-xs font-semibold uppercase">Rol</label>
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
             value={form.rol}
             disabled={kaydediliyor}
-            onChange={(e) => setForm((f) => ({ ...f, rol: e.target.value }))}
-          >
-            {roller.map((r) => (
-              <option key={r.kod} value={r.kod}>
-                {r.baslik}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, rol: v }))}
+            aria-label="Rol"
+            secenekler={roller.map((r) => ({ value: r.kod, label: r.baslik }))}
+          />
         </div>
 
         <IskontoIfadeAlani

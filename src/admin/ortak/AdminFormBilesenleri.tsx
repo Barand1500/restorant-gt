@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { formInputSinifi } from '@/formlar/FormAlani';
 
 export function AdminIstatistikKarti({
@@ -21,7 +22,9 @@ export function AdminIstatistikKarti({
 
   return (
     <div className={`ap-stat-kart ${vurguSinif}`}>
-      <span className="ap-stat-ikon">{ikon}</span>
+      <span className="ap-stat-ikon">
+        <AdminIkon ad={ikon} />
+      </span>
       <div>
         <p className="ap-stat-deger">{deger}</p>
         <p className="ap-stat-etiket">{etiket}</p>
@@ -52,7 +55,11 @@ export function AdminSekmeler<T extends string>({
           }}
           className={`ap-sekme ${aktif === s.id ? 'ap-sekme-aktif' : ''} ${s.pasif ? 'ap-sekme-pasif' : ''}`}
         >
-          {s.ikon && <span>{s.ikon}</span>}
+          {s.ikon && (
+            <span>
+              <AdminIkon ad={s.ikon} />
+            </span>
+          )}
           {s.etiket}
         </button>
       ))}
@@ -82,7 +89,9 @@ export function AdminAramaKutusu({
   return (
     <div className="ap-arama">
       <div className="ap-arama-input-wrap">
-        <span className="ap-arama-ikon">🔍</span>
+        <span className="ap-arama-ikon">
+          <AdminIkon ad="arama" boyut={14} />
+        </span>
         <input
           type="search"
           value={deger}
@@ -106,7 +115,9 @@ export function AdminBosDurum({
 }) {
   return (
     <div className="ap-bos-durum">
-      <span className="ap-bos-ikon">{ikon}</span>
+      <span className="ap-bos-ikon">
+        <AdminIkon ad={ikon} />
+      </span>
       <p className="ap-heading font-medium">{baslik}</p>
       <p className="ap-muted mt-1 text-sm">{aciklama}</p>
     </div>

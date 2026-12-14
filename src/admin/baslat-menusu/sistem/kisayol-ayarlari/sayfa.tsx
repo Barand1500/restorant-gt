@@ -102,7 +102,7 @@ export function KisayolAyarlariSayfasi() {
                   }}
                   className={`rounded px-2 py-1 text-xs ${
                     dinlenen === islem.id
-                      ? 'bg-amber-600 text-white'
+                      ? 'bg-[var(--ap-accent)] text-white'
                       : 'border border-[var(--ap-border)] hover:bg-[var(--ap-hover)]'
                   }`}
                 >
@@ -120,7 +120,7 @@ export function KisayolAyarlariSayfasi() {
             setBasari('');
             setHata('');
           }}
-          className="mt-4 text-xs text-blue-400 hover:underline"
+          className="ap-secenek-link mt-4 font-semibold"
         >
           Varsayılana sıfırla
         </button>

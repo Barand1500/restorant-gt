@@ -121,7 +121,7 @@ export const SISTEM_KESIF_TURLARI: SistemKesifTur[] = [
     id: 'tam-tur',
     baslik: 'Tam Panel Turu',
     aciklama: 'Panel arayüzü ve dashboard — sıfırdan başlayanlar için.',
-    ikon: '🚀',
+    ikon: 'roket',
     adimlar: [
       ...panelAdimlari,
       ...dashboardAdimlari,
@@ -146,14 +146,14 @@ export const SISTEM_KESIF_TURLARI: SistemKesifTur[] = [
     id: 'panel-arayuzu',
     baslik: 'Panel Arayüzü',
     aciklama: 'Menü, sekmeler, çalışma alanı ve kaydetme çubuğu.',
-    ikon: '🖥️',
+    ikon: 'monitor',
     adimlar: panelAdimlari,
   },
   {
     id: 'dashboard',
     baslik: 'Dashboard',
     aciklama: 'Ana sayfa, özetler ve hızlı erişim.',
-    ikon: '📊',
+    ikon: 'grafik',
     adimlar: [
       {
         id: 'dash-giris',
@@ -170,7 +170,7 @@ export const SISTEM_KESIF_TURLARI: SistemKesifTur[] = [
     id: 'icerik-yonetimi',
     baslik: 'İçerik Yönetimi',
     aciklama: 'Sayfalar, widgetlar, blog ve formlar.',
-    ikon: '📝',
+    ikon: 'not',
     adimlar: [
       {
         id: 'icerik-menu',
@@ -243,7 +243,7 @@ export const SISTEM_KESIF_TURLARI: SistemKesifTur[] = [
     id: 'site-gorunumu',
     baslik: 'Site Görünümü',
     aciklama: 'Header, hero, footer ve kategoriler.',
-    ikon: '🏠',
+    ikon: 'ev',
     adimlar: [
       {
         id: 'site-menu',
@@ -302,7 +302,7 @@ export const SISTEM_KESIF_TURLARI: SistemKesifTur[] = [
     id: 'seo-yayin',
     baslik: 'SEO ve Yayın',
     aciklama: 'Google görünürlüğü ve genel site ayarları.',
-    ikon: '🔍',
+    ikon: 'arama',
     adimlar: [
       {
         id: 'seo-giris',
@@ -340,7 +340,7 @@ export const SISTEM_KESIF_TURLARI: SistemKesifTur[] = [
     id: 'kullanici-sistem',
     baslik: 'Kullanıcı ve Sistem',
     aciklama: 'Yetkiler, panel davranışı ve yedekleme.',
-    ikon: '⚙️',
+    ikon: 'ayarlar',
     adimlar: [
       {
         id: 'kullanicilar',

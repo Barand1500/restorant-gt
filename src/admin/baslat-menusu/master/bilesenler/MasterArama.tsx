@@ -1,4 +1,5 @@
 import { formInputSinifi } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 
 interface MasterAramaProps {
   placeholder: string;
@@ -31,7 +32,7 @@ export function MasterArama({
   return (
     <div className="ap-master-arama-wrap">
       <span className="ap-arama-ikon" aria-hidden>
-        🔍
+        <AdminIkon ad="arama" boyut={14} />
       </span>
       {input}
     </div>

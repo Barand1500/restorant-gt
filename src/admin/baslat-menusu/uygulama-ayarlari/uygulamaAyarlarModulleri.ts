@@ -13,31 +13,31 @@ export const UYGULAMA_AYARLAR_MODUL_TANIMLARI: UygulamaAyarlarModulTanim[] = [
   {
     id: 'arctos-db-ayarlari',
     baslik: 'Arctos Db Ayarları',
-    ikon: '🗄️',
+    ikon: 'veritabani',
     aciklama: 'Arctos veritabanı bağlantı ve senkronizasyon ayarları',
   },
   {
     id: 'firma-donem-secimi',
     baslik: 'Firma/Dönem Seçimi',
-    ikon: '🏢',
+    ikon: 'bina',
     aciklama: 'Aktif firma ve muhasebe dönemi seçimi',
   },
   {
     id: 'lisans-ayarlari',
     baslik: 'Lisans Ayarları',
-    ikon: '🔑',
+    ikon: 'anahtar',
     aciklama: 'Lisans anahtarı ve kullanım bilgileri',
   },
   {
     id: 'ozellestirme',
     baslik: 'Özelleştirme',
-    ikon: '🎨',
+    ikon: 'palet',
     aciklama: 'Uygulama görünüm ve davranış özelleştirmeleri',
   },
   {
     id: 'web-api-ayarlari',
     baslik: 'Web Api Ayarları',
-    ikon: '🌐',
+    ikon: 'dunya',
     aciklama: 'Web API adresi, kimlik doğrulama ve entegrasyon ayarları',
   },
 ];

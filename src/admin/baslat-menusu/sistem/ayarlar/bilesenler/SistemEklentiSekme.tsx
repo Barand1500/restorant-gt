@@ -13,6 +13,7 @@ import type { EklentiKart, EklentiListeSekme } from '@/admin/ortak/tipler/eklent
 import { EKLENTI_SEKMELER } from '@/admin/ortak/tipler/eklenti';
 import { EklentiKarti } from './EklentiKarti';
 import { EklentiDetayModal } from './EklentiDetayModal';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { formInputSinifi } from '@/formlar/FormAlani';
 
 export function SistemEklentiSekme() {
@@ -104,16 +105,6 @@ export function SistemEklentiSekme() {
     <div className="ap-eklenti-yonetimi">
       <div className="ap-eklenti-ust">
         <div className="ap-eklenti-baslik-cubugu">
-          <button
-            type="button"
-            className="ap-eklenti-ust-btn ap-eklenti-ust-btn-aktif"
-            onClick={() => {
-              setSekme('one-cikan');
-              setArama('');
-            }}
-          >
-            Eklenti ekle
-          </button>
           <input
             ref={dosyaRef}
             type="file"
@@ -155,7 +146,7 @@ export function SistemEklentiSekme() {
           <div className="ap-arama ap-eklenti-arama-kutu">
             <div className="ap-arama-input-wrap">
               <span className="ap-arama-ikon" aria-hidden>
-                🔍
+                <AdminIkon ad="arama" boyut={14} />
               </span>
               <input
                 id="eklenti-ara"

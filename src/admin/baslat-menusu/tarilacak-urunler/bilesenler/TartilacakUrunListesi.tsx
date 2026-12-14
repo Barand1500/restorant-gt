@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import type { TartilacakUrunKayit, TartilacakUrunOge } from '@/admin/baslat-menusu/tarilacak-urunler/tipler';
 
 export const GRUP_GORUNUM_GRUPSUZ = '__grupsuz__';
@@ -69,7 +71,7 @@ function UrunSatiri({
         onClick={onToggle}
       >
         <span className="ap-tartilacak-checkbox-kutu" aria-hidden>
-          {secili ? '✓' : ''}
+          {secili ? <AdminIkon ad="onay" boyut={12} /> : ''}
         </span>
         <span className="ap-tartilacak-urun-ad">{urun.ad}</span>
         {urun.stokKodu ? <span className="ap-tartilacak-urun-kod">{urun.stokKodu}</span> : null}
@@ -143,20 +145,16 @@ export function TartilacakUrunListesi({
             onChange={(e) => setArama(e.target.value)}
             aria-label="Ürün ara"
           />
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
             value={grupGorunum}
-            onChange={(e) => setGrupGorunum(e.target.value)}
+            onChange={setGrupGorunum}
             aria-label="Liste görünümü"
-          >
-            <option value={GRUP_GORUNUM_GRUPSUZ}>Grupsuz</option>
-            <option value={GRUP_GORUNUM_TUM_GRUPLU}>Tüm gruplar (gruplu)</option>
-            {gruplar.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </select>
+            secenekler={[
+              { value: GRUP_GORUNUM_GRUPSUZ, label: 'Grupsuz' },
+              { value: GRUP_GORUNUM_TUM_GRUPLU, label: 'Tüm gruplar (gruplu)' },
+              ...gruplar.map((g) => ({ value: g, label: g })),
+            ]}
+          />
         </div>
 
         <div className="ap-tartilacak-ozet">

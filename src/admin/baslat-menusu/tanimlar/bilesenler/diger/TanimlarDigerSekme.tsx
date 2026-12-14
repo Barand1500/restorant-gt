@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { formInputSinifi, formSelectSinifi } from '@/formlar/FormAlani';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
+import { formInputSinifi } from '@/formlar/FormAlani';
 import { useModulAksiyonlari } from '@/kancalar/useModulAksiyonlari';
 import { URUN_ISMI_GORUNUM_SECENEKLERI } from '@/admin/baslat-menusu/tanimlar/diger/veri';
 import type { TanimlarDigerForm } from '@/admin/baslat-menusu/tanimlar/diger/tipler';
@@ -54,23 +55,20 @@ export function TanimlarDigerSekme({ onKirliDegisti }: TanimlarDigerSekmeProps) 
         <label className="ap-tanimlar-diger-etiket" htmlFor="urun-ismi-gorunum">
           Ürün ismi listelerde nasıl görüntülensin ?
         </label>
-        <select
+        <FormAcilirSecim
           id="urun-ismi-gorunum"
-          className={`${formSelectSinifi} ap-tanimlar-diger-secim`}
+          className="ap-tanimlar-diger-secim"
+          kapsayiciSinif="w-auto"
           value={form.urunIsmiGorunum}
-          onChange={(e) =>
+          onChange={(v) =>
             setForm((f) => ({
               ...f,
-              urunIsmiGorunum: e.target.value as TanimlarDigerForm['urunIsmiGorunum'],
+              urunIsmiGorunum: v as TanimlarDigerForm['urunIsmiGorunum'],
             }))
           }
-        >
-          {URUN_ISMI_GORUNUM_SECENEKLERI.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+          aria-label="Ürün ismi listelerde nasıl görüntülensin"
+          secenekler={URUN_ISMI_GORUNUM_SECENEKLERI}
+        />
       </div>
 
       <div className="ap-tanimlar-diger-satir">

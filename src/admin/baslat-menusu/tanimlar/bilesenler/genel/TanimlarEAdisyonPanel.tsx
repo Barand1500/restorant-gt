@@ -1,5 +1,4 @@
 import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
-import { formSelectSinifi } from '@/formlar/FormAlani';
 import {
   TANIMLAR_TASARIM_DOSYALARI,
   TANIMLAR_YAZICI_SECENEKLERI,
@@ -34,17 +33,12 @@ export function TanimlarEAdisyonPanel({ form, onFormDegistir }: TanimlarEAdisyon
 
         <fieldset className="ap-tanimlar-print-alan">
           <legend className="ap-tanimlar-print-legend">Tasarım</legend>
-          <select
-            className={formSelectSinifi}
+          <FormAcilirSecim
+            aria-label="E Adisyon tasarımı"
             value={form.eAdisyonTasarim}
-            onChange={(e) => onFormDegistir({ ...form, eAdisyonTasarim: e.target.value })}
-          >
-            {TANIMLAR_TASARIM_DOSYALARI.map((d) => (
-              <option key={d.value} value={d.value}>
-                {d.label}
-              </option>
-            ))}
-          </select>
+            onChange={(eAdisyonTasarim) => onFormDegistir({ ...form, eAdisyonTasarim })}
+            secenekler={TANIMLAR_TASARIM_DOSYALARI}
+          />
           <div className="ap-tanimlar-print-aksiyonlar">
             <button type="button" className="ap-eklenti-islem-btn ap-eklenti-islem-btn-ikincil text-xs">
               Yeni Rapor

@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
+import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
 import { formInputSinifi } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
+import { RehberDonenKenarlik } from '@/admin/kabuk/ortak/RehberDonenKenarlik';
 import {
   TANIMLAR_URUN_GRUPLARI,
   TANIMLAR_URUN_KATALOGU,
@@ -57,7 +60,9 @@ export function MenuUrunSecimModal({ acik, mevcutUrunIdleri, onKapat, onEkle }: 
   return (
     <div className="ap-admin-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="menu-urun-sec-baslik">
       <button type="button" className="ap-admin-modal-backdrop" aria-label="Kapat" onClick={kapat} />
-      <div className="ap-admin-modal ap-menu-tanim-urun-modal">
+      <div className="ap-modal-donen-wrap ap-modal-donen-wrap--urun">
+        <RehberDonenKenarlik />
+        <div className="ap-admin-modal ap-menu-tanim-urun-modal">
         <header className="ap-admin-modal-header">
           <div>
             <h2 id="menu-urun-sec-baslik" className="ap-admin-modal-baslik">
@@ -65,8 +70,8 @@ export function MenuUrunSecimModal({ acik, mevcutUrunIdleri, onKapat, onEkle }: 
             </h2>
             <p className="ap-admin-modal-alt">Menüye eklenecek ürünleri işaretleyin</p>
           </div>
-          <button type="button" className="ap-admin-modal-kapat" onClick={kapat}>
-            ✕
+          <button type="button" className="ap-admin-modal-kapat" onClick={kapat} aria-label="Kapat">
+            <AdminIkon ad="kapat" boyut={14} />
           </button>
         </header>
 
@@ -74,17 +79,12 @@ export function MenuUrunSecimModal({ acik, mevcutUrunIdleri, onKapat, onEkle }: 
           <div className="ap-tanimlar-urun-filtre-satir">
             <label className="ap-tanimlar-urun-filtre">
               <span>Ürün grubu</span>
-              <select
-                className={formInputSinifi}
+              <FormAcilirSecim
                 value={grupFiltre}
-                onChange={(e) => setGrupFiltre(e.target.value)}
-              >
-                {TANIMLAR_URUN_GRUPLARI.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
+                onChange={setGrupFiltre}
+                aria-label="Ürün grubu"
+                secenekler={TANIMLAR_URUN_GRUPLARI.map((g) => ({ value: g, label: g }))}
+              />
             </label>
             <input
               type="search"
@@ -139,6 +139,7 @@ export function MenuUrunSecimModal({ acik, mevcutUrunIdleri, onKapat, onEkle }: 
             Seçilenleri menüye ekle ({secili.size})
           </button>
         </footer>
+        </div>
       </div>
     </div>
   );

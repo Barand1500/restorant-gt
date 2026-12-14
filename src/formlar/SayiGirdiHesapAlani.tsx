@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { formInputSinifi } from '@/formlar/FormAlani';
+import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { MinimalHesapMakinesi } from '@/formlar/MinimalHesapMakinesi';
 
 interface SayiGirdiHesapAlaniProps {
@@ -139,7 +140,7 @@ export function SayiGirdiHesapAlani({ deger, onDegistir, placeholder, onEk }: Sa
           title="Hesap makinesi"
         >
           <span className="ap-sayi-girdi-hesap-ikon" aria-hidden>
-            🧮
+            <AdminIkon ad="hesap-makinesi" boyut={14} />
           </span>
         </button>
       </div>
