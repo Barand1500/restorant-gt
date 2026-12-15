@@ -59,8 +59,6 @@ export async function publicLisansDurumuGetir(): Promise<HariciLisansDurum> {
 }
 
 export async function publicLisansAktifEt(girdi: {
-  email: string;
-  password: string;
   expectedKey: string;
 }): Promise<HariciLisansDurum> {
   if (BACKEND_YOK) {
@@ -70,7 +68,7 @@ export async function publicLisansAktifEt(girdi: {
   const yanit = await fetch(`${API_URL}/public/license/activate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(girdi),
+    body: JSON.stringify({ expectedKey: girdi.expectedKey }),
   });
   const veri = await jsonYanitOku<{ message?: string; mesaj?: string } & HariciLisansDurum>(yanit);
   if (!yanit.ok) {

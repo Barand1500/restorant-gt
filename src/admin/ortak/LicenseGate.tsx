@@ -15,9 +15,6 @@ import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 export function LicenseGate({ children }: { children: ReactNode }) {
   const [durum, setDurum] = useState<HariciLisansDurum | null>(null);
   const [kilitli, setKilitli] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [sifreGoster, setSifreGoster] = useState(false);
   const [expectedKey, setExpectedKey] = useState('');
   const [hata, setHata] = useState('');
   const [gonderiliyor, setGonderiliyor] = useState(false);
@@ -69,13 +66,11 @@ export function LicenseGate({ children }: { children: ReactNode }) {
     setGonderiliyor(true);
     try {
       const sonuc = await publicLisansAktifEt({
-        email: email.trim(),
-        password,
         expectedKey: expectedKey.trim(),
       });
       setDurum(sonuc);
       setKilitli(Boolean(sonuc.enabled && !sonuc.valid));
-      setPassword('');
+      setExpectedKey('');
     } catch (err) {
       setHata(err instanceof Error ? err.message : 'Lisans doğrulaması başarısız');
     } finally {
@@ -97,7 +92,7 @@ export function LicenseGate({ children }: { children: ReactNode }) {
           <div>
             <h1 className="ap-lisans-kilit-baslik">Lisans Doğrulaması Gerekli</h1>
             <p className="ap-lisans-kilit-alt">
-              Devam etmek için yönetici hesabınız ve geçerli lisans anahtarı ile aktivasyon yapın.
+              Devam etmek için geçerli lisans anahtarını girerek aktivasyon yapın.
             </p>
           </div>
         </div>
@@ -110,46 +105,13 @@ export function LicenseGate({ children }: { children: ReactNode }) {
         )}
 
         <form onSubmit={gonder} className="ap-lisans-kilit-form">
-          <FormAlani etiket="Admin E-Posta">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-              placeholder="admin@firma.com"
-              className={formInputSinifi}
-            />
-          </FormAlani>
-
-          <FormAlani etiket="Admin Şifre">
-            <div className="relative flex items-center">
-              <input
-                type={sifreGoster ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-                className={`${formInputSinifi} pr-8`}
-              />
-              <button
-                type="button"
-                onClick={() => setSifreGoster((v) => !v)}
-                className="absolute right-1.5 inline-flex items-center justify-center text-slate-400 transition hover:text-white"
-                aria-label={sifreGoster ? 'Şifreyi gizle' : 'Şifreyi göster'}
-                tabIndex={-1}
-              >
-                <AdminIkon ad={sifreGoster ? 'goster' : 'gizle'} boyut={15} />
-              </button>
-            </div>
-          </FormAlani>
-
           <FormAlani etiket="Lisans Anahtarı">
             <input
               type="text"
               value={expectedKey}
               onChange={(e) => setExpectedKey(e.target.value)}
               required
+              autoFocus
               placeholder="XXXX-XXXX-XXXX-XXXX"
               className={formInputSinifi}
             />

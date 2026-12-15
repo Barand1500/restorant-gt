@@ -1,10 +1,6 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
-import { sifreDogrula } from '../lib/crypto.js';
 import { hariciLisansServisi } from '../lib/hariciLisans.js';
-import { kullaniciYetkileriAl, rolAdiBul } from '../lib/mappers.js';
-import { prisma } from '../lib/prisma.js';
-import { adminRolMu } from '../middleware/auth.js';
 
 const PENCERE_MS = 15 * 60 * 1000;
 const MAX_DENEME = 10;
@@ -50,41 +46,16 @@ router.get('/', async (_req: Request, res: Response) => {
 
 router.post('/activate', rateLimitActivate, async (req: Request, res: Response) => {
   const body = (req.body ?? {}) as {
-    email?: string;
-    eposta?: string;
-    password?: string;
-    sifre?: string;
     expectedKey?: string;
     lisansAnahtari?: string;
   };
 
-  const eposta = (body.email ?? body.eposta ?? '').trim().toLowerCase();
-  const sifre = body.password ?? body.sifre ?? '';
   const expectedKey = (body.expectedKey ?? body.lisansAnahtari ?? '').trim();
 
-  if (!eposta || !sifre || !expectedKey) {
+  if (!expectedKey) {
     return res.status(400).json({
-      message: 'Admin e-posta, şifre ve lisans anahtarı zorunludur',
-      mesaj: 'Admin e-posta, şifre ve lisans anahtarı zorunludur',
-    });
-  }
-
-  const kullanici = await prisma.kullanici.findUnique({ where: { email: eposta } });
-  if (!kullanici || !kullanici.aktif || !sifreDogrula(sifre, kullanici.sifreHash)) {
-    return res.status(401).json({
-      message: 'Geçersiz admin e-posta veya şifre',
-      mesaj: 'Geçersiz admin e-posta veya şifre',
-    });
-  }
-
-  const [rolAdi, yetkiler] = await Promise.all([
-    rolAdiBul(kullanici),
-    kullaniciYetkileriAl(kullanici),
-  ]);
-  if (!adminRolMu(rolAdi, yetkiler)) {
-    return res.status(403).json({
-      message: 'Lisansı etkinleştirmek için yönetici yetkisi gerekli',
-      mesaj: 'Lisansı etkinleştirmek için yönetici yetkisi gerekli',
+      message: 'Lisans anahtarı zorunludur',
+      mesaj: 'Lisans anahtarı zorunludur',
     });
   }
 
