@@ -198,13 +198,15 @@ function AdminPanelGovde() {
       aktifSekmeyiOtomatikKaydet();
     }
 
+    sonKapatilanModulRef.current = null;
     const hedefSekmeId = sekmeAc(modul);
-    beklenenSekmeIdRef.current = hedefSekmeId;
+    aktifSekmeIdRef.current = hedefSekmeId;
     setFocusModulId(modul.id);
 
     const hedef = modul.yol.replace(/\/+$/, '') || '/gt-admin';
     const mevcut = location.pathname.replace(/\/+$/, '') || '/gt-admin';
     if (mevcut !== hedef) {
+      beklenenSekmeIdRef.current = hedefSekmeId;
       navigate(hedef);
       return;
     }
@@ -221,27 +223,26 @@ function AdminPanelGovde() {
   }
 
   function sekmeKapatHandler(sekmeId: string) {
-    if (sekmeler.length <= 1) return;
+    if (sekmelerRef.current.length <= 1) return;
 
-    const kapatilan = sekmeler.find((s) => s.id === sekmeId);
+    const kapatilan = sekmelerRef.current.find((s) => s.id === sekmeId);
     if (!kapatilan) return;
 
-    if (sekmeAyarlari.hoverOnizleme && aktifSekmeId === sekmeId) {
-      void sekmeOnizlemeGuncelle(sekmeId);
-    }
     sekmeOnizlemeSil(sekmeId);
 
-    const kapatildiAktif = aktifSekmeId === sekmeId;
+    const kapatildiAktif = aktifSekmeIdRef.current === sekmeId;
     const mevcutPathModul = modulYolundanBul(location.pathname);
     const urlKapaliModulleEslesiyor = mevcutPathModul?.id === kapatilan.modulId;
 
     let hedefModul: AdminModul | undefined;
     if (kapatildiAktif) {
-      const idx = sekmeler.findIndex((s) => s.id === sekmeId);
-      const komşu = sekmeler[idx + 1] ?? sekmeler[idx - 1];
+      const idx = sekmelerRef.current.findIndex((s) => s.id === sekmeId);
+      const komşu = sekmelerRef.current[idx + 1] ?? sekmelerRef.current[idx - 1];
       hedefModul = komşu ? modulBul(komşu.modulId) : undefined;
     } else if (urlKapaliModulleEslesiyor) {
-      const aktifKalan = sekmeler.find((s) => s.id === aktifSekmeId && s.id !== sekmeId);
+      const aktifKalan = sekmelerRef.current.find(
+        (s) => s.id === aktifSekmeIdRef.current && s.id !== sekmeId
+      );
       hedefModul = aktifKalan ? modulBul(aktifKalan.modulId) : undefined;
     }
 
@@ -256,23 +257,24 @@ function AdminPanelGovde() {
   }
 
   function sekmeSecHandler(sekmeId: string) {
-    const sekme = sekmeler.find((s) => s.id === sekmeId);
+    const sekme = sekmelerRef.current.find((s) => s.id === sekmeId);
     const modul = sekme ? modulBul(sekme.modulId) : undefined;
     if (!modul) return;
 
-    if (aktifSekmeId !== sekmeId) {
+    sonKapatilanModulRef.current = null;
+
+    if (aktifSekmeIdRef.current !== sekmeId) {
       aktifSekmeyiOtomatikKaydet(sekmeId);
     }
 
-    if (sekmeAyarlari.hoverOnizleme && aktifSekmeId !== sekmeId) {
-      void sekmeOnizlemeGuncelle(aktifSekmeId);
-    }
+    const hedef = modul.yol.replace(/\/+$/, '') || '/gt-admin';
+    const mevcut = location.pathname.replace(/\/+$/, '') || '/gt-admin';
+    beklenenSekmeIdRef.current = mevcut !== hedef ? sekmeId : null;
+    aktifSekmeIdRef.current = sekmeId;
 
     setFocusModulId(modul.id);
     setAktifSekmeId(sekmeId);
 
-    const hedef = modul.yol.replace(/\/+$/, '') || '/gt-admin';
-    const mevcut = location.pathname.replace(/\/+$/, '') || '/gt-admin';
     if (mevcut !== hedef) {
       navigate(hedef);
     }
@@ -394,9 +396,11 @@ function AdminPanelGovde() {
     const urlDegisti = sonUrlRef.current !== location.pathname;
     sonUrlRef.current = location.pathname;
 
+    const guncelSekmeler = sekmelerRef.current;
+
     if (beklenenSekmeIdRef.current) {
       const beklenenId = beklenenSekmeIdRef.current;
-      const beklenenSekme = sekmeler.find((s) => s.id === beklenenId);
+      const beklenenSekme = guncelSekmeler.find((s) => s.id === beklenenId);
       if (!beklenenSekme) {
         beklenenSekmeIdRef.current = null;
       } else if (beklenenSekme.modulId === modul.id) {
@@ -412,20 +416,19 @@ function AdminPanelGovde() {
       sonKapatilanModulRef.current = null;
     }
 
-    // Sekme listesi güncellenince (navigate öncesi) eski URL'ye göre aktif sekmeyi geri alma
     if (!urlDegisti) return;
 
-    const aktifModulId = sekmeler.find((s) => s.id === aktifSekmeId)?.modulId;
+    const aktifModulId = guncelSekmeler.find((s) => s.id === aktifSekmeIdRef.current)?.modulId;
     if (aktifModulId === modul.id) return;
 
-    const mevcutSekme = sekmeler.find((s) => s.modulId === modul.id);
+    const mevcutSekme = guncelSekmeler.find((s) => s.modulId === modul.id);
     if (mevcutSekme) {
       setAktifSekmeId(mevcutSekme.id);
       return;
     }
 
     sekmeAc(modul);
-  }, [location.pathname, sekmeler, sekmeAc, setAktifSekmeId]);
+  }, [location.pathname, sekmeAc, setAktifSekmeId]);
 
   async function logKaydet(islem: string, modulId?: string, aksiyonId?: string) {
     try {

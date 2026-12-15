@@ -87,6 +87,8 @@ export function AdminAksiyonProvider({ children }: { children: ReactNode }) {
   const kayitlarRef = useRef<Map<string, ModulAksiyonKaydi>>(new Map());
   const logMesajiRef = useRef<string | null>(null);
   const [focusModulId, setFocusModulId] = useState('dashboard');
+  const focusModulIdRef = useRef(focusModulId);
+  focusModulIdRef.current = focusModulId;
   const [rehberModulId, setRehberModulId] = useState<string | null>(null);
   const [aksiyonDurumlari, setAksiyonDurumlariState] = useState<AksiyonDurumlari>({});
   const [aksiyonGeriBildirim, setAksiyonGeriBildirim] = useState<AksiyonGeriBildirim | null>(null);
@@ -141,17 +143,17 @@ export function AdminAksiyonProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const setAksiyonDurumlari = useCallback(
-    (modulId: string, durumlar: AksiyonDurumlari) => {
-      const mevcut = kayitlarRef.current.get(modulId) ?? { handlers: {}, durumlar: {} };
-      kayitlarRef.current.set(modulId, { ...mevcut, durumlar });
-      setAksiyonDurumlariState((onceki) => {
-        if (modulId !== focusModulId) return onceki;
-        return durumlar;
-      });
-    },
-    [focusModulId]
-  );
+  const setAksiyonDurumlari = useCallback((modulId: string, durumlar: AksiyonDurumlari) => {
+    const mevcut = kayitlarRef.current.get(modulId) ?? { handlers: {}, durumlar: {} };
+    kayitlarRef.current.set(modulId, { ...mevcut, durumlar });
+    setAksiyonDurumlariState((onceki) => {
+      if (modulId !== focusModulIdRef.current) return onceki;
+      const ayni =
+        Object.keys(onceki).length === Object.keys(durumlar).length &&
+        (Object.keys(durumlar) as AksiyonId[]).every((k) => onceki[k] === durumlar[k]);
+      return ayni ? onceki : durumlar;
+    });
+  }, []);
 
   const aksiyonCalistirIc = useCallback(
     async (modulId: string, id: string, bildirimGoster = true): Promise<boolean> => {

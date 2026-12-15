@@ -67,6 +67,8 @@ export function useAdminSekmeler() {
     sekmeler: VARSAYILAN_SEKMELER,
     aktifSekmeId: 'kullanicilar',
   });
+  const durumRef = useRef(durum);
+  durumRef.current = durum;
   const kapananGecmisRef = useRef<AdminSekme[]>([]);
   const [kapananGecmisSayisi, setKapananGecmisSayisi] = useState(0);
 
@@ -79,25 +81,39 @@ export function useAdminSekmeler() {
 
   const sekmeAc = useCallback((modul: AdminModul): string => {
     const ayarlar = sekmeAyarlariOku();
-    let hedefSekmeId = '';
+    const anlik = durumRef.current;
+
+    if (ayarlar.varsayilanAcilis !== 'yeni-sekme') {
+      const mevcut = anlik.sekmeler.find((s) => s.modulId === modul.id);
+      if (mevcut) {
+        const sonraki = {
+          aktifSekmeId: mevcut.id,
+          sekmeler: anlik.sekmeler,
+        };
+        durumRef.current = sonraki;
+        setDurum(sonraki);
+        return mevcut.id;
+      }
+    }
+
+    const hedefSekmeId = `${modul.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const yeni: AdminSekme = {
+      id: hedefSekmeId,
+      modulId: modul.id,
+      baslik: modul.baslik,
+    };
 
     setDurum((onceki) => {
       if (ayarlar.varsayilanAcilis !== 'yeni-sekme') {
         const mevcut = onceki.sekmeler.find((s) => s.modulId === modul.id);
         if (mevcut) {
-          hedefSekmeId = mevcut.id;
           return {
             aktifSekmeId: mevcut.id,
             sekmeler: onceki.sekmeler,
           };
         }
       }
-      hedefSekmeId = `${modul.id}-${Date.now()}`;
-      const yeni: AdminSekme = {
-        id: hedefSekmeId,
-        modulId: modul.id,
-        baslik: modul.baslik,
-      };
+      if (onceki.sekmeler.some((s) => s.id === hedefSekmeId)) return onceki;
       return {
         aktifSekmeId: hedefSekmeId,
         sekmeler: [yeni, ...onceki.sekmeler],
@@ -108,14 +124,14 @@ export function useAdminSekmeler() {
   }, []);
 
   const sekmeKapat = useCallback((sekmeId: string) => {
-    let kapatilanSnapshot: AdminSekme | undefined;
+    const anlik = durumRef.current;
+    if (anlik.sekmeler.length <= 1) return;
+    const kapatilanSnapshot = anlik.sekmeler.find((s) => s.id === sekmeId);
 
     setDurum((onceki) => {
       if (onceki.sekmeler.length <= 1) return onceki;
 
       const kapatilan = onceki.sekmeler.find((s) => s.id === sekmeId);
-      kapatilanSnapshot = kapatilan;
-
       let yeni = onceki.sekmeler.filter((s) => s.id !== sekmeId);
 
       if (kapatilan?.grupId) {
@@ -139,13 +155,13 @@ export function useAdminSekmeler() {
   }, [kapananGecmiseKaydet]);
 
   const sekmeTopluKapat = useCallback((kapatilacakIds: string[], yeniAktifId: string) => {
-    let kapatilanlarSnapshot: AdminSekme[] = [];
+    const anlik = durumRef.current;
+    const kapatSet = new Set(kapatilacakIds);
+    if (kapatSet.size === 0) return;
+    const kapatilanlarSnapshot = anlik.sekmeler.filter((s) => kapatSet.has(s.id));
 
     setDurum((onceki) => {
-      const kapatSet = new Set(kapatilacakIds);
       if (kapatSet.size === 0) return onceki;
-
-      kapatilanlarSnapshot = onceki.sekmeler.filter((s) => kapatSet.has(s.id));
 
       let yeni = onceki.sekmeler.filter((s) => !kapatSet.has(s.id));
       if (yeni.length === 0 || yeni.length >= onceki.sekmeler.length) return onceki;
@@ -233,12 +249,16 @@ export function useAdminSekmeler() {
   );
 
   const kaydedilmediIsaretle = useCallback((sekmeId: string, kirli: boolean) => {
-    setDurum((onceki) => ({
-      ...onceki,
-      sekmeler: onceki.sekmeler.map((s) =>
-        s.id === sekmeId ? { ...s, kaydedilmedi: kirli } : s
-      ),
-    }));
+    setDurum((onceki) => {
+      const hedef = onceki.sekmeler.find((s) => s.id === sekmeId);
+      if (!hedef || Boolean(hedef.kaydedilmedi) === kirli) return onceki;
+      return {
+        ...onceki,
+        sekmeler: onceki.sekmeler.map((s) =>
+          s.id === sekmeId ? { ...s, kaydedilmedi: kirli } : s
+        ),
+      };
+    });
   }, []);
 
   const sonKapananlariGeriGetir = useCallback((): AdminSekme | null => {

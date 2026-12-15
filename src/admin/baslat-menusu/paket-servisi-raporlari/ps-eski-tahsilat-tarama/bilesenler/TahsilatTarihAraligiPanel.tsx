@@ -1,3 +1,4 @@
+import { FormAlani } from '@/formlar/FormAlani';
 import { FormTarihSecici } from '@/formlar/FormTarihSecici';
 import type { TahsilatTaramaModu } from '@/admin/baslat-menusu/paket-servisi-raporlari/ps-eski-tahsilat-tarama/tipler';
 import { TAHSILAT_TARAMA_MOD_ETIKET } from '@/admin/baslat-menusu/paket-servisi-raporlari/ps-eski-tahsilat-tarama/tipler';
@@ -39,29 +40,27 @@ export function TahsilatTarihAraligiPanel({
         </button>
 
         <div className="ap-tahsilat-tarama-tarih-alanlar">
-          <div className="ap-tahsilat-tarama-tarih-etiket">
-            <span>Başlangıç</span>
+          <FormAlani etiket="Başlangıç" className="ap-tahsilat-tarama-tarih-alan">
             <FormTarihSecici
               value={baslangic}
               onChange={onBaslangicDegistir}
               aria-label="Başlangıç tarihi"
               temizlenebilir={false}
             />
-          </div>
+          </FormAlani>
 
           <span className="ap-tahsilat-tarama-tarih-ayrac" aria-hidden>
             —
           </span>
 
-          <div className="ap-tahsilat-tarama-tarih-etiket">
-            <span>Bitiş</span>
+          <FormAlani etiket="Bitiş" className="ap-tahsilat-tarama-tarih-alan">
             <FormTarihSecici
               value={bitis}
               onChange={onBitisDegistir}
               aria-label="Bitiş tarihi"
               temizlenebilir={false}
             />
-          </div>
+          </FormAlani>
         </div>
 
         <button

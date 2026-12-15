@@ -65,7 +65,8 @@ function takvimKonumuHesapla(
   tahminiYukseklik: number,
   tiklamaX: number | null
 ): CSSProperties {
-  const rect = tetik.getBoundingClientRect();
+  const anchor = tetik.closest('.ap-form-fieldset') ?? tetik;
+  const rect = anchor.getBoundingClientRect();
   const genislik = Math.min(TAKVIM_GENISLIK, window.innerWidth - KENAR_BOSLUK * 2);
   let left = rect.left;
 

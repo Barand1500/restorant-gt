@@ -27,22 +27,22 @@ export function PsSatisRaporFiltreleri({
 
       <div className="ap-satis-rapor-filtre-alanlar">
         <div className="ap-satis-rapor-filtre-satir ap-ps-satis-rapor-filtre-satir">
-          <FormAlani etiket="Tarih Aralığı" className="ap-satis-rapor-etiket-genis">
-            <div className="ap-satis-rapor-tarih-cift">
-              <FormTarihSecici
-                saatli
-                value={filtre.baslangic}
-                onChange={(baslangic) => onChange({ ...filtre, baslangic })}
-                aria-label="Başlangıç tarih ve saat"
-              />
-              <span className="ap-satis-rapor-tarih-ayrac">—</span>
-              <FormTarihSecici
-                saatli
-                value={filtre.bitis}
-                onChange={(bitis) => onChange({ ...filtre, bitis })}
-                aria-label="Bitiş tarih ve saat"
-              />
-            </div>
+          <FormAlani etiket="Başlangıç Tarihi">
+            <FormTarihSecici
+              saatli
+              value={filtre.baslangic}
+              onChange={(baslangic) => onChange({ ...filtre, baslangic })}
+              aria-label="Başlangıç tarih ve saat"
+            />
+          </FormAlani>
+
+          <FormAlani etiket="Bitiş Tarihi">
+            <FormTarihSecici
+              saatli
+              value={filtre.bitis}
+              onChange={(bitis) => onChange({ ...filtre, bitis })}
+              aria-label="Bitiş tarih ve saat"
+            />
           </FormAlani>
 
           <FormAlani etiket="Ürün">

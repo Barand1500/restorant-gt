@@ -42,7 +42,8 @@ function saatParcala(deger: string): { saat: string; dakika: string } {
 }
 
 function konumHesapla(tetik: HTMLButtonElement): CSSProperties {
-  const rect = tetik.getBoundingClientRect();
+  const anchor = tetik.closest('.ap-form-fieldset') ?? tetik;
+  const rect = anchor.getBoundingClientRect();
   const genislik = Math.max(PANEL_GENISLIK, Math.min(200, rect.width));
   let left = rect.right - genislik;
   if (left < KENAR_BOSLUK) left = rect.left;

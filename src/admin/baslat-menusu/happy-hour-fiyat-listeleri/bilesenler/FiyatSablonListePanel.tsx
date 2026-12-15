@@ -1,5 +1,5 @@
 import { type KeyboardEvent } from 'react';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import type { FiyatListeKayit, FiyatSablonu } from '@/admin/baslat-menusu/happy-hour-fiyat-listeleri/tipler';
 
 interface FiyatSablonListePanelProps {
@@ -61,8 +61,7 @@ export function FiyatSablonListePanel({
 
       {yeniEkleAcik && (
         <div className="ap-fiyat-yeni-sablon-satir">
-          <label className="ap-fiyat-yeni-sablon-alan">
-            <span className="ap-fiyat-alt-panel-etiket">Şablon ismi:</span>
+          <FormAlani etiket="Şablon İsmi" className="ap-fiyat-yeni-sablon-alan">
             <input
               type="text"
               className={formInputSinifi}
@@ -70,9 +69,10 @@ export function FiyatSablonListePanel({
               onChange={(e) => onYeniSablonAdDegistir(e.target.value)}
               onKeyDown={enterBas}
               placeholder="Yeni şablon adı"
+              aria-label="Şablon ismi"
               autoFocus
             />
-          </label>
+          </FormAlani>
           <p className="ap-fiyat-yeni-sablon-ipucu">Eklemek için Enter tuşuna basın.</p>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import {
   metinSayiGoster,
   metinSayiKabul,
@@ -56,18 +56,34 @@ export function MetinSayiAlani({
     onDegistir(sayi);
   };
 
+  const girdi = (
+    <input
+      type="text"
+      inputMode={inputMode}
+      className={`${formInputSinifi} ${inputClassName}`.trim()}
+      value={metin}
+      disabled={disabled}
+      onChange={(e) => degistir(e.target.value)}
+      aria-label={etiket}
+    />
+  );
+
+  if (etiket) {
+    return (
+      <FormAlani
+        etiket={etiket}
+        aciklama={uyari || undefined}
+        className={className || 'ap-menu-tanim-alan'}
+      >
+        {girdi}
+      </FormAlani>
+    );
+  }
+
   return (
-    <label className={className || 'ap-menu-tanim-alan'}>
-      {etiket ? <span className="ap-menu-tanim-etiket">{etiket}</span> : null}
-      <input
-        type="text"
-        inputMode={inputMode}
-        className={`${formInputSinifi} ${inputClassName}`.trim()}
-        value={metin}
-        disabled={disabled}
-        onChange={(e) => degistir(e.target.value)}
-      />
+    <div className={className || 'ap-menu-tanim-alan'}>
+      {girdi}
       {uyari ? <span className="ap-menu-tanim-sayi-uyari">{uyari}</span> : null}
-    </label>
+    </div>
   );
 }

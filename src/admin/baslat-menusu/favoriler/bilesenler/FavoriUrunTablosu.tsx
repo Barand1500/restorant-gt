@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import {
   bosFavoriTabloFiltre,
   FAVORI_MENULERI,
@@ -87,15 +87,14 @@ export function FavoriUrunTablosu({ urunler, kayit, onKayitDegistir }: FavoriUru
     <div className="ap-favoriler-panel">
       <div className="ap-favoriler-ust">
         <div className="ap-favoriler-menu-satir">
-          <label className="ap-favoriler-etiket">
-            Favoriler Menüsü
+          <FormAlani etiket="Favoriler Menüsü" className="ap-favoriler-menu-alan">
             <FormAcilirSecim
               value={favoriMenu}
               onChange={setFavoriMenu}
               aria-label="Favoriler menüsü"
               secenekler={FAVORI_MENULERI.map((m) => ({ value: m, label: m }))}
             />
-          </label>
+          </FormAlani>
           <button
             type="button"
             className="ap-eklenti-islem-btn ap-eklenti-islem-btn-ikincil"

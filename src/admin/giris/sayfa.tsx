@@ -200,6 +200,11 @@ export function GirisSayfasi() {
       {/* Sag 1/4 Giris Formu */}
       <aside className="ap-giris-form-panel">
         <div className="ap-giris-form-kutu">
+          <div className="ap-giris-mobil-marka">
+            <img src={markaLogo} alt="Restoran" className="ap-giris-marka-logo" />
+            <span className="ap-giris-marka-ad">Restoran</span>
+          </div>
+
           <div className="mb-7">
             <div className="ap-giris-form-ikon" aria-hidden>
               <AdminIkon ad="restoran" boyut={18} />

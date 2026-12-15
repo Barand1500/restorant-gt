@@ -132,6 +132,7 @@ function SekmeButonu({
   function sekmeSecTikla(e: MouseEvent) {
     if (e.button !== 0) return;
     e.stopPropagation();
+    onHoverBitir?.();
     onSekmeSec(sekme.id);
   }
 
@@ -139,6 +140,11 @@ function SekmeButonu({
     <div
       ref={tabRef}
       draggable
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('.ap-sekme-tab-kapat, .ap-sekme-kare-tab-kapat')) return;
+        onHoverBitir?.();
+        onSekmeSec(sekme.id);
+      }}
       onDragStart={(e) => {
         if ((e.target as HTMLElement).closest('.ap-sekme-tab-sec')) {
           e.preventDefault();
@@ -212,6 +218,11 @@ function SekmeButonu({
             : 'ap-sekme-tab-sec flex min-h-[inherit] min-w-0 flex-1 cursor-pointer items-center gap-1 truncate px-3 py-1.5'
         }
         onMouseDown={sekmeSecTikla}
+        onClick={(e) => {
+          e.stopPropagation();
+          onHoverBitir?.();
+          onSekmeSec(sekme.id);
+        }}
       >
         {sekme.kaydedilmedi && (
           <span
@@ -479,12 +490,15 @@ export function UstSekmeCubugu({
 
   const sekmeSecAnim = useCallback(
     (id: string) => {
+      onizlemeIptal();
+      onizlemeSekmeRef.current = null;
+      setOnizlemeSekme(null);
+      setOnizlemeRect(null);
+      if (id === aktifSekmeId) return;
       onSekmeSec(id);
-      if (id !== aktifSekmeId) {
-        setKenarlikAnimKey((n) => n + 1);
-      }
+      setKenarlikAnimKey((n) => n + 1);
     },
-    [onSekmeSec, aktifSekmeId]
+    [onSekmeSec, aktifSekmeId, onizlemeIptal]
   );
 
   const ortakSekmeProps = {

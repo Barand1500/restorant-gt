@@ -1,4 +1,4 @@
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import {
   yeniEslestirmeOpsiyon,
   type PlatformEslestirme,
@@ -156,36 +156,33 @@ export function UrunEslestirPanel({
         </p>
 
         <div className="ap-urun-eslestir-panel-alanlar">
-          <label className="ap-urun-eslestir-panel-etiket">
-            Ürün Adı
+          <FormAlani etiket="Ürün Adı">
             <input
               type="text"
-              className={`${formInputSinifi} ap-urun-eslestir-panel-input`}
+              className={formInputSinifi}
               value={urun.ad}
               readOnly
               aria-readonly
             />
-          </label>
+          </FormAlani>
 
-          <label className="ap-urun-eslestir-panel-etiket">
-            Eş Değer Ürün
+          <FormAlani etiket="Eş Değer Ürün">
             <input
               type="text"
-              className={`${formInputSinifi} ap-urun-eslestir-panel-input`}
+              className={formInputSinifi}
               value={eslestirme.esDegerUrun}
               onChange={(e) => onDegistir({ ...eslestirme, esDegerUrun: e.target.value })}
               placeholder={`${platform} ürün adı`}
               aria-label="Eş değer ürün"
             />
-          </label>
+          </FormAlani>
 
-          <label className="ap-urun-eslestir-panel-etiket ap-urun-eslestir-panel-etiket-kisa">
-            Çarpan
+          <FormAlani etiket="Çarpan" className="ap-urun-eslestir-panel-etiket-kisa">
             <input
               type="number"
               step="0.01"
               min="0"
-              className={`${formInputSinifi} ap-urun-eslestir-panel-input`}
+              className={formInputSinifi}
               value={eslestirme.carpan}
               onChange={(e) =>
                 onDegistir({
@@ -195,30 +192,28 @@ export function UrunEslestirPanel({
               }
               aria-label="Çarpan"
             />
-          </label>
+          </FormAlani>
         </div>
 
         <div className="ap-urun-eslestir-panel-ozet">
-          <label className="ap-urun-eslestir-panel-etiket">
-            Seçenek 1 özeti
+          <FormAlani etiket="Seçenek 1 özeti">
             <input
               type="text"
-              className={`${formInputSinifi} ap-urun-eslestir-panel-input`}
+              className={formInputSinifi}
               value={eslestirme.secenek1}
               onChange={(e) => onDegistir({ ...eslestirme, secenek1: e.target.value })}
               placeholder="Listede görünecek kısa metin"
             />
-          </label>
-          <label className="ap-urun-eslestir-panel-etiket">
-            Seçenek 2 özeti
+          </FormAlani>
+          <FormAlani etiket="Seçenek 2 özeti">
             <input
               type="text"
-              className={`${formInputSinifi} ap-urun-eslestir-panel-input`}
+              className={formInputSinifi}
               value={eslestirme.secenek2}
               onChange={(e) => onDegistir({ ...eslestirme, secenek2: e.target.value })}
               placeholder="İkinci özet alan"
             />
-          </label>
+          </FormAlani>
         </div>
 
         <div className="ap-urun-eslestir-opsiyon-bolum">

@@ -47,7 +47,8 @@ function portalHedefiBul(): HTMLElement {
 }
 
 function listeKonumuHesapla(trigger: HTMLButtonElement, tahminiYukseklik: number) {
-  const rect = trigger.getBoundingClientRect();
+  const kapsayici = trigger.closest('.ap-form-fieldset') ?? trigger;
+  const rect = kapsayici.getBoundingClientRect();
   const minGenislik = Math.min(window.innerWidth - KENAR_BOSLUK * 2, Math.max(rect.width, 160));
   let left = rect.left;
 

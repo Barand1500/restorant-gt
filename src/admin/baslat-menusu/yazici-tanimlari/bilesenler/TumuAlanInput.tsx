@@ -1,4 +1,5 @@
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
+import { FormOneriSecim } from '@/formlar/FormOneriSecim';
 import { YAZICI_TUMU } from '@/admin/baslat-menusu/yazici-tanimlari/tipler';
 
 interface TumuAlanInputProps {
@@ -13,32 +14,34 @@ export function TumuAlanInput({ etiket, deger, placeholder, onDegistir, oneriler
   const tumuMu = deger === YAZICI_TUMU;
 
   return (
-    <label className="ap-yazici-alan">
-      <span className="ap-yazici-alan-etiket">{etiket}</span>
-      <div className="ap-yazici-alan-satir">
-        <input
-          className={formInputSinifi}
-          value={deger}
-          onChange={(e) => onDegistir(e.target.value)}
-          placeholder={placeholder ?? 'Tümü için *'}
-          list={oneriler?.length ? `${etiket}-oneri` : undefined}
-        />
-        {oneriler && oneriler.length > 0 && (
-          <datalist id={`${etiket}-oneri`}>
-            {oneriler.map((o) => (
-              <option key={o} value={o} />
-            ))}
-          </datalist>
+    <div className="ap-yazici-alan-satir">
+      <FormAlani etiket={etiket} className="ap-yazici-alan flex-1 min-w-0">
+        {oneriler && oneriler.length > 0 ? (
+          <FormOneriSecim
+            value={deger}
+            onChange={onDegistir}
+            oneriler={oneriler}
+            placeholder={placeholder ?? 'Tümü için *'}
+            aria-label={etiket}
+          />
+        ) : (
+          <input
+            className={formInputSinifi}
+            value={deger}
+            onChange={(e) => onDegistir(e.target.value)}
+            placeholder={placeholder ?? 'Tümü için *'}
+            aria-label={etiket}
+          />
         )}
-        <button
-          type="button"
-          className={`ap-yazici-tumu-tus ${tumuMu ? 'ap-yazici-tumu-tus-aktif' : ''}`}
-          onClick={() => onDegistir(YAZICI_TUMU)}
-          title="Tümü (*)"
-        >
-          Tümü
-        </button>
-      </div>
-    </label>
+      </FormAlani>
+      <button
+        type="button"
+        className={`ap-yazici-tumu-tus ${tumuMu ? 'ap-yazici-tumu-tus-aktif' : ''}`}
+        onClick={() => onDegistir(YAZICI_TUMU)}
+        title="Tümü (*)"
+      >
+        Tümü
+      </button>
+    </div>
   );
 }

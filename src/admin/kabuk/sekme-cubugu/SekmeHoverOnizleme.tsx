@@ -86,7 +86,7 @@ export function SekmeHoverOnizleme({
 
       <div className="ap-sekme-hover-onizleme-alt">
         <span className="ap-sekme-hover-onizleme-alt-ikon" aria-hidden>
-          {ikon}
+          <AdminIkon ad={ikon} boyut={14} />
         </span>
         <div className="ap-sekme-hover-onizleme-alt-metin">
           <p className="ap-sekme-hover-onizleme-alt-baslik">{sekme.baslik}</p>

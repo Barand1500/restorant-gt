@@ -1,5 +1,5 @@
 import { useId, useRef, type ChangeEvent } from 'react';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import { AdminIkon } from '@/admin/ortak/AdminIkon';
 import { MetinSayiAlani } from '@/admin/baslat-menusu/menu-tanimlari/bilesenler/MetinSayiAlani';
 import type { MenuTanim } from '@/admin/baslat-menusu/menu-tanimlari/tipler';
@@ -32,8 +32,7 @@ export function MenuDetayPanel({ menu, duzenlenebilir, onDegistir }: MenuDetayPa
       </h3>
 
       <div className={`ap-menu-tanim-tanim-icerik${duzenlenebilir ? '' : ' ap-menu-tanim-pasif'}`}>
-        <label className="ap-menu-tanim-alan ap-menu-tanim-alan-tam">
-          <span className="ap-menu-tanim-etiket">Menü Adı</span>
+        <FormAlani etiket="Menü Adı" className="ap-menu-tanim-alan ap-menu-tanim-alan-tam">
           <input
             type="text"
             className={formInputSinifi}
@@ -42,7 +41,7 @@ export function MenuDetayPanel({ menu, duzenlenebilir, onDegistir }: MenuDetayPa
             disabled={!duzenlenebilir}
             onChange={(e) => onDegistir({ ...menu, ad: e.target.value })}
           />
-        </label>
+        </FormAlani>
 
         <div className="ap-menu-tanim-resim-satir">
           <div className="ap-menu-tanim-resim-tuslar">

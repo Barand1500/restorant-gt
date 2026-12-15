@@ -1,5 +1,5 @@
 import { FormAcilirSecim } from '@/formlar/FormAcilirSecim';
-import { formInputSinifi } from '@/formlar/FormAlani';
+import { FormAlani, formInputSinifi } from '@/formlar/FormAlani';
 import {
   ESLESTIRME_DURUMLARI,
   PLATFORM_GRUPLARI,
@@ -35,8 +35,7 @@ export function UrunEslestirArama({
   return (
     <div className="ap-urun-eslestir-arama">
       <div className="ap-urun-eslestir-arama-alanlar">
-        <label className="ap-urun-eslestir-etiket">
-          Stok Adı
+        <FormAlani etiket="Stok Adı" className="ap-urun-eslestir-alan">
           <input
             type="search"
             className={formInputSinifi}
@@ -45,20 +44,18 @@ export function UrunEslestirArama({
             onChange={(e) => onFiltreDegistir({ ...filtre, stokAdi: e.target.value })}
             aria-label="Stok adı"
           />
-        </label>
+        </FormAlani>
 
-        <label className="ap-urun-eslestir-etiket">
-          Eşleştirme
+        <FormAlani etiket="Eşleştirme" className="ap-urun-eslestir-alan">
           <FormAcilirSecim
             value={filtre.eslestirme}
             onChange={(v) => onFiltreDegistir({ ...filtre, eslestirme: v as EslestirmeDurumu })}
             aria-label="Eşleştirme durumu"
             secenekler={ESLESTIRME_DURUMLARI.map((d) => ({ value: d.id, label: d.etiket }))}
           />
-        </label>
+        </FormAlani>
 
-        <label className="ap-urun-eslestir-etiket">
-          Platform
+        <FormAlani etiket="Platform" className="ap-urun-eslestir-alan">
           <FormAcilirSecim
             value={filtre.platform}
             onChange={(v) =>
@@ -73,7 +70,7 @@ export function UrunEslestirArama({
               ...PLATFORM_GRUPLARI.map((g) => ({ value: g, label: g })),
             ]}
           />
-        </label>
+        </FormAlani>
       </div>
 
       <div className="ap-urun-eslestir-arama-tuslar">
