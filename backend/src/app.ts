@@ -18,6 +18,9 @@ import sistemAyarlariRouter from './routes/sistem-ayarlari.js';
 import kullaniciAyarlariRouter from './routes/kullanici-ayarlari.js';
 import yedekRouter from './routes/yedek.js';
 import legacyStubsRouter from './routes/legacy-stubs.js';
+import publicLicenseRouter from './routes/public-license.js';
+import licenseInfoRouter from './routes/license-info.js';
+import { lisansKorumasi } from './middleware/lisans.js';
 
 export function appOlustur() {
   const app = express();
@@ -34,6 +37,10 @@ export function appOlustur() {
   app.get('/api/health', (_req, res) => {
     res.json({ durum: 'ok', surum: config.surum, dbTuru: config.dbTuru });
   });
+
+  app.use('/api/public/license', publicLicenseRouter);
+  app.use('/api', lisansKorumasi);
+  app.use('/api/license', licenseInfoRouter);
 
   function masterDbGerekli(_req: Request, res: Response, next: NextFunction) {
     if (config.dbTuru !== 'master') {
@@ -58,6 +65,7 @@ export function appOlustur() {
   admin.use('/yedek', yedekRouter);
   admin.use('/bildirimler', bildirimlerRouter);
   admin.use('/eklentiler', eklentilerRouter);
+  admin.use('/license', licenseInfoRouter);
   admin.use('/', legacyStubsRouter);
 
   app.use('/api/admin', admin);

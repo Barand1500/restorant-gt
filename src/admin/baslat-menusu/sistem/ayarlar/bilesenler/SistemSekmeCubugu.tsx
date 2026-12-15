@@ -6,9 +6,14 @@ import { AdminIkon } from '@/admin/ortak/AdminIkon';
 interface SistemSekmeCubuguProps {
   aktif: SistemSekmeId;
   onDegistir: (id: SistemSekmeId) => void;
+  sekmeler?: { id: SistemSekmeId; ad: string; ikon: string }[];
 }
 
-export function SistemSekmeCubugu({ aktif, onDegistir }: SistemSekmeCubuguProps) {
+export function SistemSekmeCubugu({
+  aktif,
+  onDegistir,
+  sekmeler = SISTEM_SEKMELER,
+}: SistemSekmeCubuguProps) {
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const butonRefler = useRef<Partial<Record<SistemSekmeId, HTMLButtonElement | null>>>({});
   const ilkOlcumYapildiRef = useRef(false);
@@ -42,7 +47,7 @@ export function SistemSekmeCubugu({ aktif, onDegistir }: SistemSekmeCubuguProps)
       ro.disconnect();
       window.removeEventListener('resize', guncelle);
     };
-  }, [aktif]);
+  }, [aktif, sekmeler]);
 
   return (
     <div ref={kapsayiciRef} className="ap-sistem-sekmeler" role="tablist" aria-label="Ayar sekmeleri">
@@ -57,7 +62,7 @@ export function SistemSekmeCubugu({ aktif, onDegistir }: SistemSekmeCubuguProps)
           aria-hidden="true"
         />
       )}
-      {SISTEM_SEKMELER.map((s) => (
+      {sekmeler.map((s) => (
         <button
           key={s.id}
           ref={(el) => {

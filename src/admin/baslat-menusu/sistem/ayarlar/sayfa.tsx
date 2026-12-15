@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAuth } from '@/baglamlar/AuthContext';
 import { useModulAksiyonlari, useAdminLogMesaji } from '@/kancalar/useModulAksiyonlari';
 import { logMesaj } from '@/admin/ortak/logMesajiYardimci';
 import { useAdminAksiyon } from '@/baglamlar/AdminAksiyonContext';
@@ -18,6 +19,7 @@ import {
 } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/Sistem404VeGuvenlik';
 import { SistemScriptSekme } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemScriptSekme';
 import { SistemEklentiSekme } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemEklentiSekme';
+import { SistemLisansSekme } from '@/admin/baslat-menusu/sistem/ayarlar/bilesenler/SistemLisansSekme';
 import {
   AdminModulKabuk,
   AdminPanelKarti,
@@ -38,6 +40,7 @@ import { sagTikAyarlariYayinla } from '@/admin/baslat-menusu/sistem/ayarlar/yard
 import { siteVerisiGuncellendiYayinla } from '@/araclar/siteVerisiOlaylari';
 
 export function SistemAyarlariSayfasi() {
+  const { kullanici } = useAuth();
   const logMesajiAyarla = useAdminLogMesaji();
   const { dilAyarla, cevirileriAyarla } = usePanelDil();
   const { basariBildir, hataBildir } = useAdminSayfaBildirimi();
@@ -49,6 +52,21 @@ export function SistemAyarlariSayfasi() {
   const [yukleniyor, setYukleniyor] = useState(true);
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [sonKayitliForm, setSonKayitliForm] = useState<SistemAyarlariForm>(bosSistemForm);
+
+  const adminMi = useMemo(() => {
+    const rol = (kullanici?.rol ?? '').toUpperCase();
+    return (
+      ['SUPER_ADMIN', 'AJANS_ADMIN', 'MUSTERI_ADMIN', 'ADMIN'].includes(rol) ||
+      Boolean(kullanici?.yetkiler?.includes('kullanici_yonetimi'))
+    );
+  }, [kullanici]);
+
+  const gorunurSekmeler = useMemo(
+    () => SISTEM_SEKMELER.filter((s) => s.id !== 'lisans' || adminMi),
+    [adminMi]
+  );
+
+  const aktifSekme: SistemSekmeId = !adminMi && sekme === 'lisans' ? 'genel' : sekme;
 
   const kirli = useMemo(() => JSON.stringify(form) !== JSON.stringify(sonKayitliForm), [form, sonKayitliForm]);
 
@@ -132,25 +150,30 @@ export function SistemAyarlariSayfasi() {
     })();
   }, [dilAyarla, cevirileriAyarla, hataBildir]);
 
-  useModulAksiyonlari({ kaydet }, { kaydet: kirli && !kaydediliyor }, kirli);
+  useModulAksiyonlari(
+    { kaydet },
+    { kaydet: aktifSekme !== 'lisans' && kirli && !kaydediliyor },
+    aktifSekme !== 'lisans' && kirli
+  );
 
   if (yukleniyor) return <YukleniyorDurumu mesaj="Sistem ayarları yükleniyor..." />;
 
-  const aktifSekmeBilgi = SISTEM_SEKMELER.find((s) => s.id === sekme) ?? SISTEM_SEKMELER[0];
+  const aktifSekmeBilgi =
+    gorunurSekmeler.find((s) => s.id === aktifSekme) ?? gorunurSekmeler[0];
 
   return (
     <AdminModulKabuk baslik="Sistem Ayarları" aciklama={`${siteAdi} — site durumu, bakım, 404 ve panel tercihleri`}>
       <div className="ap-sistem-yonetimi">
         <div className="ap-sistem-layout">
-          <SistemSekmeCubugu aktif={sekme} onDegistir={setSekme} />
+          <SistemSekmeCubugu aktif={aktifSekme} onDegistir={setSekme} sekmeler={gorunurSekmeler} />
 
-          <div key={sekme} className="ap-sistem-icerik">
+          <div key={aktifSekme} className="ap-sistem-icerik">
             <AdminPanelKarti
-              baslik={SEKME_BASLIK[sekme]}
-              altBaslik={SEKME_ALT[sekme]}
+              baslik={SEKME_BASLIK[aktifSekme]}
+              altBaslik={SEKME_ALT[aktifSekme]}
               ikon={<AdminIkon ad={aktifSekmeBilgi.ikon} boyut={16} />}
             >
-              {sekme === 'genel' && (
+              {aktifSekme === 'genel' && (
                 <SistemGenelSekme
                   form={form}
                   onChange={setForm}
@@ -158,14 +181,15 @@ export function SistemAyarlariSayfasi() {
                   siteAktifIslemde={kaydediliyor}
                 />
               )}
-              {sekme === 'gorunum' && <SistemGorunumSekme form={form} onChange={setForm} />}
-              {sekme === 'bakim' && <SistemBakimSekme form={form} onChange={setForm} siteAdi={siteAdi} />}
-              {sekme === 'sayfa404' && <Sistem404Sekme form={form} sayfalar={sayfalar} onChange={setForm} />}
-              {sekme === 'dil' && <PanelDilSekme form={form} onChange={setForm} />}
-              {sekme === 'guvenlik' && <SistemGuvenlikSekme form={form} onChange={setForm} />}
-              {sekme === 'script' && <SistemScriptSekme form={form} onChange={setForm} />}
-              {sekme === 'eklentiler' && <SistemEklentiSekme />}
-              {sekme === 'sagTik' && <SagTikPaneliYonetimSekme form={form} onChange={setForm} />}
+              {aktifSekme === 'gorunum' && <SistemGorunumSekme form={form} onChange={setForm} />}
+              {aktifSekme === 'bakim' && <SistemBakimSekme form={form} onChange={setForm} siteAdi={siteAdi} />}
+              {aktifSekme === 'sayfa404' && <Sistem404Sekme form={form} sayfalar={sayfalar} onChange={setForm} />}
+              {aktifSekme === 'dil' && <PanelDilSekme form={form} onChange={setForm} />}
+              {aktifSekme === 'guvenlik' && <SistemGuvenlikSekme form={form} onChange={setForm} />}
+              {aktifSekme === 'script' && <SistemScriptSekme form={form} onChange={setForm} />}
+              {aktifSekme === 'eklentiler' && <SistemEklentiSekme />}
+              {aktifSekme === 'sagTik' && <SagTikPaneliYonetimSekme form={form} onChange={setForm} />}
+              {aktifSekme === 'lisans' && adminMi && <SistemLisansSekme />}
             </AdminPanelKarti>
           </div>
         </div>
@@ -184,6 +208,7 @@ const SEKME_BASLIK: Record<SistemSekmeId, string> = {
   script: 'Script Ayarları',
   eklentiler: 'Eklentiler',
   sagTik: 'Sağ Tık Paneli',
+  lisans: 'Lisans',
 };
 
 const SEKME_ALT: Record<SistemSekmeId, string> = {
@@ -196,4 +221,5 @@ const SEKME_ALT: Record<SistemSekmeId, string> = {
   script: 'Head ve body script enjeksiyonları',
   eklentiler: 'Site eklentilerini kur, etkinleştir veya kaldır',
   sagTik: 'Sağ tık menüsü öğeleri ve davranışı',
+  lisans: 'Harici lisans doğrulaması ve lisans anahtarı yönetimi',
 };

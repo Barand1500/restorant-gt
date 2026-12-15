@@ -20,15 +20,20 @@ export async function adminJsonFetch<T>(path: string, init?: RequestInit): Promi
   }
 
   const yanit = await fetch(`${API_URL}/admin${path}`, init);
-  const veri = await jsonYanitOku<{ mesaj?: string; hatalar?: Record<string, string[] | undefined> }>(yanit);
+  const veri = await jsonYanitOku<{
+    mesaj?: string;
+    message?: string;
+    hatalar?: Record<string, string[] | undefined>;
+  }>(yanit);
   if (!yanit.ok) {
+    const mesaj = veri.message ?? veri.mesaj ?? 'Islem basarisiz';
     const hatalar = veri.hatalar as Record<string, string[] | undefined> | undefined;
     const detay = hatalar
       ? Object.entries(hatalar)
           .flatMap(([alan, liste]) => (liste ?? []).map((m) => `${alan}: ${m}`))
           .join(' · ')
       : '';
-    throw new Error(detay ? `${veri.mesaj ?? 'Islem basarisiz'} (${detay})` : (veri.mesaj ?? 'Islem basarisiz'));
+    throw new Error(detay ? `${mesaj} (${detay})` : mesaj);
   }
   return veri as T;
 }

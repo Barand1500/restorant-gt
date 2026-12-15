@@ -84,7 +84,8 @@ export type SistemSekmeId =
   | 'guvenlik'
   | 'script'
   | 'sagTik'
-  | 'eklentiler';
+  | 'eklentiler'
+  | 'lisans';
 
 export const SISTEM_SEKMELER: { id: SistemSekmeId; ad: string; ikon: string }[] = [
   { id: 'genel', ad: 'Genel', ikon: 'yildirim' },
@@ -96,6 +97,7 @@ export const SISTEM_SEKMELER: { id: SistemSekmeId; ad: string; ikon: string }[] 
   { id: 'script', ad: 'Script Ayarları', ikon: 'kod' },
   { id: 'eklentiler', ad: 'Eklentiler', ikon: 'eklenti' },
   { id: 'sagTik', ad: 'Sağ Tık Paneli', ikon: 'fare' },
+  { id: 'lisans', ad: 'Lisans', ikon: 'anahtar' },
 ];
 
 export const PANEL_DILLERI: { kod: string; ad: string }[] = [

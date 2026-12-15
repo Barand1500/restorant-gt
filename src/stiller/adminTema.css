@@ -23978,6 +23978,242 @@ html:has(.admin-panel[data-tema='acik']) body {
   }
 }
 
+/* ===================================================================== */
+/* Harici Lisans Kilit Ekrani ve Ayarlar > Lisans Sekmesi                */
+/* ===================================================================== */
+
+.ap-lisans-kilit-sayfa {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  background:
+    radial-gradient(520px 340px at 50% 0%, color-mix(in srgb, var(--ap-accent) 14%, transparent), transparent 70%),
+    #070b14;
+}
+
+.ap-lisans-kilit-kart {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0b111e;
+  padding: 1.75rem 1.5rem;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+}
+
+.ap-lisans-kilit-ust {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.ap-lisans-kilit-ikon {
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--ap-accent) 38%, transparent);
+  background: color-mix(in srgb, var(--ap-accent) 14%, transparent);
+  color: var(--ap-accent);
+}
+
+.ap-lisans-kilit-baslik {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.ap-lisans-kilit-alt {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+
+.ap-lisans-kilit-uyari {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  background: rgba(244, 63, 94, 0.12);
+  padding: 0.6rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #fda4af;
+}
+
+.ap-lisans-kilit-uyari svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.ap-lisans-kilit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.ap-lisans-kilit-btn {
+  margin-top: 0.25rem;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.6rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ap-accent) 92%, #000000) 0%,
+    color-mix(in srgb, var(--ap-accent) 78%, #000000) 100%
+  );
+  padding: 0.72rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.ap-lisans-kilit-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.ap-lisans-kilit-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.ap-sistem-lisans {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.ap-sistem-lisans-durum-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ap-sistem-lisans-rozet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ap-sistem-lisans-nokta {
+  height: 0.45rem;
+  width: 0.45rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.ap-sistem-lisans-rozet--calisiyor {
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+}
+
+.ap-sistem-lisans-rozet--gecersiz {
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+.ap-sistem-lisans-rozet--kapali {
+  border: 1px solid var(--ap-border);
+  background: color-mix(in srgb, var(--ap-surface-2) 60%, transparent);
+  color: var(--ap-text-muted);
+}
+
+.ap-sistem-lisans-grace {
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  background: rgba(245, 158, 11, 0.12);
+  padding: 0.2rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #f59e0b;
+}
+
+.ap-sistem-lisans-mesaj {
+  font-size: 0.8125rem;
+  color: var(--ap-text-muted);
+}
+
+.ap-sistem-lisans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .ap-sistem-lisans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ap-sistem-lisans-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ap-sistem-lisans-kart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--ap-border);
+  background: color-mix(in srgb, var(--ap-input-bg) 55%, var(--ap-surface));
+  padding: 0.75rem 0.9rem;
+}
+
+.ap-sistem-lisans-etiket {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ap-text-muted);
+}
+
+.ap-sistem-lisans-deger {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ap-heading);
+  word-break: break-word;
+}
+
+.ap-sistem-lisans-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--ap-border);
+}
+
+.ap-sistem-lisans-alan {
+  flex: 1 1 280px;
+  margin: 0;
+}
+
+.ap-sistem-lisans-btn {
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ap-giris-isik--ust,
   .ap-giris-isik--alt,

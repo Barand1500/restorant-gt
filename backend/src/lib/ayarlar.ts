@@ -17,6 +17,7 @@ export const AYAR_ANAHTARLARI = {
   guvenlik: 'guvenlik',
   script: 'script',
   sagTikPaneli: 'sag_tik_paneli',
+  hariciLisans: 'harici_lisans',
 } as const;
 
 type AyarAnahtar = (typeof AYAR_ANAHTARLARI)[keyof typeof AYAR_ANAHTARLARI];
@@ -189,4 +190,19 @@ export async function varsayilanAyarlarOlustur(subeId = MERKEZ_SUBE_ID) {
 
   await ayarKaydet(subeId, AYAR_ANAHTARLARI.siteAktif, true);
   await ayarKaydet(subeId, AYAR_ANAHTARLARI.domain, '');
+}
+
+export async function hariciLisansAnahtariOku(subeId = MERKEZ_SUBE_ID): Promise<string> {
+  const kayit = await ayarOku<{ expectedKey?: string }>(subeId, AYAR_ANAHTARLARI.hariciLisans, {});
+  return typeof kayit?.expectedKey === 'string' ? kayit.expectedKey.trim() : '';
+}
+
+export async function hariciLisansAnahtariKaydet(
+  expectedKey: string,
+  subeId = MERKEZ_SUBE_ID
+): Promise<void> {
+  await ayarKaydet(subeId, AYAR_ANAHTARLARI.hariciLisans, {
+    expectedKey: expectedKey.trim(),
+    guncellemeTarihi: new Date().toISOString(),
+  });
 }

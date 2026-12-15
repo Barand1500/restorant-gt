@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "node ./node_modules/typescript/bin/tsc",
+    "test": "tsx --test tests/*.test.ts",
     "start": "node dist/index.js",
     "setup": "bash scripts/db-push-safe.sh",
     "db:generate": "node scripts/prisma-generate.mjs",
