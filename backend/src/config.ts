@@ -2,6 +2,7 @@ import 'dotenv/config';
 import {
   domainNormalizeEt,
   ilkCozulmusDomain,
+  lisansCacheTtlCoz,
   lisansEtkinMiCoz,
   type HariciLisansAyar,
 } from './lib/hariciLisansYardimci.js';
@@ -29,7 +30,7 @@ const lisansAyar: HariciLisansAyar = {
   productId: process.env.LICENSE_PRODUCT_ID?.trim() || '',
   packageId: process.env.LICENSE_PACKAGE_ID?.trim() || '',
   expectedKey: process.env.LICENSE_EXPECTED_KEY?.trim() || '',
-  cacheTtlSeconds: Math.max(1, Number(process.env.LICENSE_CACHE_TTL_SECONDS ?? 15) || 15),
+  cacheTtlSeconds: lisansCacheTtlCoz(process.env.LICENSE_CACHE_TTL_SECONDS),
   graceHours: Math.max(0, Number(process.env.LICENSE_GRACE_HOURS ?? 24) || 24),
 };
 

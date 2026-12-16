@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
-import { hariciLisansServisi } from '../lib/hariciLisans.js';
+import { hariciLisansServisi, type HariciLisansServisi } from '../lib/hariciLisans.js';
 
 const PENCERE_MS = 15 * 60 * 1000;
 const MAX_DENEME = 10;
@@ -44,32 +44,48 @@ router.get('/', async (_req: Request, res: Response) => {
   return res.json(durum);
 });
 
-router.post('/activate', rateLimitActivate, async (req: Request, res: Response) => {
-  const body = (req.body ?? {}) as {
-    expectedKey?: string;
-    lisansAnahtari?: string;
+export function publicActivateHandlerOlustur(
+  servis: Pick<HariciLisansServisi, 'durumGetir' | 'anahtariDogrulaVeKaydet'>
+) {
+  return async function publicActivateHandler(req: Request, res: Response) {
+    const mevcutDurum = await servis.durumGetir();
+    if (mevcutDurum.enabled && mevcutDurum.valid) {
+      return res.status(409).json({
+        code: 'LICENSE_ALREADY_ACTIVE',
+        message: 'Lisans zaten aktif. Anahtar değişikliği yalnızca yönetici panelindeki Lisans sekmesinden yapılabilir.',
+        mesaj: 'Lisans zaten aktif. Anahtar değişikliği yalnızca yönetici panelindeki Lisans sekmesinden yapılabilir.',
+        details: mevcutDurum,
+      });
+    }
+
+    const body = (req.body ?? {}) as {
+      expectedKey?: string;
+      lisansAnahtari?: string;
+    };
+
+    const expectedKey = (body.expectedKey ?? body.lisansAnahtari ?? '').trim();
+
+    if (!expectedKey) {
+      return res.status(400).json({
+        message: 'Lisans anahtarı zorunludur',
+        mesaj: 'Lisans anahtarı zorunludur',
+      });
+    }
+
+    const sonuc = await servis.anahtariDogrulaVeKaydet(expectedKey);
+    if (!sonuc.ok) {
+      return res.status(400).json({
+        code: 'LICENSE_INVALID',
+        message: sonuc.durum.message,
+        mesaj: sonuc.durum.message,
+        details: sonuc.durum,
+      });
+    }
+
+    return res.json(sonuc.durum);
   };
+}
 
-  const expectedKey = (body.expectedKey ?? body.lisansAnahtari ?? '').trim();
-
-  if (!expectedKey) {
-    return res.status(400).json({
-      message: 'Lisans anahtarı zorunludur',
-      mesaj: 'Lisans anahtarı zorunludur',
-    });
-  }
-
-  const sonuc = await hariciLisansServisi.anahtariDogrulaVeKaydet(expectedKey);
-  if (!sonuc.ok) {
-    return res.status(400).json({
-      code: 'LICENSE_INVALID',
-      message: sonuc.durum.message,
-      mesaj: sonuc.durum.message,
-      details: sonuc.durum,
-    });
-  }
-
-  return res.json(sonuc.durum);
-});
+router.post('/activate', rateLimitActivate, publicActivateHandlerOlustur(hariciLisansServisi));
 
 export default router;

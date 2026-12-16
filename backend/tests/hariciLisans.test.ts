@@ -2,15 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { NextFunction, Request, Response } from 'express';
 import {
+  bugunGunAnahtari,
   domainNormalizeEt,
+  lisansCacheTtlCoz,
   lisansEtkinMiCoz,
   type HariciLisansAyar,
+  type HariciLisansDbKayit,
 } from '../src/lib/hariciLisansYardimci.js';
 
 process.env.DATABASE_URL ??= 'mysql://test:test@127.0.0.1:3306/test';
 
 const { HariciLisansServisi } = await import('../src/lib/hariciLisans.js');
 const { lisansKorumasiOlustur } = await import('../src/middleware/lisans.js');
+const { publicActivateHandlerOlustur } = await import('../src/routes/public-license.js');
 
 function ornekAyar(ek: Partial<HariciLisansAyar> = {}): HariciLisansAyar {
   return {
@@ -303,4 +307,194 @@ test('lisansKorumasi health ve public/license disindaki istekleri 403 LICENSE_IN
   assert.equal(korunan.nextCalled, false);
   assert.equal(korunan.status, 403);
   assert.equal((korunan.body as { code: string }).code, 'LICENSE_INVALID');
+});
+
+test('varsayilan cache TTL 60 saniyedir', () => {
+  assert.equal(lisansCacheTtlCoz(undefined), 60);
+  assert.equal(lisansCacheTtlCoz(''), 60);
+  assert.equal(lisansCacheTtlCoz('30'), 30);
+});
+
+test('Europe/Istanbul saat dilimine gore gun siniri dogru hesaplanir', async () => {
+  assert.equal(bugunGunAnahtari(new Date('2026-12-15T21:30:00.000Z')), '2026-12-16');
+
+  let saatMs = Date.parse('2026-12-15T20:30:00.000Z');
+  const servis = new HariciLisansServisi({
+    ayarlar: ornekAyar({ apiKey: 'k', cacheTtlSeconds: 1 }),
+    kayitOku: async () => ({}),
+    kayitKaydet: async () => undefined,
+    nowFn: () => saatMs,
+    fetchFn: async () =>
+      sahteYanit(200, {
+        basarili: true,
+        erisim_var: true,
+        veri: {
+          lisans: {
+            durum: 'aktif',
+            lisans_anahtari: 'RST-2026-VALID',
+            baslangic_tarihi: '2026-12-01',
+            bitis_tarihi: '2026-12-15',
+            suresiz: 0,
+          },
+        },
+      }),
+  });
+
+  const geceOnce = await servis.durumGetir();
+  assert.equal(geceOnce.valid, true);
+
+  saatMs = Date.parse('2026-12-15T21:30:00.000Z');
+  const geceSonra = await servis.durumGetir();
+  assert.equal(geceSonra.valid, false);
+  assert.equal(geceSonra.reason, 'EXPIRED');
+});
+
+test('DB grace kaliciligi, 15 dk yazim kisitlamasi ve yeniden baslatma sonrasi tolerans', async () => {
+  let saatMs = Date.UTC(2026, 11, 15, 10, 0, 0);
+  let dbKayit: HariciLisansDbKayit = {};
+  let yazimSayisi = 0;
+
+  const kayitOku = async (): Promise<HariciLisansDbKayit> => structuredClone(dbKayit);
+  const kayitKaydet = async (guncelleme: {
+    expectedKey?: string;
+    sonGecerli?: HariciLisansDbKayit['sonGecerli'];
+  }) => {
+    yazimSayisi += 1;
+    dbKayit = {
+      ...dbKayit,
+      ...(guncelleme.expectedKey !== undefined ? { expectedKey: guncelleme.expectedKey } : {}),
+      ...(guncelleme.sonGecerli !== undefined ? { sonGecerli: structuredClone(guncelleme.sonGecerli) } : {}),
+    };
+  };
+
+  const ayar = ornekAyar({ apiKey: 'k', cacheTtlSeconds: 60, graceHours: 24 });
+  const servis1 = new HariciLisansServisi({
+    ayarlar: ayar,
+    kayitOku,
+    kayitKaydet,
+    nowFn: () => saatMs,
+    fetchFn: async () =>
+      sahteYanit(200, {
+        basarili: true,
+        erisim_var: true,
+        veri: {
+          lisans: {
+            durum: 'aktif',
+            lisans_anahtari: 'RST-2026-VALID',
+            suresiz: 1,
+          },
+        },
+      }),
+  });
+
+  const ilk = await servis1.durumGetir();
+  assert.equal(ilk.valid, true);
+  assert.equal(yazimSayisi, 1);
+
+  saatMs += 5 * 60 * 1000;
+  await servis1.durumGetir();
+  assert.equal(yazimSayisi, 1);
+
+  saatMs += 11 * 60 * 1000;
+  await servis1.durumGetir();
+  assert.equal(yazimSayisi, 2);
+
+  saatMs += 60 * 1000;
+  const guncel = await servis1.anahtariDogrulaVeKaydet('RST-2026-VALID');
+  assert.equal(guncel.ok, true);
+  assert.equal(yazimSayisi, 3);
+  assert.equal(dbKayit.expectedKey, 'RST-2026-VALID');
+  assert.equal(dbKayit.sonGecerli?.expectedKey, 'RST-2026-VALID');
+
+  // Sunucu restart simülasyonu: yeni servis örneği, lic 503 dönüyor
+  saatMs += 2 * 60 * 60 * 1000;
+  const servis2 = new HariciLisansServisi({
+    ayarlar: ayar,
+    kayitOku,
+    kayitKaydet,
+    nowFn: () => saatMs,
+    fetchFn: async () => sahteYanit(503, { mesaj: 'Bakim' }),
+  });
+
+  const restartSonrasi = await servis2.durumGetir();
+  assert.equal(restartSonrasi.valid, true);
+  assert.equal(restartSonrasi.graceMode, true);
+  assert.equal(restartSonrasi.reason, 'GRACE_MODE');
+
+  saatMs += 23 * 60 * 60 * 1000;
+  const suresiDoldu = await servis2.durumGetir();
+  assert.equal(suresiDoldu.valid, false);
+  assert.equal(suresiDoldu.reason, 'SERVER_UNREACHABLE');
+});
+
+test('POST /public/license/activate lisans aktifken 409 LICENSE_ALREADY_ACTIVE doner', async () => {
+  let aktivasyonCagrildi = false;
+  let mevcutValid = true;
+
+  const handler = publicActivateHandlerOlustur({
+    durumGetir: async () => ({
+      enabled: true,
+      valid: mevcutValid,
+      reason: mevcutValid ? 'VALID' : 'KEY_MISSING',
+      message: mevcutValid ? 'Lisans geçerli' : 'Lisans anahtarı girilmemiş',
+      companyName: null,
+      packageName: null,
+      productName: null,
+      domain: 'restoran.guzelteknoloji.com',
+      startsAt: null,
+      expiresAt: null,
+      unlimited: true,
+      checkedAt: new Date().toISOString(),
+      graceMode: false,
+    }),
+    anahtariDogrulaVeKaydet: async () => {
+      aktivasyonCagrildi = true;
+      return {
+        ok: true,
+        durum: {
+          enabled: true,
+          valid: true,
+          reason: 'VALID',
+          message: 'Lisans geçerli',
+          companyName: null,
+          packageName: null,
+          productName: null,
+          domain: 'restoran.guzelteknoloji.com',
+          startsAt: null,
+          expiresAt: null,
+          unlimited: true,
+          checkedAt: new Date().toISOString(),
+          graceMode: false,
+        },
+      };
+    },
+  });
+
+  async function cagir(expectedKey: string) {
+    let status = 200;
+    let body: unknown = null;
+    const req = { body: { expectedKey } } as Request;
+    const res = {
+      status(kod: number) {
+        status = kod;
+        return this;
+      },
+      json(payload: unknown) {
+        body = payload;
+        return this;
+      },
+    } as unknown as Response;
+    await handler(req, res);
+    return { status, body };
+  }
+
+  const aktifken = await cagir('YENI-KEY');
+  assert.equal(aktifken.status, 409);
+  assert.equal((aktifken.body as { code: string }).code, 'LICENSE_ALREADY_ACTIVE');
+  assert.equal(aktivasyonCagrildi, false);
+
+  mevcutValid = false;
+  const gecersizken = await cagir('YENI-KEY');
+  assert.equal(gecersizken.status, 200);
+  assert.equal(aktivasyonCagrildi, true);
 });

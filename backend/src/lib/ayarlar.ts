@@ -1,4 +1,5 @@
 import { prisma } from './prisma.js';
+import type { HariciLisansDbKayit, HariciLisansSonGecerliKayit } from './hariciLisansYardimci.js';
 
 /** 0 = merkez/panel genel ayarlar */
 export const MERKEZ_SUBE_ID = 0;
@@ -192,17 +193,37 @@ export async function varsayilanAyarlarOlustur(subeId = MERKEZ_SUBE_ID) {
   await ayarKaydet(subeId, AYAR_ANAHTARLARI.domain, '');
 }
 
+export async function hariciLisansKayitOku(subeId = MERKEZ_SUBE_ID): Promise<HariciLisansDbKayit> {
+  const kayit = await ayarOku<HariciLisansDbKayit>(subeId, AYAR_ANAHTARLARI.hariciLisans, {});
+  return kayit && typeof kayit === 'object' ? kayit : {};
+}
+
+export async function hariciLisansKayitKaydet(
+  guncelleme: { expectedKey?: string; sonGecerli?: HariciLisansSonGecerliKayit | null },
+  subeId = MERKEZ_SUBE_ID
+): Promise<void> {
+  const mevcut = await hariciLisansKayitOku(subeId);
+  const sonraki: HariciLisansDbKayit = {
+    ...mevcut,
+    guncellemeTarihi: new Date().toISOString(),
+  };
+  if (guncelleme.expectedKey !== undefined) {
+    sonraki.expectedKey = guncelleme.expectedKey.trim();
+  }
+  if (guncelleme.sonGecerli !== undefined) {
+    sonraki.sonGecerli = guncelleme.sonGecerli;
+  }
+  await ayarKaydet(subeId, AYAR_ANAHTARLARI.hariciLisans, sonraki);
+}
+
 export async function hariciLisansAnahtariOku(subeId = MERKEZ_SUBE_ID): Promise<string> {
-  const kayit = await ayarOku<{ expectedKey?: string }>(subeId, AYAR_ANAHTARLARI.hariciLisans, {});
-  return typeof kayit?.expectedKey === 'string' ? kayit.expectedKey.trim() : '';
+  const kayit = await hariciLisansKayitOku(subeId);
+  return typeof kayit.expectedKey === 'string' ? kayit.expectedKey.trim() : '';
 }
 
 export async function hariciLisansAnahtariKaydet(
   expectedKey: string,
   subeId = MERKEZ_SUBE_ID
 ): Promise<void> {
-  await ayarKaydet(subeId, AYAR_ANAHTARLARI.hariciLisans, {
-    expectedKey: expectedKey.trim(),
-    guncellemeTarihi: new Date().toISOString(),
-  });
+  await hariciLisansKayitKaydet({ expectedKey: expectedKey.trim() }, subeId);
 }

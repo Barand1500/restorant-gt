@@ -1,5 +1,5 @@
 import { config } from '../config.js';
-import { hariciLisansAnahtariKaydet, hariciLisansAnahtariOku } from './ayarlar.js';
+import { hariciLisansKayitKaydet, hariciLisansKayitOku } from './ayarlar.js';
 import {
   bugunGunAnahtari,
   domainNormalizeEt,
@@ -7,15 +7,24 @@ import {
   suresizMiCoz,
   tarihGunAnahtari,
   type HariciLisansAyar,
+  type HariciLisansDbKayit,
   type HariciLisansDurum,
+  type HariciLisansSonGecerliKayit,
 } from './hariciLisansYardimci.js';
 
 type FetchBenzeri = typeof fetch;
+
+type HariciLisansKayitGuncelleme = {
+  expectedKey?: string;
+  sonGecerli?: HariciLisansSonGecerliKayit | null;
+};
 
 interface HariciLisansBagimlilik {
   ayarlar?: HariciLisansAyar;
   anahtarOku?: () => Promise<string>;
   anahtarKaydet?: (anahtar: string) => Promise<void>;
+  kayitOku?: () => Promise<HariciLisansDbKayit>;
+  kayitKaydet?: (guncelleme: HariciLisansKayitGuncelleme) => Promise<void>;
   fetchFn?: FetchBenzeri;
   nowFn?: () => number;
 }
@@ -38,6 +47,19 @@ class LisansReddedildiHatasi extends Error {
 
 const JWT_ONBELLEK_MS = 20 * 60 * 60 * 1000;
 const ISTEK_ZAMAN_ASIMI_MS = 8000;
+const DB_GRACE_YAZIM_ARALIGI_MS = 15 * 60 * 1000;
+
+function sonGecerliKayitGecerliMi(k: unknown): k is HariciLisansSonGecerliKayit {
+  if (!k || typeof k !== 'object') return false;
+  const aday = k as Partial<HariciLisansSonGecerliKayit>;
+  return (
+    typeof aday.checkedAtMs === 'number' &&
+    Number.isFinite(aday.checkedAtMs) &&
+    typeof aday.expectedKey === 'string' &&
+    typeof aday.domain === 'string' &&
+    Boolean(aday.durum && typeof aday.durum === 'object')
+  );
+}
 
 interface LicKayit {
   id?: unknown;
@@ -78,8 +100,8 @@ function esitId(a: unknown, beklenen: string): boolean {
 
 export class HariciLisansServisi {
   private readonly ayarlar: HariciLisansAyar;
-  private readonly anahtarOku: () => Promise<string>;
-  private readonly anahtarKaydet: (anahtar: string) => Promise<void>;
+  private readonly kayitOku: () => Promise<HariciLisansDbKayit>;
+  private readonly kayitKaydet: (guncelleme: HariciLisansKayitGuncelleme) => Promise<void>;
   private readonly fetchFn: FetchBenzeri;
   private readonly nowFn: () => number;
 
@@ -96,12 +118,27 @@ export class HariciLisansServisi {
     anahtar: string;
     domain: string;
   } | null = null;
+  private sonDbYazimMs: number | null = null;
+  private sonDbYazimAnahtar = '';
+  private sonDbYazimDomain = '';
   private devamEden: Promise<HariciLisansDurum> | null = null;
 
   constructor(bagimlilik: HariciLisansBagimlilik = {}) {
     this.ayarlar = bagimlilik.ayarlar ?? config.lisans;
-    this.anahtarOku = bagimlilik.anahtarOku ?? (() => hariciLisansAnahtariOku());
-    this.anahtarKaydet = bagimlilik.anahtarKaydet ?? ((a) => hariciLisansAnahtariKaydet(a));
+    this.kayitOku =
+      bagimlilik.kayitOku ??
+      (bagimlilik.anahtarOku
+        ? async () => ({ expectedKey: await bagimlilik.anahtarOku!() })
+        : () => hariciLisansKayitOku());
+    this.kayitKaydet =
+      bagimlilik.kayitKaydet ??
+      (bagimlilik.anahtarKaydet
+        ? async (g) => {
+            if (g.expectedKey !== undefined) {
+              await bagimlilik.anahtarKaydet!(g.expectedKey);
+            }
+          }
+        : (g) => hariciLisansKayitKaydet(g));
     this.fetchFn = bagimlilik.fetchFn ?? fetch;
     this.nowFn = bagimlilik.nowFn ?? (() => Date.now());
   }
@@ -148,14 +185,36 @@ export class HariciLisansServisi {
     }
   }
 
-  async aktifAnahtarGetir(): Promise<string> {
+  private async dbDurumYukle(): Promise<string> {
     try {
-      const dbAnahtar = await this.anahtarOku();
-      if (dbAnahtar.trim()) return dbAnahtar.trim();
+      const kayit = await this.kayitOku();
+      if (sonGecerliKayitGecerliMi(kayit.sonGecerli)) {
+        const sg = kayit.sonGecerli;
+        if (!this.sonGecerli || sg.checkedAtMs > this.sonGecerli.zamanMs) {
+          this.sonGecerli = {
+            durum: sg.durum,
+            zamanMs: sg.checkedAtMs,
+            anahtar: sg.expectedKey,
+            domain: sg.domain,
+          };
+        }
+        if (this.sonDbYazimMs === null || sg.checkedAtMs > this.sonDbYazimMs) {
+          this.sonDbYazimMs = sg.checkedAtMs;
+          this.sonDbYazimAnahtar = sg.expectedKey;
+          this.sonDbYazimDomain = sg.domain;
+        }
+      }
+
+      const dbAnahtar = typeof kayit.expectedKey === 'string' ? kayit.expectedKey.trim() : '';
+      if (dbAnahtar) return dbAnahtar;
     } catch {
       if (this.sonGecerli?.anahtar) return this.sonGecerli.anahtar;
     }
     return this.ayarlar.expectedKey.trim();
+  }
+
+  async aktifAnahtarGetir(): Promise<string> {
+    return this.dbDurumYukle();
   }
 
   private async modAJwtAl(yenile = false): Promise<string> {
@@ -469,7 +528,7 @@ export class HariciLisansServisi {
       });
     }
 
-    const expectedKey = await this.aktifAnahtarGetir();
+    const expectedKey = await this.dbDurumYukle();
     const simdi = this.nowFn();
     const ttlMs = this.ayarlar.cacheTtlSeconds * 1000;
 
@@ -537,6 +596,31 @@ export class HariciLisansServisi {
           anahtar: expectedKey,
           domain: this.ayarlar.domain,
         };
+
+        const dbYazGerekli =
+          this.sonDbYazimMs === null ||
+          this.sonDbYazimAnahtar !== expectedKey ||
+          this.sonDbYazimDomain !== this.ayarlar.domain ||
+          kayitZamani - this.sonDbYazimMs >= DB_GRACE_YAZIM_ARALIGI_MS;
+
+        if (dbYazGerekli) {
+          try {
+            await this.kayitKaydet({
+              sonGecerli: {
+                checkedAtMs: kayitZamani,
+                checkedAt: sonuc.checkedAt,
+                expectedKey,
+                domain: this.ayarlar.domain,
+                durum: sonuc,
+              },
+            });
+            this.sonDbYazimMs = kayitZamani;
+            this.sonDbYazimAnahtar = expectedKey;
+            this.sonDbYazimDomain = this.ayarlar.domain;
+          } catch {
+            // DB yazim hatasi canli lisans cevabini dusurmesin
+          }
+        }
       }
       return sonuc;
     })();
@@ -585,8 +669,20 @@ export class HariciLisansServisi {
       return { ok: false, durum: sonuc };
     }
 
-    await this.anahtarKaydet(temizAnahtar);
     const simdi = this.nowFn();
+    await this.kayitKaydet({
+      expectedKey: temizAnahtar,
+      sonGecerli: {
+        checkedAtMs: simdi,
+        checkedAt: sonuc.checkedAt,
+        expectedKey: temizAnahtar,
+        domain: this.ayarlar.domain,
+        durum: sonuc,
+      },
+    });
+    this.sonDbYazimMs = simdi;
+    this.sonDbYazimAnahtar = temizAnahtar;
+    this.sonDbYazimDomain = this.ayarlar.domain;
     this.sonDurum = {
       durum: sonuc,
       zamanMs: simdi,
