@@ -98,6 +98,57 @@ function esitId(a: unknown, beklenen: string): boolean {
   return String(a).trim() === beklenen.trim();
 }
 
+function durumNormalizeEt(ham: unknown): string {
+  return String(ham ?? '')
+    .trim()
+    .toLocaleLowerCase('tr')
+    .replace(/ı/g, 'i')
+    .replace(/ş/g, 's')
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c')
+    .replace(/[\s_]+/g, '-');
+}
+
+function modBRedNedeniCoz(
+  veri: Record<string, unknown>,
+  varsayilanMesaj: string
+): { reason: string; message: string } {
+  const apiMesaj = metinSec(veri.mesaj) ?? metinSec(veri.message);
+  const adayKod = durumNormalizeEt(veri.kod ?? veri.code ?? veri.reason ?? veri.durum);
+
+  if (adayKod === 'durduruldu' || adayKod === 'paused') {
+    return { reason: 'PAUSED', message: apiMesaj ?? 'Lisansınız geçici olarak durdurulmuştur.' };
+  }
+  if (adayKod === 'askida' || adayKod === 'suspended') {
+    return { reason: 'SUSPENDED', message: apiMesaj ?? 'Lisansınız geçici olarak askıya alınmıştır.' };
+  }
+  if (adayKod === 'iptal' || adayKod === 'silindi' || adayKod === 'cancelled') {
+    return { reason: 'CANCELLED', message: apiMesaj ?? 'Lisansınız iptal edilmiştir.' };
+  }
+  if (adayKod === 'suresi-dolmus' || adayKod === 'expired') {
+    return {
+      reason: 'EXPIRED',
+      message: apiMesaj ?? 'Lisans süreniz dolmuştur. Devam etmek için lisansınızı yenileyin.',
+    };
+  }
+  if (adayKod === 'not-started' || adayKod === 'baslamadi') {
+    return { reason: 'NOT_STARTED', message: apiMesaj ?? 'Lisans başlangıç tarihi henüz gelmedi.' };
+  }
+  if (adayKod === 'service-disabled') {
+    return { reason: 'SERVICE_DISABLED', message: apiMesaj ?? 'Lisans servisi şu anda devre dışı.' };
+  }
+  if (adayKod === 'api-key-invalid') {
+    return { reason: 'API_KEY_INVALID', message: apiMesaj ?? 'Lisans sunucusu API anahtarı geçersiz.' };
+  }
+
+  return {
+    reason: 'NO_ACTIVE_LICENSE',
+    message: apiMesaj ?? varsayilanMesaj,
+  };
+}
+
 export class HariciLisansServisi {
   private readonly ayarlar: HariciLisansAyar;
   private readonly kayitOku: () => Promise<HariciLisansDbKayit>;
@@ -251,61 +302,23 @@ export class HariciLisansServisi {
     return token;
   }
 
-  private kaydiDegerlendir(
-    kayit: LicKayit,
-    expectedKey: string,
-    bugun: string,
-    musteriYedek?: LicKayit['musteri']
-  ): { uygun: boolean; reason: string; message: string; durum?: HariciLisansDurum } {
+  private kayitMetaCikar(kayit: LicKayit, musteriYedek?: LicKayit['musteri']) {
     const kayitAnahtar = String(kayit.lisans_anahtari ?? kayit.anahtar ?? '').trim();
-    const keyEslesir = kayitAnahtar === expectedKey;
-
     const domain = domainNormalizeEt(
-      String(kayit.domain ?? kayit.alan_adi ?? kayit.musteri?.domain ?? musteriYedek?.domain ?? kayit.firma?.domain ?? '')
+      String(
+        kayit.domain ??
+          kayit.alan_adi ??
+          kayit.musteri?.domain ??
+          musteriYedek?.domain ??
+          kayit.firma?.domain ??
+          ''
+      )
     );
-    const domainEslesir = Boolean(this.ayarlar.domain) && domain === this.ayarlar.domain;
-
     const urunId = kayit.urun_id ?? kayit.urunId ?? kayit.urun?.id;
     const paketId = kayit.paket_id ?? kayit.paketId ?? kayit.paket?.id;
-    const urunEslesir = esitId(urunId, this.ayarlar.productId);
-    const paketEslesir = esitId(paketId, this.ayarlar.packageId);
-
     const baslangic = tarihGunAnahtari(kayit.baslangic_tarihi ?? kayit.startsAt, new Date(this.nowFn()));
     const bitis = tarihGunAnahtari(kayit.bitis_tarihi ?? kayit.expiresAt, new Date(this.nowFn()));
     const suresiz = suresizMiCoz(kayit.suresiz);
-    const aktifMi = String(kayit.durum ?? '').trim().toLocaleLowerCase('tr') === 'aktif';
-
-    if (!domainEslesir || !keyEslesir || !urunEslesir || !paketEslesir) {
-      return {
-        uygun: false,
-        reason: 'KEY_OR_DOMAIN_MISMATCH',
-        message: 'Lisans anahtarı veya alan adı bu kurulumla eşleşmiyor',
-      };
-    }
-
-    if (!aktifMi) {
-      return {
-        uygun: false,
-        reason: 'INACTIVE',
-        message: 'Lisans pasif veya askıya alınmış durumda',
-      };
-    }
-
-    if (baslangic && baslangic > bugun) {
-      return {
-        uygun: false,
-        reason: 'NOT_STARTED',
-        message: 'Lisans başlangıç tarihi henüz gelmedi',
-      };
-    }
-
-    if (!suresiz && (!bitis || bitis < bugun)) {
-      return {
-        uygun: false,
-        reason: 'EXPIRED',
-        message: 'Lisans süresi sona ermiş',
-      };
-    }
 
     const firmaAdi =
       metinSec(kayit.firma_adi) ??
@@ -322,6 +335,142 @@ export class HariciLisansServisi {
     const paketAdi = metinSec(kayit.paket_adi) ?? metinSec(kayit.paket?.ad);
 
     return {
+      kayitAnahtar,
+      domain,
+      urunId,
+      paketId,
+      baslangic,
+      bitis,
+      suresiz,
+      firmaAdi,
+      urunAdi,
+      paketAdi,
+    };
+  }
+
+  private kaydiDegerlendir(
+    kayit: LicKayit,
+    expectedKey: string,
+    bugun: string,
+    musteriYedek?: LicKayit['musteri']
+  ): { uygun: boolean; reason: string; message: string; durum: HariciLisansDurum } {
+    const meta = this.kayitMetaCikar(kayit, musteriYedek);
+    const keyEslesir = meta.kayitAnahtar === expectedKey;
+    const domainEslesir = Boolean(this.ayarlar.domain) && meta.domain === this.ayarlar.domain;
+    const urunEslesir = esitId(meta.urunId, this.ayarlar.productId);
+    const paketEslesir = esitId(meta.paketId, this.ayarlar.packageId);
+
+    if (!domainEslesir || !urunEslesir || !paketEslesir) {
+      return {
+        uygun: false,
+        reason: 'NO_ACTIVE_LICENSE',
+        message: 'Bu alan adı için kayıtlı lisans bulunamadı.',
+        durum: this.bosDurum({
+          valid: false,
+          reason: 'NO_ACTIVE_LICENSE',
+          message: 'Bu alan adı için kayıtlı lisans bulunamadı.',
+        }),
+      };
+    }
+
+    const metaAlanlar = {
+      companyName: meta.firmaAdi,
+      productName: meta.urunAdi,
+      packageName: meta.paketAdi,
+      domain: meta.domain || this.ayarlar.domain || null,
+      startsAt: meta.baslangic,
+      expiresAt: meta.suresiz ? null : meta.bitis,
+      unlimited: meta.suresiz,
+      graceMode: false,
+    };
+
+    if (!keyEslesir) {
+      const message = 'Girilen lisans anahtarı bu alan adındaki kayıtla eşleşmiyor.';
+      return {
+        uygun: false,
+        reason: 'KEY_MISMATCH',
+        message,
+        durum: this.bosDurum({
+          valid: false,
+          reason: 'KEY_MISMATCH',
+          message,
+          ...metaAlanlar,
+        }),
+      };
+    }
+
+    const durumKod = durumNormalizeEt(kayit.durum);
+    if (durumKod === 'durduruldu') {
+      const message = 'Lisansınız geçici olarak durdurulmuştur.';
+      return {
+        uygun: false,
+        reason: 'PAUSED',
+        message,
+        durum: this.bosDurum({ valid: false, reason: 'PAUSED', message, ...metaAlanlar }),
+      };
+    }
+
+    if (durumKod === 'askida') {
+      const message = 'Lisansınız geçici olarak askıya alınmıştır.';
+      return {
+        uygun: false,
+        reason: 'SUSPENDED',
+        message,
+        durum: this.bosDurum({ valid: false, reason: 'SUSPENDED', message, ...metaAlanlar }),
+      };
+    }
+
+    if (durumKod === 'iptal' || durumKod === 'silindi') {
+      const message = 'Lisansınız iptal edilmiştir.';
+      return {
+        uygun: false,
+        reason: 'CANCELLED',
+        message,
+        durum: this.bosDurum({ valid: false, reason: 'CANCELLED', message, ...metaAlanlar }),
+      };
+    }
+
+    if (durumKod === 'suresi-dolmus') {
+      const message = 'Lisans süreniz dolmuştur. Devam etmek için lisansınızı yenileyin.';
+      return {
+        uygun: false,
+        reason: 'EXPIRED',
+        message,
+        durum: this.bosDurum({ valid: false, reason: 'EXPIRED', message, ...metaAlanlar }),
+      };
+    }
+
+    if (durumKod !== 'aktif') {
+      const message = 'Lisans pasif durumda.';
+      return {
+        uygun: false,
+        reason: 'INACTIVE',
+        message,
+        durum: this.bosDurum({ valid: false, reason: 'INACTIVE', message, ...metaAlanlar }),
+      };
+    }
+
+    if (meta.baslangic && meta.baslangic > bugun) {
+      const message = 'Lisans başlangıç tarihi henüz gelmedi.';
+      return {
+        uygun: false,
+        reason: 'NOT_STARTED',
+        message,
+        durum: this.bosDurum({ valid: false, reason: 'NOT_STARTED', message, ...metaAlanlar }),
+      };
+    }
+
+    if (!meta.suresiz && (!meta.bitis || meta.bitis < bugun)) {
+      const message = 'Lisans süreniz dolmuştur. Devam etmek için lisansınızı yenileyin.';
+      return {
+        uygun: false,
+        reason: 'EXPIRED',
+        message,
+        durum: this.bosDurum({ valid: false, reason: 'EXPIRED', message, ...metaAlanlar }),
+      };
+    }
+
+    return {
       uygun: true,
       reason: 'VALID',
       message: 'Lisans geçerli',
@@ -329,14 +478,7 @@ export class HariciLisansServisi {
         valid: true,
         reason: 'VALID',
         message: 'Lisans geçerli',
-        companyName: firmaAdi,
-        productName: urunAdi,
-        packageName: paketAdi,
-        domain: domain || this.ayarlar.domain || null,
-        startsAt: baslangic,
-        expiresAt: suresiz ? null : bitis,
-        unlimited: suresiz,
-        graceMode: false,
+        ...metaAlanlar,
       }),
     };
   }
@@ -374,25 +516,49 @@ export class HariciLisansServisi {
     const bugun = bugunGunAnahtari(new Date(this.nowFn()));
     const liste = veri.veri as LicKayit[];
 
-    let yakinHata: { reason: string; message: string } | null = null;
-    for (const kayit of liste) {
-      const sonuc = this.kaydiDegerlendir(kayit, expectedKey, bugun);
-      if (sonuc.uygun && sonuc.durum) return sonuc.durum;
-
-      const kayitAnahtar = String(kayit.lisans_anahtari ?? kayit.anahtar ?? '').trim();
-      const domain = domainNormalizeEt(
-        String(kayit.domain ?? kayit.alan_adi ?? kayit.musteri?.domain ?? kayit.firma?.domain ?? '')
+    const adaylar = liste
+      .map((kayit) => ({ kayit, meta: this.kayitMetaCikar(kayit) }))
+      .filter(
+        ({ meta }) =>
+          Boolean(this.ayarlar.domain) &&
+          meta.domain === this.ayarlar.domain &&
+          esitId(meta.urunId, this.ayarlar.productId) &&
+          esitId(meta.paketId, this.ayarlar.packageId)
       );
-      if (kayitAnahtar === expectedKey && domain === this.ayarlar.domain) {
-        yakinHata = { reason: sonuc.reason, message: sonuc.message };
-      }
+
+    if (adaylar.length === 0) {
+      return this.bosDurum({
+        valid: false,
+        reason: 'NO_ACTIVE_LICENSE',
+        message: 'Bu alan adı için kayıtlı lisans bulunamadı.',
+      });
     }
 
-    return this.bosDurum({
-      valid: false,
-      reason: yakinHata?.reason ?? 'LICENSE_NOT_FOUND',
-      message: yakinHata?.message ?? 'Bu alan adı ve lisans anahtarı için geçerli lisans bulunamadı',
+    const anahtarEslesenler = adaylar.filter(({ meta }) => meta.kayitAnahtar === expectedKey);
+    if (anahtarEslesenler.length > 0) {
+      const degerlendirmeler = anahtarEslesenler.map(({ kayit }) =>
+        this.kaydiDegerlendir(kayit, expectedKey, bugun)
+      );
+      const gecerli = degerlendirmeler.find((d) => d.uygun);
+      if (gecerli) return gecerli.durum;
+
+      const oncelik = ['PAUSED', 'SUSPENDED', 'NOT_STARTED', 'EXPIRED', 'INACTIVE', 'CANCELLED'];
+      degerlendirmeler.sort((a, b) => {
+        const ai = oncelik.indexOf(a.reason);
+        const bi = oncelik.indexOf(b.reason);
+        return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+      });
+      return degerlendirmeler[0].durum;
+    }
+
+    const durumOncelik = ['aktif', 'durduruldu', 'askida', 'suresi-dolmus', 'iptal', 'silindi'];
+    const siraliAdaylar = [...adaylar].sort((a, b) => {
+      const ai = durumOncelik.indexOf(durumNormalizeEt(a.kayit.durum));
+      const bi = durumOncelik.indexOf(durumNormalizeEt(b.kayit.durum));
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
     });
+
+    return this.kaydiDegerlendir(siraliAdaylar[0].kayit, expectedKey, bugun).durum;
   }
 
   private async modBIleDogrula(expectedKey: string): Promise<HariciLisansDurum> {
@@ -414,34 +580,67 @@ export class HariciLisansServisi {
     }
 
     const veri = await this.jsonOkuSaf(yanit);
-    if (!yanit.ok || !veri.basarili || !veri.erisim_var) {
+    if (yanit.status === 401 || yanit.status === 403) {
       return this.bosDurum({
         valid: false,
-        reason: 'NO_ACCESS',
-        message: metinSec(veri.mesaj) ?? metinSec(veri.message) ?? 'Bu alan adı için geçerli paket erişimi yok',
+        reason: 'API_KEY_INVALID',
+        message: metinSec(veri.mesaj) ?? metinSec(veri.message) ?? 'Lisans sunucusu API anahtarı geçersiz.',
       });
     }
 
     const detay = (veri.veri ?? {}) as { musteri?: LicKayit['musteri']; lisans?: LicKayit };
     const lisans = detay.lisans;
+    const bugun = bugunGunAnahtari(new Date(this.nowFn()));
+
+    if (!yanit.ok || !veri.basarili || !veri.erisim_var) {
+      if (lisans) {
+        const degerlendirme = this.kaydiDegerlendir(
+          {
+            ...lisans,
+            durum: lisans.durum ?? veri.durum ?? 'pasif',
+            domain: lisans.domain ?? this.ayarlar.domain,
+            urun_id: lisans.urun_id ?? lisans.urunId ?? lisans.urun?.id ?? (this.ayarlar.productId || undefined),
+            paket_id: lisans.paket_id ?? lisans.paketId ?? lisans.paket?.id ?? (this.ayarlar.packageId || undefined),
+          },
+          expectedKey,
+          bugun,
+          detay.musteri
+        );
+        if (!degerlendirme.uygun) {
+          return degerlendirme.durum;
+        }
+        return this.bosDurum({
+          ...degerlendirme.durum,
+          valid: false,
+          reason: 'NO_ACTIVE_LICENSE',
+          message:
+            metinSec(veri.mesaj) ??
+            metinSec(veri.message) ??
+            'Bu alan adı için geçerli paket erişimi yok',
+        });
+      }
+
+      const cozulmus = modBRedNedeniCoz(veri, 'Bu alan adı için geçerli paket erişimi yok');
+      const firmaAdi =
+        metinSec(detay.musteri?.unvan) ??
+        metinSec(detay.musteri?.ad_soyad) ??
+        metinSec(detay.musteri?.ad);
+      return this.bosDurum({
+        valid: false,
+        reason: cozulmus.reason,
+        message: cozulmus.message,
+        companyName: firmaAdi,
+      });
+    }
+
     if (!lisans) {
       return this.bosDurum({
         valid: false,
-        reason: 'LICENSE_NOT_FOUND',
+        reason: 'NO_ACTIVE_LICENSE',
         message: 'Lisans detayı sunucudan alınamadı',
       });
     }
 
-    const lisansAnahtari = String(lisans.lisans_anahtari ?? lisans.anahtar ?? '').trim();
-    if (lisansAnahtari !== expectedKey) {
-      return this.bosDurum({
-        valid: false,
-        reason: 'KEY_MISMATCH',
-        message: 'Girilen lisans anahtarı sunucudaki kayıtla eşleşmiyor',
-      });
-    }
-
-    const bugun = bugunGunAnahtari(new Date(this.nowFn()));
     const degerlendirme = this.kaydiDegerlendir(
       {
         ...lisans,
@@ -455,15 +654,7 @@ export class HariciLisansServisi {
       detay.musteri
     );
 
-    if (degerlendirme.uygun && degerlendirme.durum) {
-      return degerlendirme.durum;
-    }
-
-    return this.bosDurum({
-      valid: false,
-      reason: degerlendirme.reason,
-      message: degerlendirme.message,
-    });
+    return degerlendirme.durum;
   }
 
   private async hariciKontrolEt(expectedKey: string): Promise<HariciLisansDurum> {

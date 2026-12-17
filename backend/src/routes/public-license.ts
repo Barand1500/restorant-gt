@@ -39,8 +39,9 @@ function rateLimitActivate(req: Request, res: Response, next: NextFunction) {
 
 const router = Router();
 
-router.get('/', async (_req: Request, res: Response) => {
-  const durum = await hariciLisansServisi.durumGetir();
+router.get('/', async (req: Request, res: Response) => {
+  const zorlaYenile = req.query.yenile === '1' || req.query.refresh === '1';
+  const durum = await hariciLisansServisi.durumGetir({ zorlaYenile });
   return res.json(durum);
 });
 

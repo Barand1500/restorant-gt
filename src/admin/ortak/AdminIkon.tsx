@@ -15,6 +15,7 @@ import {
   Bot,
   Calculator,
   Calendar,
+  CalendarClock,
   Check,
   CheckCircle2,
   ChefHat,
@@ -72,6 +73,7 @@ import {
   Search,
   Settings,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   ShoppingCart,
   Sparkles,
@@ -88,6 +90,7 @@ import {
   User,
   Users,
   Utensils,
+  WifiOff,
   Wrench,
   X,
   Zap,
@@ -186,7 +189,10 @@ export type AdminIkonAdi =
   | 'klasor'
   | 'hesap-makinesi'
   | 'yildiz-kutu'
-  | 'kod';
+  | 'kod'
+  | 'takvim-saat'
+  | 'kalkan-uyari'
+  | 'baglanti-yok';
 
 const IKON_HARITASI: Record<AdminIkonAdi, LucideIcon> = {
   veritabani: Database,
@@ -282,6 +288,9 @@ const IKON_HARITASI: Record<AdminIkonAdi, LucideIcon> = {
   'hesap-makinesi': Calculator,
   'yildiz-kutu': Asterisk,
   kod: Code2,
+  'takvim-saat': CalendarClock,
+  'kalkan-uyari': ShieldAlert,
+  'baglanti-yok': WifiOff,
 };
 
 /** Veritabanı veya önbellekte kalmış eski emoji değerlerini flat ikona çevirir */

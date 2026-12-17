@@ -498,3 +498,180 @@ test('POST /public/license/activate lisans aktifken 409 LICENSE_ALREADY_ACTIVE d
   assert.equal(gecersizken.status, 200);
   assert.equal(aktivasyonCagrildi, true);
 });
+
+test('Mod A: PAUSED, SUSPENDED, CANCELLED, EXPIRED ve NOT_STARTED durumlarini detaylarla dondurur', async () => {
+  const senaryolar: Array<{
+    durum: string;
+    baslangic?: string;
+    bitis?: string;
+    beklenenReason: string;
+    beklenenMesajParca: string;
+  }> = [
+    {
+      durum: 'durduruldu',
+      beklenenReason: 'PAUSED',
+      beklenenMesajParca: 'durdurulmuştur',
+    },
+    {
+      durum: 'askida',
+      beklenenReason: 'SUSPENDED',
+      beklenenMesajParca: 'askıya alınmıştır',
+    },
+    {
+      durum: 'iptal',
+      beklenenReason: 'CANCELLED',
+      beklenenMesajParca: 'iptal edilmiştir',
+    },
+    {
+      durum: 'silindi',
+      beklenenReason: 'CANCELLED',
+      beklenenMesajParca: 'iptal edilmiştir',
+    },
+    {
+      durum: 'suresi-dolmus',
+      bitis: '2026-12-01',
+      beklenenReason: 'EXPIRED',
+      beklenenMesajParca: 'süreniz dolmuştur',
+    },
+    {
+      durum: 'aktif',
+      baslangic: '2026-12-25',
+      bitis: '2027-01-25',
+      beklenenReason: 'NOT_STARTED',
+      beklenenMesajParca: 'henüz gelmedi',
+    },
+  ];
+
+  for (const s of senaryolar) {
+    const servis = new HariciLisansServisi({
+      ayarlar: ornekAyar({ authEmail: 'bot@lic.local', authPassword: 'secret' }),
+      kayitOku: async () => ({ expectedKey: 'RST-2026-VALID' }),
+      kayitKaydet: async () => undefined,
+      nowFn: () => Date.parse('2026-12-17T10:00:00+03:00'),
+      fetchFn: async (url) => {
+        if (String(url).endsWith('/api/yetki/giris')) {
+          return sahteYanit(200, { basarili: true, token: 'jwt-test' });
+        }
+        return sahteYanit(200, {
+          basarili: true,
+          veri: [
+            {
+              durum: s.durum,
+              baslangic_tarihi: s.baslangic ?? '2026-01-01',
+              bitis_tarihi: s.bitis ?? '2027-01-01',
+              suresiz: 0,
+              domain: 'restoran.guzelteknoloji.com',
+              urun_id: 1,
+              lisans_anahtari: 'RST-2026-VALID',
+              firma: { unvan: 'Lezzet Durağı Ltd.' },
+              urun: { ad: 'Restorant GT' },
+              paket: { ad: 'Kurumsal' },
+            },
+          ],
+        });
+      },
+    });
+
+    const sonuc = await servis.durumGetir({ zorlaYenile: true });
+    assert.equal(sonuc.valid, false);
+    assert.equal(sonuc.reason, s.beklenenReason);
+    assert.ok(sonuc.message.includes(s.beklenenMesajParca));
+    assert.equal(sonuc.companyName, 'Lezzet Durağı Ltd.');
+    assert.equal(sonuc.productName, 'Restorant GT');
+    assert.equal(sonuc.packageName, 'Kurumsal');
+    assert.equal(sonuc.domain, 'restoran.guzelteknoloji.com');
+    assert.equal(sonuc.startsAt, s.baslangic ?? '2026-01-01');
+    assert.equal(sonuc.expiresAt, s.bitis ?? '2027-01-01');
+  }
+});
+
+test('Mod A: anahtar eslesmezse KEY_MISMATCH ve kayit yoksa NO_ACTIVE_LICENSE dondurur', async () => {
+  const servisYanlisAnahtar = new HariciLisansServisi({
+    ayarlar: ornekAyar({ authEmail: 'bot@lic.local', authPassword: 'secret' }),
+    kayitOku: async () => ({ expectedKey: 'HATALI-ANAHTAR' }),
+    kayitKaydet: async () => undefined,
+    fetchFn: async (url) => {
+      if (String(url).endsWith('/api/yetki/giris')) {
+        return sahteYanit(200, { basarili: true, token: 'jwt-test' });
+      }
+      return sahteYanit(200, {
+        basarili: true,
+        veri: [
+          {
+            durum: 'durduruldu',
+            baslangic_tarihi: '2026-01-01',
+            suresiz: 1,
+            domain: 'restoran.guzelteknoloji.com',
+            urun_id: 1,
+            lisans_anahtari: 'GERCEK-ANAHTAR',
+            firma: { unvan: 'Guzel Restoran' },
+            paket: { ad: 'Pro' },
+          },
+        ],
+      });
+    },
+  });
+
+  const mismatch = await servisYanlisAnahtar.durumGetir();
+  assert.equal(mismatch.valid, false);
+  assert.equal(mismatch.reason, 'KEY_MISMATCH');
+  assert.equal(mismatch.companyName, 'Guzel Restoran');
+  assert.equal(mismatch.packageName, 'Pro');
+
+  const servisKayitYok = new HariciLisansServisi({
+    ayarlar: ornekAyar({ authEmail: 'bot@lic.local', authPassword: 'secret' }),
+    kayitOku: async () => ({ expectedKey: 'HERHANGI-ANAHTAR' }),
+    kayitKaydet: async () => undefined,
+    fetchFn: async (url) => {
+      if (String(url).endsWith('/api/yetki/giris')) {
+        return sahteYanit(200, { basarili: true, token: 'jwt-test' });
+      }
+      return sahteYanit(200, { basarili: true, veri: [] });
+    },
+  });
+
+  const kayitYok = await servisKayitYok.durumGetir();
+  assert.equal(kayitYok.valid, false);
+  assert.equal(kayitYok.reason, 'NO_ACTIVE_LICENSE');
+});
+
+test('Mod B: 401/403 API_KEY_INVALID ve erisim_var=false icindeki PAUSED lisans detayini cozer', async () => {
+  const servisApiHatali = new HariciLisansServisi({
+    ayarlar: ornekAyar({ apiKey: 'gecersiz-key' }),
+    kayitOku: async () => ({ expectedKey: 'RST-2026-VALID' }),
+    kayitKaydet: async () => undefined,
+    fetchFn: async () => sahteYanit(401, { basarili: false, mesaj: 'API anahtari gecersiz' }),
+  });
+
+  const apiHata = await servisApiHatali.durumGetir();
+  assert.equal(apiHata.valid, false);
+  assert.equal(apiHata.reason, 'API_KEY_INVALID');
+
+  const servisDurdurulmus = new HariciLisansServisi({
+    ayarlar: ornekAyar({ apiKey: 'gecerli-key' }),
+    kayitOku: async () => ({ expectedKey: 'RST-2026-VALID' }),
+    kayitKaydet: async () => undefined,
+    fetchFn: async () =>
+      sahteYanit(200, {
+        basarili: true,
+        erisim_var: false,
+        veri: {
+          musteri: { unvan: 'Anadolu Sofrasi', domain: 'restoran.guzelteknoloji.com' },
+          lisans: {
+            durum: 'durduruldu',
+            lisans_anahtari: 'RST-2026-VALID',
+            baslangic_tarihi: '2026-01-01',
+            bitis_tarihi: '2027-01-01',
+            urun_adi: 'Restorant GT',
+            paket_adi: 'Plus',
+          },
+        },
+      }),
+  });
+
+  const paused = await servisDurdurulmus.durumGetir();
+  assert.equal(paused.valid, false);
+  assert.equal(paused.reason, 'PAUSED');
+  assert.equal(paused.companyName, 'Anadolu Sofrasi');
+  assert.equal(paused.packageName, 'Plus');
+});

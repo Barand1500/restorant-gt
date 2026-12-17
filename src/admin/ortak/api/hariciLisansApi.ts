@@ -41,7 +41,7 @@ const OFFLINE_DURUM: AdminLisansBilgi = {
   expectedKey: '',
 };
 
-export async function publicLisansDurumuGetir(): Promise<HariciLisansDurum> {
+export async function publicLisansDurumuGetir(yenile = false): Promise<HariciLisansDurum> {
   if (BACKEND_YOK) {
     return {
       ...OFFLINE_DURUM,
@@ -50,7 +50,8 @@ export async function publicLisansDurumuGetir(): Promise<HariciLisansDurum> {
     };
   }
 
-  const yanit = await fetch(`${API_URL}/public/license`);
+  const qs = yenile ? '?yenile=1' : '';
+  const yanit = await fetch(`${API_URL}/public/license${qs}`);
   const veri = await jsonYanitOku<{ message?: string; mesaj?: string } & HariciLisansDurum>(yanit);
   if (!yanit.ok) {
     throw new Error(veri.message ?? veri.mesaj ?? 'Lisans durumu alınamadı');
